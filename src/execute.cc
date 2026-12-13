@@ -5,6 +5,9 @@
  * - single_gate_execute, check_the_invariants_types.
  */
 #include "autoq/error_messages.hh"
+#include "autoq/ancilla_reorder.hh"
+#include "autoq/color_packing.hh"
+#include "autoq/weighted.hh"
 #include "autoq/symbol/concrete.hh"
 #include "autoq/symbol/symbolic.hh"
 #include "autoq/symbol/predicate.hh"
@@ -22,6 +25,8 @@
 #include <filesystem>
 #include <functional>
 #include <numeric>
+#include <optional>
+#include <type_traits>
 
 namespace {
 
@@ -29,7 +34,7 @@ const std::sregex_iterator kRegexEnd;
 
 /** Reads lines from \a qasm until a line starting with "}". Sets \a in_loop to false on success.
  *  (\a is Doxygen syntax: it marks the following word as a parameter name.) */
-std::vector<std::string> parse_for_loop_body(std::ifstream& qasm, bool& in_loop) {
+std::vector<std::string> parse_for_loop_body(std::istream& qasm, bool& in_loop) {
     std::vector<std::string> loop_body;
     std::string line;
     while (std::getline(qasm, line)) {
@@ -68,6 +73,77 @@ std::vector<int> qubit_operands(const std::string& region, const std::string& li
         pos.push_back(1 + qubit_permutation[index]);
     }
     return pos;
+}
+
+template <typename Target>
+void dispatch_qasm_gate(Target& target, int qubitNum, const std::string& line,
+                        const AUTOQ::QasmRegexes& re, const std::vector<int>& qubit_permutation) {
+    auto operands = [&](int expected) {
+        return qubit_operands(line, line, expected, qubitNum, qubit_permutation);
+    };
+    std::smatch match_rx;
+    std::regex_search(line, match_rx, re.rx);
+    std::smatch match_rz;
+    std::regex_search(line, match_rz, re.rz);
+
+    // Regex-based gates. The angle is parsed by its own regex; the qubit comes
+    // from name[n], so a digit inside the angle is not an index.
+    if (line.find("rx(") == 0) {
+        if (match_rx.size() != 3)
+            THROW_AUTOQ_ERROR("Expected 1 qubit operand(s) in \"" + line + "\".");
+        target.Rx(AUTOQ::Parsing::parse_angle_to_rational(match_rx[1].str(), "rx", "(1/2)"), operands(1).at(0));
+        return;
+    }
+    if (line.find("rz(") == 0) {
+        if (match_rz.size() != 3)
+            THROW_AUTOQ_ERROR("Expected 1 qubit operand(s) in \"" + line + "\".");
+        target.Rz(AUTOQ::Parsing::parse_angle_to_rational(match_rz[1].str(), "rz", "(1/2)"), operands(1).at(0));
+        return;
+    }
+    if (line.find("ry(pi/2) ") == 0 || line.find("ry(pi / 2)") == 0) {
+        target.Ry(operands(1).at(0));
+        return;
+    }
+
+    // Prefix dispatch table: (check, handler)
+    using Handler = std::function<void()>;
+    std::vector<std::pair<std::function<bool()>, Handler>> table = {
+        {[&]{ return line.find("x ") == 0; }, [&]{ target.X(operands(1).at(0)); }},
+        {[&]{ return line.find("y ") == 0; }, [&]{ target.Y(operands(1).at(0)); }},
+        {[&]{ return line.find("z ") == 0; }, [&]{ target.Z(operands(1).at(0)); }},
+        {[&]{ return line.find("h ") == 0; }, [&]{ target.H(operands(1).at(0)); }},
+        {[&]{ return line.find("s ") == 0; }, [&]{ target.S(operands(1).at(0)); }},
+        {[&]{ return line.find("sdg ") == 0; }, [&]{ target.Sdg(operands(1).at(0)); }},
+        {[&]{ return line.find("t ") == 0; }, [&]{ target.T(operands(1).at(0)); }},
+        {[&]{ return line.find("tdg ") == 0; }, [&]{ target.Tdg(operands(1).at(0)); }},
+        {[&]{ return line.find("cx ") == 0 || line.find("CX ") == 0; }, [&]{
+            auto pos = operands(2);
+            target.CX(pos[0], pos[1]);
+        }},
+        {[&]{ return line.find("cz ") == 0; }, [&]{
+            auto pos = operands(2);
+            target.CZ(pos[0], pos[1]);
+        }},
+        {[&]{ return line.find("ck ") == 0; }, [&]{
+            auto pos = operands(2);
+            target.CK(pos[0], pos[1]);
+        }},
+        {[&]{ return line.find("ccx ") == 0; }, [&]{
+            auto pos = operands(3);
+            target.CCX(pos[0], pos[1], pos[2]);
+        }},
+        {[&]{ return line.find("swap ") == 0; }, [&]{
+            auto pos = operands(2);
+            target.Swap(pos[0], pos[1]);
+        }},
+    };
+
+    for (auto& [check, handler] : table) {
+        if (check()) { handler(); return; }
+    }
+
+    if (line.length() > 0)
+        THROW_AUTOQ_ERROR(std::string(AUTOQ::ErrorMessages::kUnsupportedGatePrefix) + line + ".");
 }
 
 }  // namespace
@@ -191,15 +267,119 @@ void push_line_tokens(const std::string& line, std::deque<QasmTok>& out) {
         }
     }
 }
+
+bool pull_qasm_line(std::istream& qasm, bool& in_gate_def, std::deque<QasmTok>& tokens) {
+    std::string line;
+    while (std::getline(qasm, line)) {
+        line = AUTOQ::String::strip_line_comment(line);
+        if (line.empty())
+            continue;
+        if (in_gate_def) {
+            if (line.find('}') != std::string::npos)
+                in_gate_def = false;
+            continue;
+        }
+        push_line_tokens(line, tokens);
+        return true;
+    }
+    return false;
+}
+
+bool is_measure_assignment(const std::string& line) {
+    return line.find('=') != std::string::npos && line.find("measure") != std::string::npos;
+}
 }  // namespace
 
+bool AUTOQ::weighted_circuit_supported(const std::string& filename) {
+    std::ifstream qasm(filename);
+    if (!qasm)
+        THROW_AUTOQ_ERROR(std::string(AUTOQ::ErrorMessages::kOpenFilePrefix) + filename + ".");
+    bool in_gate_def = false;
+    std::deque<QasmTok> tokens;
+    while (pull_qasm_line(qasm, in_gate_def, tokens)) {
+        for (const auto& [kind, line] : tokens) {
+            if (kind != QasmTokKind::Stmt || is_measure_assignment(line)
+                || line.starts_with("measure ") || line.starts_with("PRINT_AUT")
+                || line.starts_with("PRINT_LANG"))
+                return false;
+            if (line.starts_with("STOP"))
+                return true;
+            if (line.starts_with("gate "))
+                in_gate_def = line.find('}') == std::string::npos;
+            if (line.starts_with("for ")) {
+                // Manual loop bodies go directly to gate dispatch in either backend.
+                static const AUTOQ::QasmRegexes re{};
+                if (!std::regex_search(line, re.loop))
+                    return false;
+                bool in_loop = true;
+                parse_for_loop_body(qasm, in_loop);
+            }
+        }
+        tokens.clear();
+    }
+    return true;
+}
+
+std::optional<std::vector<std::vector<int>>> AUTOQ::read_straight_line_interactions(
+    std::istream& circuit, const std::vector<int>& wire_to_level) {
+    std::vector<std::vector<int>> interactions;
+    std::string line;
+    while (std::getline(circuit, line)) {
+        std::deque<QasmTok> tokens;
+        push_line_tokens(AUTOQ::String::strip_line_comment(line), tokens);
+        for (const auto& token : tokens) {
+            const auto& stmt = token.text;
+            const auto assignment = stmt.find('=');
+            if (token.kind != QasmTokKind::Stmt || stmt.starts_with("for ")
+                || stmt.starts_with("gate ") || stmt.starts_with("measure ")
+                || (assignment != std::string::npos
+                    && AUTOQ::String::trim(stmt.substr(assignment + 1)).starts_with("measure "))
+                || stmt.starts_with("PRINT_AUT") || stmt.starts_with("PRINT_LANG"))
+                return std::nullopt;
+            if (stmt.starts_with("STOP"))
+                return interactions;
+            const auto gate = stmt.substr(0, stmt.find_first_of(" \t"));
+            int arity = 0;
+            if (gate == "ccx")
+                arity = 3;
+            else if (gate == "cx" || gate == "CX" || gate == "cz" || gate == "ck" || gate == "swap")
+                arity = 2;
+            if (arity) {
+                auto operands = qubit_operands(stmt, stmt, arity,
+                                               static_cast<int>(wire_to_level.size()), wire_to_level);
+                for (auto& operand : operands)
+                    --operand;
+                interactions.push_back(std::move(operands));
+            }
+        }
+    }
+    return interactions;
+}
+
 template <typename Symbol>
-bool AUTOQ::Automata<Symbol>::execute(const std::string &filename, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants, ParameterMap params) {
-    return execute(filename.c_str(), qubit_permutation, loopInvariants, params);
+bool AUTOQ::Automata<Symbol>::execute(const std::string &filename, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants, ParameterMap params, WeightedAutomata* weighted) {
+    return execute(filename.c_str(), std::move(qubit_permutation), loopInvariants, std::move(params), weighted);
 }
 template <typename Symbol>
-bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants, ParameterMap params) {
+bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants, ParameterMap params, WeightedAutomata* weighted) {
+    std::ifstream qasm(filename);
+    if (!qasm) THROW_AUTOQ_ERROR(std::string(AUTOQ::ErrorMessages::kOpenFilePrefix) + filename + ".");
+    return execute(qasm, std::move(qubit_permutation), loopInvariants, std::move(params), weighted);
+}
+
+template <typename Symbol>
+bool AUTOQ::Automata<Symbol>::execute(std::istream& qasm, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>>& loopInvariants, ParameterMap params, WeightedAutomata* weighted) {
     if (params.find("loop") == params.end()) params["loop"] = "manual";
+    std::optional<ColorPacking> packing;
+    if (auto option = params.find(color_packing_parameter); option != params.end()) {
+        if constexpr (!std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+            THROW_AUTOQ_ERROR("Color packing currently supports concrete automata.");
+        }
+        packing = parse_color_packing(option->second);
+    }
+    bool packing_applied = false;
+    if (weighted && (packing || params["loop"] != "manual"))
+        THROW_AUTOQ_ERROR("The SWTA backend uses manual loops and its own weight normalization.");
     initialize_stats();
     if (qubit_permutation.empty()) {
         qubit_permutation.resize(qubitNum);
@@ -215,31 +395,21 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
     std::map<std::string, int> var_is_measure_what_qubit;
     std::string while_measurement_guard;
     AUTOQ::Automata<Symbol> I, measure_to_continue, measure_to_break, measure_to_else, result_after_if;
-    std::ifstream qasm(filename);
     const AUTOQ::QasmRegexes qasm_re{};
+    auto run_gate = [&](const std::string& line) {
+        if (weighted) {
+            dispatch_qasm_gate(*weighted, qubitNum, line, qasm_re, qubit_permutation);
+            ++stats_->gateCount;
+        } else {
+            single_gate_execute(line, qasm_re, qubit_permutation);
+        }
+    };
 
-    if (!qasm.is_open()) THROW_AUTOQ_ERROR(std::string(EM::kOpenFilePrefix) + filename + ".");
     std::string previous_line;
     std::deque<QasmTok> tokens;
 
     auto pull_line = [&]() -> bool {
-        std::string line;
-        while (std::getline(qasm, line)) {
-            // Strip trailing comments so that text in them is never read as a
-            // gate (#42). Loop-invariant file names after "while (...) {" are
-            // read in separate passes over the file.
-            line = AUTOQ::String::strip_line_comment(line);
-            if (line.empty())
-                continue;
-            if (inGateDef) {
-                if (line.find('}') != std::string::npos)
-                    inGateDef = false;
-                continue; // simply ignore gate definitions
-            }
-            push_line_tokens(line, tokens);
-            return true;
-        }
-        return false;
+        return pull_qasm_line(qasm, inGateDef, tokens);
     };
     auto ensure = [&]() -> bool {
         while (tokens.empty()) {
@@ -278,6 +448,10 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
         } else if (tok.kind == QasmTokKind::Else) {
             THROW_AUTOQ_ERROR("else has no matching if.");
         } else if (tok.kind == QasmTokKind::If || tok.kind == QasmTokKind::While) {
+            if (weighted)
+                THROW_AUTOQ_ERROR("The SWTA backend supports unitary circuits without measured control flow.");
+            if (packing)
+                THROW_AUTOQ_ERROR("Color packing requires a straight-line circuit.");
             if (inIfBlock || inElseBlock || inWhileLoop)
                 THROW_AUTOQ_ERROR("Nested if or while is not supported.");
             expect_lbrace(tok.text);
@@ -301,18 +475,30 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
                     ++it;
                 }
             } else if (line.find("for ") == 0) {
+                if (packing)
+                    THROW_AUTOQ_ERROR("Color packing requires a straight-line circuit.");
                 if (in_loop) THROW_AUTOQ_ERROR(EM::kNestedLoops);
                 in_loop = true;
                 std::smatch match_pieces;
                 if (!std::regex_search(line, match_pieces, qasm_re.loop))
                     THROW_AUTOQ_ERROR("Unsupported for-loop header (expected \"for int i in [x:y] {\"): \"" + line + "\".");
                 std::vector<std::string> loop_body = parse_for_loop_body(qasm, in_loop);
-                execute_loop<Symbol>(loop_body, *this, params, qasm_re, match_pieces, qubit_permutation);
+                execute_loop<Symbol>(loop_body, *this, params, qasm_re, match_pieces, qubit_permutation, run_gate);
             } else if (line.find("PRINT_STATS") == 0) {
-                print_stats(previous_line, true);
+                if (weighted) {
+                    auto [states, transitions] = weighted->size();
+                    std::cout << "SWTA after gate " << stats_->gateCount << ": "
+                              << states << " states, " << transitions << " transitions.\n";
+                } else {
+                    print_stats(previous_line, true);
+                }
             } else if (line.find("PRINT_AUT") == 0) {
+                if (weighted)
+                    THROW_AUTOQ_ERROR("Use PRINT_STATS to inspect the current SWTA.");
                 print_aut();
             } else if (line.find("PRINT_LANG") == 0) {
+                if (weighted)
+                    THROW_AUTOQ_ERROR("Use PRINT_STATS to inspect the current SWTA.");
                 print_language();
             } else if (line.find("STOP") == 0) {
                 break;
@@ -320,7 +506,11 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
                 if (line.find("}") == std::string::npos) {
                     inGateDef = true; // TODO: unsure if this is necessary
                 }
-            } else if (line.find("=") != std::string::npos && line.find("measure") != std::string::npos) {
+            } else if (is_measure_assignment(line)) {
+                if (weighted)
+                    THROW_AUTOQ_ERROR("The SWTA backend supports unitary circuits without measurements.");
+                if (packing)
+                    THROW_AUTOQ_ERROR("Color packing requires a straight-line circuit without measurements.");
                 const std::regex m("([^ ]+) *= *measure"); // result = measure problem[4];
                 std::sregex_iterator it(line.cbegin(), line.cend(), m);
                 if (it == kRegexEnd)
@@ -333,7 +523,19 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
                 // are produced from the measurement outcome of 0 and 1, respectively. However, we do
                 // not do this for simplicity temporarily.
             } else {
-                single_gate_execute(line, qasm_re, qubit_permutation);
+                run_gate(line);
+                if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+                    if (packing && !packing_applied && stats_->gateCount == packing->gate) {
+                        auto start = std::chrono::steady_clock::now();
+                        pack_colors(*this, *packing);
+                        packing_applied = true;
+                        auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+                            std::chrono::steady_clock::now() - start);
+                        std::clog << "Packed colors after gate " << packing->gate
+                                  << " in " << elapsed.count() << " us, with " << stateNum
+                                  << " states and " << count_transitions() << " transitions.\n";
+                    }
+                }
             }
             previous_line = line;
         }
@@ -343,7 +545,8 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
     }
     if (inIfBlock || inElseBlock || inWhileLoop)
         THROW_AUTOQ_ERROR("Unclosed if, else, or while at the end of the circuit.");
-    qasm.close();
+    if (packing && !packing_applied)
+        THROW_AUTOQ_ERROR("The color packing checkpoint was not reached.");
     return verify;
 }
 
@@ -445,72 +648,7 @@ void AUTOQ::Automata<Symbol>::handle_else(const Automata<Symbol>& measure_to_els
 
 template <typename Symbol>
 void AUTOQ::Automata<Symbol>::single_gate_execute(const std::string& line, const AUTOQ::QasmRegexes& re, const std::vector<int>& qubit_permutation) {
-    auto operands = [&](int expected) {
-        return qubit_operands(line, line, expected, qubitNum, qubit_permutation);
-    };
-    std::smatch match_rx;
-    std::regex_search(line, match_rx, re.rx);
-    std::smatch match_rz;
-    std::regex_search(line, match_rz, re.rz);
-
-    // Regex-based gates. The angle is parsed by its own regex; the qubit comes
-    // from name[n], so a digit inside the angle is not an index.
-    if (line.find("rx(") == 0) {
-        if (match_rx.size() != 3)
-            THROW_AUTOQ_ERROR("Expected 1 qubit operand(s) in \"" + line + "\".");
-        Rx(AUTOQ::Parsing::parse_angle_to_rational(match_rx[1].str(), "rx", "(1/2)"), operands(1).at(0));
-        return;
-    }
-    if (line.find("rz(") == 0) {
-        if (match_rz.size() != 3)
-            THROW_AUTOQ_ERROR("Expected 1 qubit operand(s) in \"" + line + "\".");
-        Rz(AUTOQ::Parsing::parse_angle_to_rational(match_rz[1].str(), "rz", "(1/2)"), operands(1).at(0));
-        return;
-    }
-    if (line.find("ry(pi/2) ") == 0 || line.find("ry(pi / 2)") == 0) {
-        Ry(operands(1).at(0));
-        return;
-    }
-
-    // Prefix dispatch table: (check, handler)
-    using Handler = std::function<void()>;
-    std::vector<std::pair<std::function<bool()>, Handler>> table = {
-        {[&]{ return line.find("x ") == 0; }, [&]{ X(operands(1).at(0)); }},
-        {[&]{ return line.find("y ") == 0; }, [&]{ Y(operands(1).at(0)); }},
-        {[&]{ return line.find("z ") == 0; }, [&]{ Z(operands(1).at(0)); }},
-        {[&]{ return line.find("h ") == 0; }, [&]{ H(operands(1).at(0)); }},
-        {[&]{ return line.find("s ") == 0; }, [&]{ S(operands(1).at(0)); }},
-        {[&]{ return line.find("sdg ") == 0; }, [&]{ Sdg(operands(1).at(0)); }},
-        {[&]{ return line.find("t ") == 0; }, [&]{ T(operands(1).at(0)); }},
-        {[&]{ return line.find("tdg ") == 0; }, [&]{ Tdg(operands(1).at(0)); }},
-        {[&]{ return line.find("cx ") == 0 || line.find("CX ") == 0; }, [&]{
-            auto pos = operands(2);
-            CX(pos[0], pos[1]);
-        }},
-        {[&]{ return line.find("cz ") == 0; }, [&]{
-            auto pos = operands(2);
-            CZ(pos[0], pos[1]);
-        }},
-        {[&]{ return line.find("ck ") == 0; }, [&]{
-            auto pos = operands(2);
-            CK(pos[0], pos[1]);
-        }},
-        {[&]{ return line.find("ccx ") == 0; }, [&]{
-            auto pos = operands(3);
-            CCX(pos[0], pos[1], pos[2]);
-        }},
-        {[&]{ return line.find("swap ") == 0; }, [&]{
-            auto pos = operands(2);
-            Swap(pos[0], pos[1]);
-        }},
-    };
-
-    for (auto& [check, handler] : table) {
-        if (check()) { handler(); return; }
-    }
-
-    if (line.length() > 0)
-        THROW_AUTOQ_ERROR(std::string(EM::kUnsupportedGatePrefix) + line + ".");
+    dispatch_qasm_gate(*this, qubitNum, line, re, qubit_permutation);
 }
 
 template <typename Symbol>

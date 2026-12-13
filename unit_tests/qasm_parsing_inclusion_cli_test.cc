@@ -23,6 +23,8 @@
 #include "autoq/parsing/parser/timbuk_parser.hh"
 #include "autoq/serialization/timbuk_serializer.hh"
 #include "autoq/inclusion.hh"
+#include "autoq/ancilla_reorder.hh"
+#include "autoq/weighted.hh"
 #include "test_util.hh"
 
 using AUTOQ::Complex::Complex;
@@ -181,10 +183,17 @@ static std::pair<int, std::string> run_cli(const std::string& args)
 BOOST_AUTO_TEST_CASE(cli_subprocess_verification)
 {
     std::string folder = test_dir_from_file(__FILE__, "testcase/GroverFor/");
-    auto [code, output] = run_cli("ver \"" + folder + "pre.hsl\" \"" + folder + "circuit.qasm\" \"" + folder + "post.hsl\"");
+    const auto files = " \"" + folder + "pre.hsl\" \"" + folder + "circuit.qasm\" \""
+        + folder + "post.hsl\"";
+    auto [code, output] = run_cli("ver" + files);
     BOOST_REQUIRE_MESSAGE(code == 0, "CLI did not exit 0 (status " + std::to_string(code) + "):\n" + output);
     BOOST_REQUIRE_MESSAGE(output.find("The verification process [OK]") != std::string::npos,
         "CLI verification did not report [OK]:\n" + output);
+    BOOST_CHECK_MESSAGE(output.find("SWTA before inclusion") != std::string::npos, output);
+    BOOST_CHECK(output.find("Qubit ordering gate span sum") == std::string::npos);
+    const auto [required_code, required_output] = run_cli("ver --reorder" + files);
+    BOOST_CHECK_MESSAGE(required_code == 1 && required_output.find("--reorder requires")
+                        != std::string::npos, required_output);
 }
 
 BOOST_AUTO_TEST_CASE(clean_ancilla_demo_covers_each_qubit_position)
@@ -192,14 +201,116 @@ BOOST_AUTO_TEST_CASE(clean_ancilla_demo_covers_each_qubit_position)
     const auto demo = test_dir_from_file(__FILE__, "../demo/");
     for (int qubit = 0; qubit < 3; ++qubit) {
         const auto dir = demo + "ancilla-q" + std::to_string(qubit) + "/";
-        const auto [ok_code, ok_output] = run_cli("ver --color-inclusion \"" + dir + "pre.lsta\" \""
+        const auto [ok_code, ok_output] = run_cli("ver \"" + dir + "pre.lsta\" \""
             + dir + "circuit.qasm\" \"" + dir + "post.lsta\"");
         BOOST_CHECK_MESSAGE(ok_code == 0 && ok_output.find("The verification process [OK]") != std::string::npos,
             dir + ": " + ok_output);
-        const auto [leak_code, leak_output] = run_cli("ver --color-inclusion \"" + dir + "pre.lsta\" \""
+        BOOST_CHECK_MESSAGE(ok_output.find("SWTA before inclusion") != std::string::npos, ok_output);
+        const auto [leak_code, leak_output] = run_cli("ver \"" + dir + "pre.lsta\" \""
             + dir + "leak.qasm\" \"" + dir + "post.lsta\"");
         BOOST_CHECK_MESSAGE(leak_code == 0 && leak_output.find("The verification process [failed]") != std::string::npos,
             dir + ": " + leak_output);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(ancilla_cli_checks_clean_dirty_and_mixed_restoration)
+{
+    const auto demo = test_dir_from_file(__FILE__, "../demo/ancilla-q1/");
+    const auto fixtures = test_dir_from_file(__FILE__, "testcase/AncillaCli/");
+    const auto phase = test_dir_from_file(__FILE__, "testcase/SymbolicAngle/t.qasm");
+    auto check = [&](const std::string& arguments, bool safe) {
+        for (const std::string backend : {"", " --lsta --no-reorder"}) {
+            const auto [code, output] = run_cli("ancilla " + arguments + backend);
+            BOOST_CHECK_MESSAGE(code == 0 && output.find(safe ? "verification process [OK]"
+                                                               : "verification process [failed]") != std::string::npos,
+                                arguments + backend + ": " + output);
+            BOOST_CHECK_EQUAL(output.find("SWTA before inclusion") != std::string::npos,
+                              backend.empty());
+        }
+    };
+    check("\"" + demo + "circuit.qasm\" --clean 1", true);
+    check("\"" + demo + "leak.qasm\" --clean 1", false);
+    check("\"" + phase + "\" --clean 0", true);
+    check("\"" + phase + "\" --dirty 0", false); // Same basis bit, different relative phase.
+    const std::string mixed = "\"" + fixtures + "mixed.qasm\"";
+    check("--clean 'clean[0]' --dirty 'work[0],work[1]' " + mixed, true);
+    check(mixed + " --dirty 'work[0]' --dirty 'work[1]'", false);
+    check(mixed + " --dirty 'clean[0]'", false); // Dirty bit controls the data.
+    check("\"" + fixtures + "identity.qasm\" --dirty 0,1,2", true); // All wires dirty.
+
+    for (const auto& [argument, diagnostic] : std::vector<std::pair<std::string, std::string>>{
+            {"", "Specify at least one qubit"},
+            {" --clean 0 --dirty 'clean[0]'", "is also clean"},
+            {" --clean 0,0", "Duplicate clean qubit"},
+            {" --dirty 'work[2]'", "outside its register"},
+            {" --clean 3", "outside the circuit"}}) {
+        const auto [code, output] = run_cli("ancilla " + mixed + argument);
+        BOOST_CHECK_MESSAGE(code != 0 && output.find(diagnostic) != std::string::npos, output);
+    }
+    const auto measured = test_dir_from_file(__FILE__, "testcase/WhileInvariant/ok.qasm");
+    const auto [code, output] = run_cli("ancilla \"" + measured + "\" --dirty 0");
+    BOOST_CHECK_MESSAGE(code != 0 && output.find("unitary circuit") != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(ancilla_cli_classifies_a_register_from_one_execution)
+{
+    const auto circuit = test_dir_from_file(__FILE__, "testcase/AncillaCli/classify.qasm");
+    const auto [code, output] = run_cli("ancilla \"" + circuit + "\" --classify-register anc --stats-json");
+    BOOST_REQUIRE_MESSAGE(code == 0, output);
+    BOOST_CHECK_MESSAGE(output.find("anc[0] dirty-safe") != std::string::npos, output);
+    BOOST_CHECK_MESSAGE(output.find("anc[1] clean-only") != std::string::npos, output);
+    BOOST_CHECK_MESSAGE(output.find("anc[2] neither") != std::string::npos, output);
+    BOOST_CHECK_MESSAGE(output.find("\"circuit_executions\":1") != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(ancilla_reordering_preserves_verdicts_and_colors)
+{
+    const auto demo = test_dir_from_file(__FILE__, "../demo/");
+    const auto dir = demo + "ancilla-q2/";
+    for (const std::string mode : {"--lsta --color-inclusion", "", "--swta",
+                                   "--swta-inclusion karr",
+                                   "--swta --swta-inclusion automatic"}) {
+        for (bool safe : {true, false}) {
+            const auto files = " \"" + dir + "pre.lsta\" \"" + dir
+                + (safe ? "circuit.qasm" : "leak.qasm") + "\" \"" + dir + "post.lsta\"";
+            for (bool disable : {false, true}) {
+                const auto [code, output] = run_cli("ver " + mode
+                    + (disable ? " --no-reorder" : "") + files);
+                BOOST_REQUIRE_MESSAGE(code == 0, output);
+                BOOST_CHECK_EQUAL(output.find("SWTA before inclusion") != std::string::npos,
+                                  !mode.starts_with("--lsta"));
+                if (disable)
+                    BOOST_CHECK_MESSAGE(output.find("Qubit ordering gate span sum") == std::string::npos, output);
+                else
+                    BOOST_CHECK_MESSAGE(output.find(safe ? "span sum: 4 -> 2" : "span sum: 2 -> 1")
+                                        != std::string::npos, output);
+                BOOST_CHECK_MESSAGE(output.find(safe ? "verification process [OK]"
+                                                     : "verification process [failed]") != std::string::npos, output);
+            }
+        }
+    }
+
+    using Parser = AUTOQ::Parsing::TimbukParser<Concrete>;
+    const auto anc0 = demo + "ancilla-q0/";
+    auto [conditions, order] = Parser::ReadTwoAutomata(
+        anc0 + "pre.lsta", anc0 + "post.lsta", dir + "circuit.qasm",
+        AUTOQ::Parsing::AutomatonRole::Postcondition);
+    for (auto& condition : conditions) {
+        AUTOQ::ConcreteAutomata::TopDownTransitions recolored;
+        for (const auto& [label, rules] : condition.transitions) {
+            auto new_label = label;
+            if (label.is_internal() && label.symbol().qubit() == 1)
+                new_label.tag() <<= 8;
+            recolored.emplace(new_label, rules);
+        }
+        condition.transitions = std::move(recolored);
+    }
+    BOOST_REQUIRE(AUTOQ::reorder_ancilla_check(
+        dir + "circuit.qasm", conditions[0], conditions[1], order).has_value());
+    BOOST_REQUIRE_EQUAL(order.at(0), 1);
+    for (const auto& condition : conditions) {
+        BOOST_CHECK(condition.transitions.contains({Concrete(2), 256}));
+        BOOST_CHECK(!condition.transitions.contains({Concrete(1), 256}));
     }
 }
 
@@ -522,7 +633,7 @@ BOOST_AUTO_TEST_CASE(lsta_postcondition_wildcard_and_color_inclusion)
     auto file = [&](const std::string& name) { return "\"" + dir + name + "\""; };
     auto verify = [&](const std::string& pre, const std::string& circuit, const std::string& post,
                       const std::string& verdict, const std::string& options = "") {
-        const auto [code, output] = run_cli("ver " + file(pre) + " " + file(circuit) + " " + file(post) + options);
+        const auto [code, output] = run_cli("ver --lsta " + file(pre) + " " + file(circuit) + " " + file(post) + options);
         BOOST_CHECK_MESSAGE(code == 0, output);
         BOOST_CHECK_MESSAGE(output.find("The verification process " + verdict) != std::string::npos, output);
     };
@@ -544,6 +655,144 @@ BOOST_AUTO_TEST_CASE(lsta_postcondition_wildcard_and_color_inclusion)
     const auto [code, output] = run_cli("ver " + file("post.lsta") + " " + file("safe.qasm") + " " + file("post.lsta"));
     BOOST_CHECK_EQUAL(code, 1);
     BOOST_CHECK_MESSAGE(output.find("only supported in .lsta postconditions") != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(color_packing_reencodes_the_postcondition)
+{
+    const auto dir = test_dir_from_file(__FILE__, "testcase/WildcardPostcondition/");
+    const auto command = "ver --color-inclusion --pack-colors 1:10:-/1 \""
+        + dir + "pre.lsta\" \"" + dir + "safe.qasm\" \"" + dir;
+    const auto [ok_code, ok_output] = run_cli(command + "post_complete_colors.lsta\"");
+    BOOST_CHECK_MESSAGE(ok_code == 0 && ok_output.find("verification process [OK]") != std::string::npos,
+        ok_output);
+    const auto [fail_code, fail_output] = run_cli(command + "post_incomplete_colors.lsta\"");
+    BOOST_CHECK_MESSAGE(fail_code == 0 && fail_output.find("verification process [failed]") != std::string::npos,
+        fail_output);
+}
+
+BOOST_AUTO_TEST_CASE(weighted_gates_preserve_exact_color_amplitudes)
+{
+    auto ordinary = AUTOQ::ConcreteAutomata::prefix_basis(3);
+    AUTOQ::WeightedAutomata weighted(ordinary);
+    using Angle = boost::rational<boost::multiprecision::cpp_int>;
+    auto check = [&](const char* name, auto gate) {
+        gate(ordinary);
+        gate(weighted);
+        BOOST_REQUIRE_MESSAGE(weighted.color_included_in(ordinary, true), name);
+        BOOST_REQUIRE_MESSAGE(weighted.color_included_in(
+            ordinary, true, AUTOQ::WeightedInclusion::LinearInvariant), name);
+    };
+    check("H", [](auto& a) { a.H(1); });
+    check("H second wire", [](auto& a) { a.H(2); });
+    check("X", [](auto& a) { a.X(2); });
+    check("Y", [](auto& a) { a.Y(3); });
+    check("Z", [](auto& a) { a.Z(1); });
+    check("S", [](auto& a) { a.S(1); });
+    check("Sdg", [](auto& a) { a.Sdg(2); });
+    check("T", [](auto& a) { a.T(1); });
+    check("Tdg", [](auto& a) { a.Tdg(2); });
+    check("Rx", [](auto& a) { a.Rx(Angle(1, 4), 1); });
+    check("Ry", [](auto& a) { a.Ry(3); });
+    check("Rz", [](auto& a) { a.Rz(Angle(1, 4), 2); });
+    check("CX control before target", [](auto& a) { a.CX(1, 3); });
+    check("CX control after target", [](auto& a) { a.CX(3, 1); });
+    check("CZ", [](auto& a) { a.CZ(3, 2); });
+    check("CCX target in middle", [](auto& a) { a.CCX(3, 1, 2); });
+    check("CCX target first", [](auto& a) { a.CCX(3, 2, 1); });
+    check("CCX target last", [](auto& a) { a.CCX(2, 1, 3); });
+    check("CK", [](auto& a) { a.CK(3, 1); });
+    check("Swap", [](auto& a) { a.Swap(1, 3); });
+}
+
+BOOST_AUTO_TEST_CASE(weighted_wildcards_keep_color_constraints)
+{
+    const auto dir = test_dir_from_file(__FILE__, "testcase/WildcardPostcondition/");
+    const auto command = "ver \"" + dir + "pre.lsta\" \""
+        + dir + "safe.qasm\" \"" + dir;
+    for (const auto& [post, expected] : std::vector<std::pair<std::string, std::string>>{
+             {"post_complete_colors.lsta", "[OK]"}, {"post_incomplete_colors.lsta", "[failed]"}}) {
+        const auto [code, output] = run_cli(command + post + "\"");
+        BOOST_CHECK_MESSAGE(code == 0 && output.find("verification process " + expected) != std::string::npos,
+                            output);
+        BOOST_CHECK_MESSAGE(output.find("SWTA before inclusion") != std::string::npos, output);
+    }
+}
+
+BOOST_AUTO_TEST_CASE(weighted_color_inclusion_allows_color_specific_scales)
+{
+    using Aut = AUTOQ::ConcreteAutomata;
+    Aut input;
+    input.qubitNum = 1;
+    input.stateNum = 3;
+    input.finalStates = {0};
+    input.transitions[{1, 1}][0].insert({2, 1});
+    input.transitions[{1, 2}][0].insert({1, 2});
+    input.transitions[{Concrete(Complex(0)), 1}][1].insert(Aut::StateVector{});
+    input.transitions[{Concrete(Complex(1)), 1}][2].insert(Aut::StateVector{});
+
+    Aut post = input;
+    post.stateNum = 4;
+    post.transitions.erase({Concrete(Complex(1)), 1});
+    post.transitions[{Concrete(Complex(2)), 1}][2].insert(Aut::StateVector{});
+    post.transitions[{Concrete(Complex(3)), 1}][3].insert(Aut::StateVector{});
+    post.transitions[{1, 2}][0] = {{1, 3}};
+    AUTOQ::WeightedAutomata weighted(input);
+
+    BOOST_CHECK(weighted.color_included_in(post));
+    BOOST_CHECK(weighted.color_included_in(post, false, AUTOQ::WeightedInclusion::LinearInvariant));
+    BOOST_CHECK(!weighted.color_included_in(post, true));
+    BOOST_CHECK(!weighted.color_included_in(post, true, AUTOQ::WeightedInclusion::LinearInvariant));
+    Aut split = post;
+    split.stateNum = 5;
+    split.finalStates = {0, 4};
+    auto& second_color = split.transitions[{1, 2}];
+    second_color[4] = std::move(second_color.at(0));
+    second_color.erase(0);
+    BOOST_CHECK(weighted.color_included_in(split));
+    BOOST_CHECK_THROW(weighted.color_included_in(
+        split, false, AUTOQ::WeightedInclusion::LinearInvariant), AutoQError);
+    std::swap(post.transitions[{1, 1}], post.transitions[{1, 2}]);
+    BOOST_CHECK(!weighted.color_included_in(post));
+    BOOST_CHECK(!weighted.color_included_in(post, false, AUTOQ::WeightedInclusion::LinearInvariant));
+}
+
+BOOST_AUTO_TEST_CASE(weighted_projective_inclusion_uses_only_accepted_color_words)
+{
+    using Aut = AUTOQ::ConcreteAutomata;
+    Aut input;
+    input.qubitNum = 2;
+    input.stateNum = 4;
+    input.finalStates = {0};
+    input.transitions[{1, 1}][0].insert({1, 1});
+    input.transitions[{1, 2}][0].insert({2, 2});
+    input.transitions[{2, 3}][1].insert({3, 3});
+    input.transitions[{2, 1}][2].insert({3, 3});
+    input.transitions[{Concrete(Complex(1)), 1}][3].insert(Aut::StateVector{});
+
+    Aut post = input;
+    post.stateNum = 6;
+    post.transitions[{Concrete(Complex(2)), 1}][4].insert(Aut::StateVector{});
+    post.transitions[{Concrete(Complex(3)), 1}][5].insert(Aut::StateVector{});
+    post.transitions[{2, 1}][2] = {{4, 4}};
+    post.transitions[{2, 2}][2].insert({4, 5});
+    AUTOQ::WeightedAutomata weighted(input);
+
+    // The color word (2,2,1) has incompatible ratios in the postcondition,
+    // but it has no run in the input. The other words have scales 1 or 2.
+    BOOST_CHECK(weighted.color_included_in(post));
+    BOOST_CHECK(weighted.color_included_in(post, false, AUTOQ::WeightedInclusion::LinearInvariant));
+    BOOST_CHECK(!weighted.color_included_in(post, true));
+    post.transitions[{2, 1}][2] = {{4, 5}};
+    BOOST_CHECK(!weighted.color_included_in(post));
+    BOOST_CHECK(!weighted.color_included_in(post, false, AUTOQ::WeightedInclusion::LinearInvariant));
+
+    Aut empty = input;
+    empty.transitions.erase({1, 2});
+    empty.transitions[{1, 1}][0] = {{1, 2}};
+    empty.transitions.erase({2, 3});
+    empty.transitions[{2, 2}][1].insert({3, 3});
+    AUTOQ::WeightedAutomata empty_domain(empty);
+    BOOST_CHECK(empty_domain.color_included_in(post));
 }
 
 // .aut is not a supported input. It must get the same extension error as any
@@ -710,6 +959,7 @@ BOOST_AUTO_TEST_CASE(if_else_braces_ignore_line_breaks)
     BOOST_CHECK_MESSAGE(ver_code == 0, ver_out);
     BOOST_CHECK_MESSAGE(ver_out.find("[failed]") != std::string::npos, ver_out);
     BOOST_CHECK_MESSAGE(ver_out.find("[OK]") == std::string::npos, ver_out);
+    BOOST_CHECK_MESSAGE(ver_out.find("SWTA before inclusion") == std::string::npos, ver_out);
 
     const std::vector<std::pair<std::string, std::string>> rejected = {
         {"stray_else.qasm", "else has no matching if"},
@@ -739,6 +989,7 @@ BOOST_AUTO_TEST_CASE(nonadjacent_ket_units_keep_their_qubits)
         BOOST_CHECK_MESSAGE(code == 0, args + ":\n" + output);
         BOOST_CHECK_MESSAGE(output.find(ok ? "[OK]" : "[failed]") != std::string::npos, output);
         BOOST_CHECK_MESSAGE(output.find(ok ? "[failed]" : "[OK]") == std::string::npos, output);
+        BOOST_CHECK_MESSAGE(output.find("SWTA before inclusion") == std::string::npos, output);
     };
     expect("ver " + f("pre.hsl") + " " + f("flip_x1.qasm") + " " + f("post.hsl"), false);
     expect("ver " + f("pre.hsl") + " " + f("flip_y0.qasm") + " " + f("post.hsl"), true);
@@ -773,6 +1024,7 @@ BOOST_AUTO_TEST_CASE(loopsum_gate_count_is_the_program_count)
             auto [code, output] = run_cli("ver " + f(pre) + " " + f(circuit) + " " + f(post) + flag);
             BOOST_CHECK_MESSAGE(code == 0, std::string(circuit) + flag + ":\n" + output);
             BOOST_CHECK_MESSAGE(output.find(gates) != std::string::npos, std::string(circuit) + flag + ":\n" + output);
+            BOOST_CHECK_EQUAL(output.find("SWTA before inclusion") != std::string::npos, *flag == '\0');
         }
     }
 }

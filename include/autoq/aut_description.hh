@@ -37,6 +37,7 @@ namespace AUTOQ
         struct Index;
     }
     template <typename TT> struct Automata;
+    class WeightedAutomata;
     typedef Automata<Symbol::Concrete> ConcreteAutomata;
     typedef Automata<Symbol::Symbolic> SymbolicAutomata;
     typedef Automata<Symbol::Predicate> PredicateAutomata;
@@ -324,8 +325,9 @@ public:
     /****************************************************/
     /* execute.cc: the main function for gate execution */
     void single_gate_execute(const std::string& line, const QasmRegexes& re, const std::vector<int>& qubit_permutation);
-    bool execute(const std::string &filename, std::vector<int> qubit_permutation={}, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants={}, ParameterMap params={});
-    bool execute(const char *filename, std::vector<int> qubit_permutation={}, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants={}, ParameterMap params={});
+    bool execute(const std::string &filename, std::vector<int> qubit_permutation={}, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants={}, ParameterMap params={}, WeightedAutomata* weighted=nullptr);
+    bool execute(const char *filename, std::vector<int> qubit_permutation={}, const std::vector<AUTOQ::Automata<Symbol>> &loopInvariants={}, ParameterMap params={}, WeightedAutomata* weighted=nullptr);
+    bool execute(std::istream& qasm, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>>& loopInvariants, ParameterMap params, WeightedAutomata* weighted=nullptr);
     static std::string check_the_invariants_types(const std::string& filename);
 private:
     /** Handles a closing "}" in QASM: end of while, or if-block, or else-block. */

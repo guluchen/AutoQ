@@ -3,6 +3,10 @@
 #include <iostream>
 #include "autoq/error.hh"
 #include "autoq/error_messages.hh"
+#include "autoq/ancilla.hh"
+#include "autoq/ancilla_reorder.hh"
+#include "autoq/color_packing.hh"
+#include "autoq/weighted.hh"
 #include "autoq/parsing/parser/timbuk_parser.hh"
 #include "autoq/serialization/timbuk_serializer.hh"
 #include "autoq/aut_description.hh"
@@ -20,6 +24,7 @@
 #include <cstring>
 #include <iomanip>
 #include <regex>
+#include <type_traits>
 #include <fenv.h>
 #ifdef __APPLE__
 #include <fenv_darwin.h>
@@ -82,6 +87,9 @@ const char* kLoopSymbolic = "symbolic";
 
 // Number of elements to remove from autVec after ReadTwoAutomata (pre+circuit or aut+spec)
 constexpr size_t kAutVecEraseCount = 2;
+constexpr const char* kWeightedOption = "swta";
+constexpr const char* kWeightedInclusionOption = "swta-inclusion";
+constexpr const char* kReorderAncillaOption = "reorder";
 
 namespace EM = AUTOQ::ErrorMessages;
 
@@ -223,13 +231,77 @@ static void run_verification_impl(const std::string& pre, const std::string& pos
                                   const chrono::steady_clock::time_point& start) {
     const auto parse_start = std::chrono::steady_clock::now();
     auto [autVec, qp] = AUTOQ::Parsing::TimbukParser<Symbol>::ReadTwoAutomata(pre, post, circuit, AutomatonRole::Postcondition);
-    const auto parse_end = std::chrono::steady_clock::now();
     auto aut = autVec.at(0);
     auto spec = autVec.at(1);
+    autVec.erase(autVec.begin(), autVec.begin() + kAutVecEraseCount);
+    if (const auto reorder = params.find(kReorderAncillaOption); reorder != params.end()) {
+        const bool required = reorder->second == "required";
+        if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+            if (autVec.empty()) {
+                if (auto spans = AUTOQ::reorder_ancilla_check(circuit, aut, spec, qp, required))
+                    std::clog << "Qubit ordering gate span sum: " << spans->first << " -> "
+                              << spans->second << ".\n";
+            } else if (required) {
+                THROW_AUTOQ_ERROR("--reorder does not support loop invariants.");
+            }
+        } else if (required) {
+            THROW_AUTOQ_ERROR("--reorder requires concrete ancilla specifications.");
+        }
+    }
+    const auto parse_end = std::chrono::steady_clock::now();
     aut.execution_stats()->startFromFileToAutomata = parse_start;
     aut.execution_stats()->endFromFileToAutomata = parse_end;
-    autVec.erase(autVec.begin(), autVec.begin() + kAutVecEraseCount);
+    const auto weighted_option = params.find(kWeightedOption);
+    const bool require_swta = weighted_option != params.end() && weighted_option->second != "auto";
+    if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+        // HSL describes state sets. Its generated colors need not correspond across files.
+        const bool require_single_color_word = pre.ends_with(".hsl") && mode == InclusionMode::IndependentColors;
+        if (require_swta || (weighted_option != params.end() && autVec.empty()
+                            && AUTOQ::weighted_circuit_supported(circuit)
+                            && AUTOQ::WeightedAutomata::supports(aut, spec, require_single_color_word))) {
+            AUTOQ::WeightedAutomata weighted(aut);
+            auto [initial_states, initial_rules] = weighted.size();
+            bool verify = aut.execute(circuit, qp, autVec, params, &weighted);
+            auto [states, rules] = weighted.size();
+            auto algorithm = AUTOQ::WeightedInclusion::Dispatch;
+            if (auto selection = params.find(kWeightedInclusionOption); selection != params.end()) {
+                if (selection->second == "karr")
+                    algorithm = AUTOQ::WeightedInclusion::LinearInvariant;
+                else if (selection->second == "product")
+                    algorithm = AUTOQ::WeightedInclusion::Product;
+                else
+                    algorithm = AUTOQ::WeightedInclusion::Automatic;
+            }
+            auto include_start = chrono::steady_clock::now();
+            verify &= weighted.color_included_in(spec, weighted_option->second == "exact", algorithm);
+            auto include_time = chrono::steady_clock::now() - include_start;
+            const auto& stats = *aut.execution_stats();
+            if (latex) {
+                using Convert = AUTOQ::Util::Convert;
+                std::cout << aut.qubitNum << " & " << stats.gateCount
+                          << " & " << initial_states << " & " << states
+                          << " & " << initial_rules << " & " << rules
+                          << " & " << Convert::ToString(stats.stop_execute - stats.start_execute)
+                          << " & " << Convert::ToString(include_time) << (verify ? "" : " X")
+                          << " & " << Convert::ToString(parse_end - parse_start);
+            } else {
+                std::clog << "SWTA before inclusion: " << states << " states, " << rules
+                          << " transitions.\n";
+                print_verification_result(aut.qubitNum, stats.gateCount, verify, start);
+            }
+            return;
+        }
+    } else if (require_swta) {
+        THROW_AUTOQ_ERROR("The SWTA backend currently requires concrete preconditions and postconditions.");
+    }
     bool verify = aut.execute(circuit, qp, autVec, params);
+    if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+        if (auto option = params.find(AUTOQ::color_packing_parameter);
+            option != params.end() && mode == InclusionMode::SameColorSequence) {
+            auto packing = AUTOQ::parse_color_packing(option->second);
+            AUTOQ::pack_colors(spec, packing, AUTOQ::ColorPalette::Project);
+        }
+    }
     verify &= aut.scaled_inclusion(std::move(spec), mode);
     if (latex)
         aut.print_stats();
@@ -259,6 +331,152 @@ static void run_verification(const std::string& pre, const std::string& post, co
     }
 }
 
+static void run_ancilla_verification(const std::string& circuit, const std::vector<std::string>& clean,
+                                     const std::vector<std::string>& dirty, bool lsta, bool no_reorder,
+                                     bool per_target, bool json_stats,
+                                     const ParameterMap& params, const chrono::steady_clock::time_point& start) {
+    auto seconds = [](auto duration) { return chrono::duration<double>(duration).count(); };
+    auto phase = [&](const char* name, const char* basis, const std::string& target) {
+        if (json_stats)
+            std::cout << "BENCH_PHASE {\"phase\":\"" << name << "\",\"basis\":\"" << basis
+                      << "\",\"target\":\"" << target << "\"}" << std::endl;
+    };
+    bool holds = true;
+    int gates = 0;
+    int qubits = 0;
+    auto run_check = [&](AUTOQ::AncillaCheck check, const std::string& target, const char* basis) {
+        phase("setup", basis, target);
+        const auto setup = chrono::steady_clock::now();
+        auto [pre, post] = AUTOQ::make_ancilla_specifications(check.fixed_zero);
+        std::vector<int> wire_to_level;
+        std::istringstream qasm(std::move(check.circuit));
+        std::optional<std::pair<std::uint64_t, std::uint64_t>> spans;
+        if (!no_reorder) {
+            spans = AUTOQ::reorder_ancilla_check(qasm, pre, post, wire_to_level);
+            if (spans)
+                std::clog << "Qubit ordering gate span sum: " << spans->first << " -> "
+                          << spans->second << ".\n";
+            qasm.clear();
+            qasm.seekg(0);
+        }
+        if (pre.qubitNum > check.original_width)
+            std::clog << "Single-entailment ancilla check adds " << pre.qubitNum - check.original_width
+                      << " verification qubits.\n";
+        std::unique_ptr<AUTOQ::WeightedAutomata> weighted;
+        if (!lsta)
+            weighted = std::make_unique<AUTOQ::WeightedAutomata>(pre);
+        const auto initial = weighted ? weighted->size() :
+            std::pair<std::size_t, std::size_t>(pre.stateNum, pre.count_transitions());
+        phase("execute", basis, target);
+        const auto execute = chrono::steady_clock::now();
+        bool passed = pre.execute(qasm, wire_to_level, {}, params, weighted.get());
+        const auto executed = chrono::steady_clock::now();
+        const auto final = weighted ? weighted->size() :
+            std::pair<std::size_t, std::size_t>(pre.stateNum, pre.count_transitions());
+        if (weighted)
+            std::clog << "SWTA before inclusion: " << final.first << " states, " << final.second << " transitions.\n";
+        phase("inclusion", basis, target);
+        const auto include = chrono::steady_clock::now();
+        if (weighted)
+            passed &= weighted->color_included_in(post);
+        else
+            passed &= pre.scaled_inclusion(std::move(post), InclusionMode::SameColorSequence);
+        const auto finished = chrono::steady_clock::now();
+        const auto gate_count = pre.execution_stats()->gateCount;
+        holds &= passed;
+        qubits = pre.qubitNum;
+        gates += gate_count;
+        if (json_stats) {
+            std::ostringstream record;
+            record << std::setprecision(10) << "BENCH_LEG {\"target\":\"" << target
+                   << "\",\"basis\":\"" << basis << "\",\"pass\":" << (passed ? "true" : "false")
+                   << ",\"qubits\":" << pre.qubitNum << ",\"gates\":" << gate_count
+                   << ",\"setup_s\":" << seconds(execute - setup)
+                   << ",\"gate_execution_s\":" << seconds(executed - execute)
+                   << ",\"inclusion_s\":" << seconds(finished - include)
+                   << ",\"elapsed_s\":" << seconds(finished - start)
+                   << ",\"initial_states\":" << initial.first << ",\"initial_transitions\":" << initial.second
+                   << ",\"states\":" << final.first << ",\"transitions\":" << final.second;
+            if (spans)
+                record << ",\"gate_span_before\":" << spans->first << ",\"gate_span_after\":" << spans->second;
+            if (!wire_to_level.empty()) {
+                record << ",\"wire_to_level\":[" << wire_to_level.front();
+                for (std::size_t i = 1; i < wire_to_level.size(); ++i)
+                    record << ',' << wire_to_level[i];
+                record << ']';
+            }
+            std::cout << record.str() << '}' << std::endl;
+        }
+    };
+    phase("load", "", "");
+    if (per_target) {
+        AUTOQ::for_each_dirty_check(circuit, clean, dirty,
+            [&](AUTOQ::AncillaCheck check, const std::string& target, bool plus) {
+                run_check(std::move(check), target, plus ? "X" : "Z");
+            });
+    } else {
+        run_check(AUTOQ::make_ancilla_check(circuit, clean, dirty),
+                  dirty.size() == 1 ? dirty.front() : clean.size() == 1 && dirty.empty() ? clean.front() : "",
+                  dirty.empty() ? "Z" : "joint");
+    }
+    print_verification_result(qubits, gates, holds, start);
+}
+
+static void classify_ancilla_register(const std::string& circuit, const std::string& register_name,
+                                      const ParameterMap& params, bool json_stats) {
+    auto check = AUTOQ::make_ancilla_register_check(circuit, register_name);
+    auto [pre, all_pairs] = AUTOQ::make_ancilla_specifications(check.fixed_zero);
+    std::istringstream qasm(std::move(check.circuit));
+    AUTOQ::WeightedAutomata weighted(pre);
+    if (!pre.execute(qasm, check.wire_to_level, {}, params, &weighted))
+        THROW_AUTOQ_ERROR("Register classification requires successful unitary execution.");
+
+    // The circuit has already decoded the Bell pairs. A pair that is always
+    // |00> certifies dirty safety on its target. All other pairs can stay
+    // decoded because their local operations commute with this pair's test.
+    const bool all_dirty = weighted.color_included_in(all_pairs);
+    std::vector<bool> pair_mask(check.fixed_zero.size());
+    std::size_t dirty_count = 0, clean_only = 0, neither = 0;
+    for (std::size_t index = 0; index < check.pairs.size(); ++index) {
+        const auto [target, reference] = check.pairs[index];
+        bool dirty_safe = all_dirty;
+        bool clean_safe = true;
+        if (!dirty_safe) {
+            pair_mask[target] = pair_mask[reference] = true;
+            dirty_safe = weighted.color_included_in(AUTOQ::make_ancilla_specifications(pair_mask).second);
+            pair_mask[target] = pair_mask[reference] = false;
+        }
+        if (!dirty_safe) {
+            // Undo the final Hadamard on this pair. The reference still holds
+            // input XOR output, so target=1 and reference=1 implies input=0.
+            weighted.H(target + 1);
+            clean_safe = weighted.color_included_in(AUTOQ::prohibit_joint_one(pre.qubitNum, target, reference));
+            weighted.H(target + 1);
+        }
+        const char* classification = "neither";
+        if (dirty_safe) {
+            ++dirty_count;
+            classification = "dirty-safe";
+        } else if (clean_safe) {
+            ++clean_only;
+            classification = "clean-only";
+        } else {
+            ++neither;
+        }
+        const auto label = register_name + "[" + std::to_string(index) + "]";
+        std::cout << label << ' ' << classification << '\n';
+        if (json_stats)
+            std::cout << "ANCILLA_CLASS {\"target\":\"" << label << "\",\"classification\":\""
+                      << classification << "\"}" << std::endl;
+    }
+    std::cout << "Register " << register_name << " has " << dirty_count << " dirty-safe, " << clean_only
+              << " clean-only, and " << neither << " neither.\n";
+    if (json_stats)
+        std::cout << "ANCILLA_SUMMARY {\"register\":\"" << register_name << "\",\"dirty_safe\":" << dirty_count
+                  << ",\"clean_only\":" << clean_only << ",\"neither\":" << neither
+                  << ",\"circuit_executions\":1}" << std::endl;
+}
+
 int main(int argc, char **argv) {
 try {
     // set_timeout(600);
@@ -280,14 +498,59 @@ try {
 
     bool latex = false;
     bool color_inclusion = false;
+    bool swta = false;
+    bool lsta = false;
+    bool swta_exact = false;
+    bool reorder = false;
+    bool no_reorder = false;
+    std::string swta_inclusion;
+    std::string color_packing;
     CLI::App* verification = app.add_subcommand("ver", "Verify the execution result against a given postcondition.");
     verification->add_option(kOptPreHsl, pre, kPreFileOpt)->required()->type_name("");
     verification->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
     verification->add_option(kOptPostHsl, post, kPostFileOpt)->required()->type_name("");
-    verification->add_flag("--loopsum", summarize_loops, kLoopsumOpt);
-    verification->add_flag("--color-inclusion", color_inclusion, "Require the postcondition to match every output along the same sequence of colors.");
+    auto* verification_loop_option = verification->add_flag("--loopsum", summarize_loops, kLoopsumOpt);
+    verification->add_flag("--color-inclusion", color_inclusion, "Require same-color inclusion on the LSTA backend. SWTA always uses it.");
+    auto* swta_option = verification->add_flag("--swta", swta,
+        "Require SWTA. Eligible concrete unitary circuits use SWTA by default.");
+    auto* exact_option = verification->add_flag("--swta-exact", swta_exact,
+        "Require SWTA and check exact amplitudes at concrete leaves.");
+    auto* swta_inclusion_option = verification->add_option("--swta-inclusion", swta_inclusion,
+        "Require SWTA with the selected inclusion algorithm. Single-root postconditions use Karr by default.")
+        ->check(CLI::IsMember(std::vector<std::string>{"product", "karr", "automatic"}));
+    verification->add_flag("--lsta", lsta, "Use the original LSTA execution and inclusion backend.")
+        ->excludes(swta_option)->excludes(exact_option)->excludes(swta_inclusion_option);
+    auto* packing_option = verification->add_option("--pack-colors", color_packing,
+        "Recode colors after a gate using gate:source-widths:target-bit-groups, for example 1:11:-/1+2.");
+    auto* reorder_option = verification->add_flag("--reorder", reorder,
+        "Require automatic qubit ordering for this ancilla check.")
+        ->excludes(verification_loop_option)->excludes(packing_option);
+    verification->add_flag("--no-reorder", no_reorder,
+        "Keep the input qubit order. Eligible ancilla checks reorder by default.")
+        ->excludes(reorder_option);
     verification->add_flag("-l,--latex", latex, kLatexOpt);
     verification->callback([&]() {
+        adjust_N_in_nTuple(circuit);
+    });
+
+    std::vector<std::string> clean, dirty;
+    std::string dirty_method = "single";
+    std::string register_name;
+    bool ancilla_stats = false;
+    CLI::App* ancilla = app.add_subcommand("ancilla", "Check clean and dirty ancilla restoration.");
+    ancilla->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
+    auto* clean_option = ancilla->add_option("--clean", clean, "Comma-separated clean qubits. Use zero-based indices or register references.")
+        ->delimiter(',')->expected(1)->allow_extra_args(false)->take_all();
+    auto* dirty_option = ancilla->add_option("--dirty", dirty, "Comma-separated dirty qubits. Use zero-based indices or register references.")
+        ->delimiter(',')->expected(1)->allow_extra_args(false)->take_all();
+    auto* dirty_method_option = ancilla->add_option("--dirty-method", dirty_method, "Dirty verification strategy (default single).")
+        ->check(CLI::IsMember(std::vector<std::string>{"single", "2m"}));
+    ancilla->add_flag("--stats-json", ancilla_stats, "Print JSON records for the checks or classifications.");
+    auto* ancilla_lsta_option = ancilla->add_flag("--lsta", lsta, "Use LSTA with same-color inclusion.");
+    ancilla->add_option("--classify-register", register_name, "Classify every qubit in this QASM quantum register with SWTA.")
+        ->excludes(clean_option)->excludes(dirty_option)->excludes(dirty_method_option)->excludes(ancilla_lsta_option);
+    ancilla->add_flag("--no-reorder", no_reorder, "Keep the original qubit order.");
+    ancilla->callback([&]() {
         adjust_N_in_nTuple(circuit);
     });
 
@@ -327,7 +590,23 @@ try {
         run_execution(pre, circuit, params);
     } else if (verification->parsed()) {
         const auto mode = color_inclusion ? InclusionMode::SameColorSequence : InclusionMode::IndependentColors;
+        if (swta || swta_exact || swta_inclusion_option->count())
+            params[kWeightedOption] = swta_exact ? "exact" : "scaled";
+        else if (!lsta && !summarize_loops && !packing_option->count())
+            params[kWeightedOption] = "auto";
+        if (swta_inclusion_option->count())
+            params[kWeightedInclusionOption] = swta_inclusion;
+        if (packing_option->count())
+            params[AUTOQ::color_packing_parameter] = color_packing;
+        if (!no_reorder && !summarize_loops && !packing_option->count())
+            params[kReorderAncillaOption] = reorder ? "required" : "auto";
         run_verification(pre, post, circuit, params, latex, mode, start);
+    } else if (ancilla->parsed()) {
+        if (register_name.empty())
+            run_ancilla_verification(circuit, clean, dirty, lsta, no_reorder, dirty_method == "2m",
+                                     ancilla_stats, params, start);
+        else
+            classify_ancilla_register(circuit, register_name, params, ancilla_stats);
     } else if (equivalence_checking->parsed()) {
         run_equivalence(circuit1, circuit2, params, latex, start);
     } else if (print->parsed()) {
