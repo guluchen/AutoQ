@@ -1,6 +1,41 @@
-# AutoQ clean ancilla verification
+# AutoQ clean and dirty ancilla verification
 
-This branch extends [AutoQ](https://github.com/fmlab-iis/AutoQ), a quantum program verifier based on level-synchronized tree automata (LSTAs). It adds wildcard leaf amplitudes in `.lsta` postconditions and a verification mode that matches the same color sequence on both sides.
+This branch extends AutoQ with direct clean and dirty ancilla checks, synchronized weighted tree automata (SWTAs), and same-color entailment. Existing `.lsta` specifications can use wildcard postcondition amplitudes and the weighted backend where eligible. [Upstream AutoQ](https://github.com/fmlab-iis/AutoQ)
+
+## Check ancillas directly
+
+```bash
+./build/cli/autoq ancilla demo/ancilla-q1/circuit.qasm --clean 1
+./build/cli/autoq ancilla unit_tests/testcase/AncillaCli/mixed.qasm --clean 'clean[0]' --dirty 'work[0],work[1]'
+```
+
+List each ancilla once. Numeric indices start at zero and count across quantum registers in declaration order. Register references use local indices and should be quoted in the shell. Unlisted qubits are arbitrary inputs. The command accepts unitary OpenQASM 2.0 or 3.0 circuits in AutoQ's supported syntax, including finite `for` loops. [Supported OpenQASM syntax](./docs/qasm_description.md)
+
+AutoQ builds the specifications in memory. A clean qubit starts in `|0⟩` and must return to `|0⟩` for all data and dirty inputs. Dirty qubits must be restored even when their inputs are entangled with the other wires. The operation on the other wires must be independent of the dirty inputs. AutoQ includes all computational-basis assignments of the unfixed inputs, and linearity extends the checks to arbitrary states.
+
+`--dirty-method single` is the default. For dirty or mixed assignments, it uses two selector qubits to combine the checks in one entailment. The controlled gates borrow available wires and restore them, adding temporary wires if needed. Pass `--dirty-method 2m` to run two checks for each of the `m` dirty targets in the same process. Each target must restore `|0⟩` and `|+⟩`, with other dirty targets arbitrary and any declared clean targets still fixed to `|0⟩`. The combined verdict requires every check to pass.
+
+```bash
+./build/cli/autoq ancilla unit_tests/testcase/AncillaCli/identity.qasm --dirty 0,1 --dirty-method 2m --stats-json
+```
+
+The default backend is SWTA with same-color inclusion. Use `--lsta` to check with same-color LSTA inclusion or `--no-reorder` to retain the declared qubit order. For custom specifications, use `autoq ver pre.lsta circuit.qasm post.lsta`.
+
+With `--stats-json`, `BENCH_PHASE` records indicate load, setup, gate execution, and inclusion. `BENCH_LEG` records report each completed check's verdict, setup time, gate execution time, inclusion time, elapsed time from command start, and initial and final automaton sizes. All times are in seconds. The phase records can identify where a run interrupted by a timeout stopped. Qubit and gate counts describe the executed verification circuit, including its wrapper when applicable.
+
+## Classify a whole register
+
+```bash
+./build/cli/autoq ancilla unit_tests/testcase/AncillaCli/classify.qasm --classify-register anc --stats-json
+```
+
+This command classifies each wire in the named QASM register independently, allowing arbitrary inputs on all other wires. AutoQ adds one Bell-pair reference per selected wire and executes the original circuit once. It then uses the shared SWTA for the joint dirty test and any additional per-wire entailments.
+
+- `dirty-safe` means the wire can be borrowed in an arbitrary state and is also clean-safe.
+- `clean-only` means the wire is restored when initialized to `|0⟩` and fails the dirty check.
+- `neither` means the wire fails both checks.
+
+The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` records per wire and an `ANCILLA_SUMMARY` record with the three counts. Use `--classify-register` with SWTA on its own, without `--clean`, `--dirty`, `--dirty-method`, or `--lsta`.
 
 ## Clean ancilla demos
 
@@ -26,8 +61,8 @@ Run the two variants of the middle-qubit example from the repository root. The c
 
 ```bash
 case_dir=demo/ancilla-q1
-./build/cli/autoq ver --color-inclusion "$case_dir/pre.lsta" "$case_dir/circuit.qasm" "$case_dir/post.lsta"
-./build/cli/autoq ver --color-inclusion "$case_dir/pre.lsta" "$case_dir/leak.qasm" "$case_dir/post.lsta"
+./build/cli/autoq ver "$case_dir/pre.lsta" "$case_dir/circuit.qasm" "$case_dir/post.lsta"
+./build/cli/autoq ver "$case_dir/pre.lsta" "$case_dir/leak.qasm" "$case_dir/post.lsta"
 ```
 
 ## Wildcards and color sequences
@@ -38,7 +73,72 @@ At each level, the verifier takes the bitwise AND of the masks of the transition
 
 - `[*,C] -> q` matches any complex amplitude, including zero. Each leaf matches independently, even when multiple leaves use the same LSTA state.
 - `[0,C] -> q` requires an exact zero amplitude. The demos put this condition on every leaf where the clean ancilla bit is `1`.
-- With `--color-inclusion`, each accepting output run and each color sequence it admits must have a matching postcondition run using the same color at every level. Wildcard transitions still take part in color synchronization.
+- SWTA and `--lsta --color-inclusion` require each accepting output run and each color sequence it admits to have a matching postcondition run using the same color at every level. Wildcard transitions still take part in color synchronization.
+
+## Finite weighted verification
+
+`autoq ver` uses SWTA by default for unitary circuits with concrete, finite-depth specifications that are deterministic for each color. It supports finite unrolled `for` loops. AutoQ uses LSTA for symbolic specifications, measurements, measured control flow, `--loopsum`, `--pack-colors`, and circuits that use `PRINT_AUT` or `PRINT_LANG`. Use `--swta` to require SWTA or `--lsta` to select the original backend. The LSTA backend uses independent-color inclusion unless you pass `--color-inclusion`.
+
+AutoQ translates compatible `.lsta` inputs on the automata graph. It keeps the roots, levels, color masks, and successors in the input graph, with unit weights on internal edges and numeric amplitudes at the leaves. The SWTA may then share equal normalized subtrees during execution. Postcondition wildcards retain their declared color masks.
+
+HSL specifications describe sets of states and their internal colors are generated independently. AutoQ keeps independent-color inclusion for HSL pairs with differing color sequences, multiple color sequences, or a zero input state. Use `--color-inclusion` or `--swta` to request same-color matching explicitly.
+
+The backend normalizes weighted subtrees after each gate and shares equal normalized states. It tests numeric postcondition leaves up to one common nonzero scale per color word. Use `--swta-exact` to require exact amplitudes. A `*` postcondition leaf accepts any amplitude while still requiring the matching color. Place `PRINT_STATS;` in the circuit to inspect weighted states and transitions at selected checkpoints.
+
+For a single-root postcondition, the bounded inclusion checker checks support along one basis path and checks the common scale along two basis paths driven by the same color word. The native checker uses the finite layered graph of an eligible input. Multiple postcondition roots use a per-word check so that different roots can cover different words.
+
+The default SWTA inclusion check uses bounded Karr for single-root postconditions and the existing color-matching procedure for multiple roots. Use `--swta-inclusion product` or `--swta-inclusion karr` to force a single-root algorithm. Use `--swta-inclusion automatic` for the constant-scale shortcut with Product fallback. Karr propagates a basis of reachable amplitude vectors. With `--swta-exact` it tests the amplitude difference, and in scaled mode it tests the difference of the cross products from two synchronized paths.
+
+### General SWTA functional inclusion
+
+The standalone Python prototype implements the domain comparison and sparse
+zero-invariant procedure from [POPL 2026, §5.3](https://arxiv.org/pdf/2511.19897#page=16).
+It accepts cyclic SWTAs and linear forms with multiple successors. It uses exact
+coefficients in `Q(z)`, where `z = exp(iπ/4)`.
+
+```bash
+python3 tools/swta_inclusion.py left.json right.json
+python3 tools/swta_inclusion.py --equivalence left.json right.json
+```
+
+An input lists a positive state count, a root, accepting leaf-state indices,
+and transitions. State indices start at zero. Each successor pair lists the
+state followed by its coefficient. Coefficients can be integers, exact rational
+strings, or four such values in the basis `1, z, z², z³`. Explicit zero
+coefficients keep their successors in the structural domain.
+
+```json
+{
+  "states": 2,
+  "root": 0,
+  "leaves": [1],
+  "transitions": [
+    {"state": 0, "symbol": "a", "color": 1, "left": [[1, "1/2"]], "right": [[1, 1]]}
+  ]
+}
+```
+
+Use `--paper-export` for the sparse interchange from the AutoQ-Para benchmark
+harness. The default dispatcher uses the bounded checker for fixed-depth
+layered inputs with one successor per branch. Otherwise, it uses a topological
+pass when the relevant structural frontier graph is acyclic and a worklist
+when that graph has cycles. The tool reports the selected strategy and separate
+domain and invariant timings. Use `--general` to bypass the bounded checker.
+
+### Automatic qubit ordering for ancilla checks
+
+AutoQ automatically selects a qubit order for eligible straight-line ancilla checks.
+It compares breadth-first orders of the interaction graph against the input order
+by summing the spans of multi-qubit gates. It applies the selected permutation to
+the gate operands and both specifications in memory, carrying each wire's color
+masks with it.
+
+Automatic ordering works with both SWTA and LSTA verification. It
+accepts product preconditions over computational-basis inputs and wildcard
+postconditions with selected output bits fixed, such as the demo specifications
+and the selector-wire specifications used by single-entailment dirty-ancilla checks.
+Use `--no-reorder` to keep the input order or `--reorder` to require reordering
+support and report an error for ineligible inputs.
 
 See the [LSTA format](./docs/lsta_description.md), the [HSL format](./docs/hsl_description.md), and the [supported OpenQASM syntax](./docs/qasm_description.md). Run `./build/cli/autoq --help` for the available commands or `./build/cli/autoq ver --help` for verification options.
 
