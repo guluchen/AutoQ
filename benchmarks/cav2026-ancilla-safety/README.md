@@ -34,6 +34,27 @@ The MCX checks above should pass. The Bridge Phase Error variant should fail the
 
 The cross-tool evaluation used a 180-second wall-clock budget and a sampled 12 GiB process-tree memory cap per case and method. The original artifact's limits remain recorded in the original case metadata.
 
+## Rerun the evaluation and generate the tables
+
+Build AutoQ in Release mode and use Python 3.11 or later on macOS or Linux. Use the Quokka# source and GPMC bundled in the pinned Ancilla-Safety artifact. The original evaluation used MQT QCEC 3.12.0 and Qiskit 2.6.3. Install the Python dependencies in the environment used to launch the script. [Artifact build instructions](https://github.com/veriq-toolkit/Ancilla-Safety/blob/dfbc52645fe7381be66392661740e2be3425a4a9/README.md)
+
+```bash
+artifact=/path/to/pinned/Ancilla-Safety
+python3 -m pip install 'mqt.qcec==3.12.0' 'qiskit==2.6.3' "$artifact/quokka_sharp"
+(
+  cd "$artifact/third_party/GPMC" && sh ./build.sh r
+)
+
+python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
+  --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
+  --output-dir build/ancilla-benchmark-tables
+```
+
+This runs AutoQ, serial QCEC, and Quokka# on all 57 original circuits and nine gate variants. It also runs the 12 multi-target configurations and separately profiles the six and 25 Grover rounds. The default first sweep has 510 tool attempts. It repeats each case and property up to twice if all methods complete correctly in under 30 seconds on the first sweep. The default limits are 180 seconds and 12 GiB sampled process-tree RSS per attempt. A full run can take hours.
+
+The output directory contains `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex`, the newly measured `attempts.jsonl`, `grover-round-profile.json`, the tool and input metadata, and per-attempt logs. Add `--pdf` to compile both PDFs with Tectonic. Use `--smoke` with a separate output directory to test the entire pipeline on a small subset. Use `--resume` with the same inputs, options, and output directory to skip recorded attempts. Use a fresh directory to collect an independent run.
+
 ## Provenance
 
 The source is `veriq-toolkit/Ancilla-Safety` at commit `dfbc52645fe7381be66392661740e2be3425a4a9`. The upstream manifest covers the entire paper artifact, including cases outside this curated suite. [Pinned source](https://github.com/veriq-toolkit/Ancilla-Safety/tree/dfbc52645fe7381be66392661740e2be3425a4a9) · [Upstream manifest copy](ae/manifest.json) · [MIT license](LICENSE) · [Upstream notices](NOTICE.md)
