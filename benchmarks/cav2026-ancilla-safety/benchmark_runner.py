@@ -36,7 +36,7 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def load_cases(smoke):
+def load_cases(smoke, multi_target_only=False):
     manifest = json.loads(MANIFEST.read_text())
     originals = sorted(manifest["cases"], key=lambda c: (c["total_qubits"], c["gate_count"]))
     groups = (("variant", manifest["rotation_variants"]), ("original", originals),
@@ -45,6 +45,8 @@ def load_cases(smoke):
                    "bridge_phase_11", "bridge_phase_11_supported", "appendix_mcx_199_m2"}
     cases = []
     for suite, entries in groups:
+        if multi_target_only and suite != "multi_target":
+            continue
         for entry in entries:
             if smoke and entry["id"] not in smoke_cases:
                 continue
@@ -94,7 +96,7 @@ def metadata(args):
             "timeout_s": args.timeout, "rss_kib": args.memory_kib,
             "stack_bytes": resource.getrlimit(resource.RLIMIT_STACK)[0],
             "platform": platform.platform(), "processor": platform.processor(),
-            "smoke": args.smoke, "repetitions": args.repetitions}
+            "smoke": args.smoke, "repetitions": args.repetitions, "multi_target_only": args.multi_target_only}
 
 
 def parse_events(path):

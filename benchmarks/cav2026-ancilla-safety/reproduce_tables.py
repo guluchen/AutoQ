@@ -373,7 +373,8 @@ def main():
     parser.add_argument("--timeout", type=float, help="seconds per attempt (default: 180, smoke: 5)")
     parser.add_argument("--memory-gib", type=float, default=12)
     parser.add_argument("--repetitions", type=int, help="maximum repetitions (default: 3, smoke: 1)")
-    parser.add_argument("--smoke", action="store_true", help="exercise all tools and both reports on a reduced suite")
+    parser.add_argument("--smoke", action="store_true", help="use a reduced suite")
+    parser.add_argument("--multi-target-only", action="store_true", help="run only MCX and Adder multi-target checks")
     parser.add_argument("--resume", action="store_true", help="reuse completed attempts in the named output directory")
     parser.add_argument("--pdf", action="store_true", help="compile the generated tables with Tectonic")
     args = parser.parse_args()
@@ -389,12 +390,17 @@ def main():
     args.memory_kib = max(1, int(args.memory_gib * 1024**2))
     if args.pdf and not which("tectonic"):
         parser.error("--pdf requires tectonic on PATH")
+    profile_errors = 0
     try:
-        cases = load_cases(args.smoke)
+        cases = load_cases(args.smoke, multi_target_only=args.multi_target_only)
         attempts, metadata = run_campaign(args, cases)
-        profile = run_profiles(args, cases, attempts)
-        documents = {"ancilla-benchmark-tables.tex": single_target_document(cases, attempts, profile, metadata),
-                     "multi-target-ancilla-table.tex": multi_target_document(cases, attempts, metadata)}
+        documents = {}
+        if not args.multi_target_only:
+            profile = run_profiles(args, cases, attempts)
+            profile_errors = sum(sample["status"] == "error" for case in profile["cases"].values()
+                                 for trials in case["trials"].values() for sample in trials)
+            documents["ancilla-benchmark-tables.tex"] = single_target_document(cases, attempts, profile, metadata)
+        documents["multi-target-ancilla-table.tex"] = multi_target_document(cases, attempts, metadata)
         for filename, document in documents.items():
             path = args.output_dir / filename
             path.write_text(document, encoding="utf-8")
@@ -406,8 +412,6 @@ def main():
     results = [record for series in attempts.values() for record in series]
     counts = Counter(record["status"] for record in results)
     mismatches = sum(record["matches_expected"] is False for record in results)
-    profile_errors = sum(sample["status"] == "error" for case in profile["cases"].values()
-                         for trials in case["trials"].values() for sample in trials)
     write_json(args.output_dir / "summary.json", {"attempts": len(results), "status": dict(counts),
                                                   "mismatches": mismatches, "profile_errors": profile_errors})
     print(f"{len(results)} benchmark attempts, {mismatches} verdict mismatches, {profile_errors} profile errors")

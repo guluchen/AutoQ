@@ -55,6 +55,19 @@ This runs AutoQ, serial QCEC, and Quokka# on all 57 original circuits and nine g
 
 The output directory contains `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex`, the newly measured `attempts.jsonl`, `grover-round-profile.json`, the tool and input metadata, and per-attempt logs. Add `--pdf` to compile both PDFs with Tectonic. Use `--smoke` with a separate output directory to test the entire pipeline on a small subset. Use `--resume` with the same inputs, options, and output directory to skip recorded attempts. Use a fresh directory to collect an independent run.
 
+### Reproduce only the multi-target table
+
+```bash
+python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
+  --multi-target-only \
+  --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
+  --output-dir build/ancilla-multi-target \
+  --pdf
+```
+
+The first sweep runs 48 attempts across the 12 MCX and Adder configurations and the four dirty modes. The report is `build/ancilla-multi-target/multi-target-ancilla-table.pdf` with a matching LaTeX source. Adding `--smoke` runs the 199-qubit MCX with two targets as a quick check.
+
 ## Provenance
 
 The source is `veriq-toolkit/Ancilla-Safety` at commit `dfbc52645fe7381be66392661740e2be3425a4a9`. The upstream manifest covers the entire paper artifact, including cases outside this curated suite. [Pinned source](https://github.com/veriq-toolkit/Ancilla-Safety/tree/dfbc52645fe7381be66392661740e2be3425a4a9) · [Upstream manifest copy](ae/manifest.json) · [MIT license](LICENSE) · [Upstream notices](NOTICE.md)
