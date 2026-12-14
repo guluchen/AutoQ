@@ -41,7 +41,18 @@ The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` r
 
 The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 21 multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
 
-The separate AutoQ Grover suite scales the original search circuits from `Grover/04` onward and verifies every borrowed wire together. It contains the original QASM and the dirty-safe variants through `Grover/21`. Use `--autoq-grover` for the multi-target cross-tool comparison. [AutoQ Grover scaling suite](./benchmarks/autoq-grover-dirty/README.md) · [600-second sweep results](./benchmarks/autoq-grover-dirty/results/scaling-600s/README.md)
+### Reproduce the AutoQ Grover comparison
+
+After building AutoQ and setting up the comparison tools, run this from the repository root. The runner checks every work wire as dirty, defaults to `Grover/04` through `Grover/17`, and gives each method 600 seconds per circuit. [Tool setup and run options](./benchmarks/cav2026-ancilla-safety/README.md#compare-tools-on-the-autoq-grover-series)
+
+```bash
+python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
+  --autoq-grover \
+  --output-dir build/autoq-grover-comparison \
+  --pdf
+```
+
+The PDF is written to `build/autoq-grover-comparison/multi-target-ancilla-table.pdf`. Use `--autoq-grover 13:17` to compare only those larger sizes. The benchmark directory contains the original and repaired QASM through `Grover/21` and a separate AutoQ-only runner that stops at the first resource limit. [AutoQ Grover scaling suite](./benchmarks/autoq-grover-dirty/README.md) · [600-second sweep results](./benchmarks/autoq-grover-dirty/results/scaling-600s/README.md)
 
 ## Clean ancilla demos
 
