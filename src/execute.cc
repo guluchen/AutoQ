@@ -5,6 +5,7 @@
  * - single_gate_execute, check_the_invariants_types.
  */
 #include "autoq/error_messages.hh"
+#include "autoq/ancilla.hh"
 #include "autoq/ancilla_reorder.hh"
 #include "autoq/color_packing.hh"
 #include "autoq/weighted.hh"
@@ -17,6 +18,7 @@
 #include "autoq/parsing/parser/timbuk_parser.hh"
 #include "autoq/parsing/ExtendedDirac/EvaluationVisitor.h"
 #include "autoq/parsing/angle.hh"
+#include <algorithm>
 #include <cctype>
 #include <cstring>
 #include <deque>
@@ -24,6 +26,7 @@
 #include <fstream>
 #include <filesystem>
 #include <functional>
+#include <iterator>
 #include <numeric>
 #include <optional>
 #include <type_traits>
@@ -368,7 +371,9 @@ bool AUTOQ::Automata<Symbol>::execute(const char *filename, std::vector<int> qub
 }
 
 template <typename Symbol>
-bool AUTOQ::Automata<Symbol>::execute(std::istream& qasm, std::vector<int> qubit_permutation, const std::vector<AUTOQ::Automata<Symbol>>& loopInvariants, ParameterMap params, WeightedAutomata* weighted) {
+bool AUTOQ::Automata<Symbol>::execute(std::istream& qasm, std::vector<int> qubit_permutation,
+                                    const std::vector<AUTOQ::Automata<Symbol>>& loopInvariants,
+                                    ParameterMap params, WeightedAutomata* weighted, const AncillaShift* shift) {
     if (params.find("loop") == params.end()) params["loop"] = "manual";
     std::optional<ColorPacking> packing;
     if (auto option = params.find(color_packing_parameter); option != params.end()) {
@@ -380,11 +385,18 @@ bool AUTOQ::Automata<Symbol>::execute(std::istream& qasm, std::vector<int> qubit
     bool packing_applied = false;
     if (weighted && (packing || params["loop"] != "manual"))
         THROW_AUTOQ_ERROR("The SWTA backend uses manual loops and its own weight normalization.");
+    if (shift && !weighted)
+        THROW_AUTOQ_ERROR("The direct ancilla shift requires the SWTA backend.");
     initialize_stats();
     if (qubit_permutation.empty()) {
         qubit_permutation.resize(qubitNum);
         std::iota(qubit_permutation.begin(), qubit_permutation.end(), 0); // fills with 0..n-1
     }
+    auto level = [&](int wire) { return 1 + qubit_permutation.at(wire); };
+    std::vector<int> dirty_levels;
+    if (shift)
+        std::transform(shift->dirty_wires.begin(), shift->dirty_wires.end(),
+                       std::back_inserter(dirty_levels), level);
 
     int loopInvariantCounter = 0;
     bool verify = true;
@@ -484,6 +496,18 @@ bool AUTOQ::Automata<Symbol>::execute(std::istream& qasm, std::vector<int> qubit
                     THROW_AUTOQ_ERROR("Unsupported for-loop header (expected \"for int i in [x:y] {\"): \"" + line + "\".");
                 std::vector<std::string> loop_body = parse_for_loop_body(qasm, in_loop);
                 execute_loop<Symbol>(loop_body, *this, params, qasm_re, match_pieces, qubit_permutation, run_gate);
+            } else if (shift && (line == AncillaShift::forward || line == AncillaShift::backward)) {
+                const auto& gates = shift->decomposition;
+                const bool inverse = line == AncillaShift::backward;
+                if (gates.empty()) {
+                    weighted->shift_dirty(level(shift->first_selector), level(shift->second_selector),
+                                          dirty_levels, inverse);
+                    ++stats_->gateCount;
+                } else if (inverse) {
+                    std::for_each(gates.rbegin(), gates.rend(), run_gate);
+                } else {
+                    std::for_each(gates.begin(), gates.end(), run_gate);
+                }
             } else if (line.find("PRINT_STATS") == 0) {
                 if (weighted) {
                     auto [states, transitions] = weighted->size();

@@ -4,6 +4,7 @@
 #include <array>
 #include <bit>
 #include <deque>
+#include <functional>
 #include <limits>
 #include <numeric>
 #include <optional>
@@ -591,6 +592,50 @@ struct WeightedAutomata::Impl {
         collect_unreachable();
     }
 
+    void shift_dirty(int first, int second, std::span<const int> dirty, bool inverse) {
+        if (dirty.empty() || first < 1 || second <= first || second >= dirty.back()
+            || dirty.front() > input.width
+            || std::adjacent_find(dirty.begin(), dirty.end(), std::less_equal<int>{}) != dirty.end())
+            THROW_AUTOQ_ERROR("The weighted dirty shift requires selector levels first, then dirty levels LSB first.");
+
+        struct Route {
+            std::size_t flip = 0;
+            std::array<bool, 2> carry{true, true};
+        };
+        std::vector<Route> routes(dirty.front());
+        routes[first - 1].carry[0] = false;
+        routes[second - 1].carry[1] = false;
+        // Carry through an input 1 for increment, or an input 0 for decrement.
+        for (int level : dirty)
+            routes[level - 1] = {1, {inverse, !inverse}};
+
+        // Copy only the carry/borrow-one states; the zero copy is unchanged.
+        // The transform is linear in the incoming weight, so cache by node.
+        std::unordered_map<Id, Edge> shifted;
+        auto transform = [&](auto&& visit, std::size_t depth, Edge source) -> Edge {
+            if (!source.weight || depth == routes.size())
+                return source; // Discard overflow at the end of the register.
+            auto [entry, inserted] = shifted.try_emplace(source.node);
+            auto& result = entry->second;
+            if (inserted) {
+                const auto& route = routes[depth];
+                const auto& original = nodes[source.node];
+                Node edges(original.size());
+                for (std::size_t i = 0; i < original.size(); ++i) {
+                    // Adjacent slots are the two branches of one color. Move
+                    // the whole edge, keeping its coefficient with its child.
+                    edges[i ^ route.flip] = route.carry[i % 2]
+                        ? visit(visit, depth + 1, original[i]) : original[i];
+                }
+                result = normalize(static_cast<int>(depth), std::move(edges));
+            }
+            return scale(result, source.weight);
+        };
+        for (auto& root : roots)
+            root = transform(transform, 0, root);
+        collect_unreachable();
+    }
+
     Id coefficient(int value) { return weights.intern(Weight(value)); }
     Id coefficient(const Complex::Complex& value) { return weights.intern(Weight::from_amplitude(value)); }
 
@@ -1110,6 +1155,10 @@ void WeightedAutomata::Swap(int first, int second) {
     CX(first, second);
     CX(second, first);
     CX(first, second);
+}
+
+void WeightedAutomata::shift_dirty(int first, int second, std::span<const int> dirty, bool inverse) {
+    impl_->shift_dirty(first, second, dirty, inverse);
 }
 
 } // namespace AUTOQ

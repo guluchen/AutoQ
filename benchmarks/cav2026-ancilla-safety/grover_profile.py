@@ -11,11 +11,11 @@ from subprocess import Popen
 from tempfile import TemporaryDirectory
 from time import monotonic_ns
 
-from benchmark_runner import digest, environment, kill_group, write_json
+from benchmark_runner import command_for, digest, environment, kill_group, write_json
 
 
 EXAMPLES = ("appendix_grover_11", "appendix_grover_19")
-METHODS = {"single": [], "2m": ["--dirty-method", "2m"]}
+METHODS = {"single": ("joint",), "single-p": ("joint",), "2m": ("Z", "X")}
 CHECKPOINT = re.compile(rb"SWTA after gate (\d+): (\d+) states, (\d+) transitions\.")
 
 
@@ -38,9 +38,8 @@ def instrument(case, destination):
     return stops
 
 
-def measure(args, qasm, target, options, stops):
+def measure(args, command, expected_bases, stops):
     master, slave = pty.openpty()
-    command = [args.autoq, "ancilla", qasm, "--dirty", target, "--stats-json", *options]
     try:
         process = Popen(command, stdout=slave, stderr=slave, env=environment(args.quokka),
                         start_new_session=True)
@@ -82,8 +81,7 @@ def measure(args, qasm, target, options, stops):
                     assert [point["gates"] for point in checkpoints] == [stop + prefix for stop in stops]
                     samples.append({"leg": leg, "checkpoints": checkpoints})
                     previous, checkpoints = None, []
-        expected = ["Z", "X"] if options else ["joint"]
-        correct = process.wait() == 0 and [item["leg"]["basis"] for item in samples] == expected
+        correct = process.wait() == 0 and tuple(item["leg"]["basis"] for item in samples) == expected_bases
         return {"status": "completed" if correct else "error", "legs": samples}
     finally:
         os.close(master)
@@ -104,12 +102,15 @@ def run_profiles(args, cases, attempts):
             case = indexed[case_id]
             qasm = Path(scratch) / (case_id + ".qasm")
             stops = instrument(case, qasm)
+            instrumented = {**case, "path": str(qasm)}
             cases_by_method = {method: [] for method in METHODS}
             print(f"{case_id} profiling {len(stops) - 1} rounds", flush=True)
             for trial in range(trials + (0 if args.smoke else 1)):
                 for method in METHODS if trial % 2 == 0 else reversed(METHODS):
-                    sample = measure(args, qasm, case["targets"][0][0], METHODS[method], stops)
-                    reference = attempts[case_id, "dirty", "autoq-" + method][0]
+                    backend = "autoq-" + method
+                    command = command_for(args, instrumented, "dirty", backend)
+                    sample = measure(args, command, METHODS[method], stops)
+                    reference = attempts[case_id, "dirty", backend][0]
                     for entry, original in zip(sample["legs"], reference["legs"]):
                         for field in ("basis", "pass", "gates", "states", "transitions", "wire_to_level"):
                             if entry["leg"].get(field) != original.get(field):

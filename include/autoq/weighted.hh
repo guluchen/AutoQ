@@ -2,6 +2,7 @@
 #define AUTOQ_WEIGHTED_HH
 
 #include "autoq/aut_description.hh"
+#include <span>
 
 namespace AUTOQ {
 
@@ -43,6 +44,11 @@ public:
     void CK(int control, int target);
     void CCX(int first, int second, int target);
     void Swap(int first, int second);
+
+    // Apply the cyclic shift (or its inverse) only on selector 10. Levels are
+    // one-based: first < second < every dirty level. The dirty register is
+    // given MSB first, so its levels decrease in that order.
+    void shift_dirty(int first, int second, std::span<const int> dirty, bool inverse);
 
 private:
     struct Impl;

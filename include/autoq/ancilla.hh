@@ -2,16 +2,31 @@
 #define AUTOQ_ANCILLA_HH
 
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 namespace AUTOQ {
 
+// Internal operations in the generated selector wrapper, not input QASM.
+struct AncillaShift {
+    static constexpr auto forward = "AUTOQ_ANCILLA_SHIFT;";
+    static constexpr auto backward = "AUTOQ_ANCILLA_SHIFT_DG;";
+    int first_selector;
+    int second_selector;
+    std::vector<int> dirty_wires;
+    std::vector<std::string> decomposition{}; // Empty means a direct SWTA rewrite.
+};
+
+enum class DirtyShift { LegacyGates, Direct, MatchedGates };
+
 struct AncillaCheck {
     std::string circuit;
     std::vector<bool> fixed_zero;
     int original_width;
+    std::vector<int> wire_to_level{};
+    std::optional<AncillaShift> shift{};
 };
 
 struct AncillaRegisterCheck {
@@ -24,7 +39,8 @@ struct AncillaRegisterCheck {
 // Resolve zero-based flat indices or register references such as anc[0].
 AncillaCheck make_ancilla_check(const std::string& filename,
                                 const std::vector<std::string>& clean,
-                                const std::vector<std::string>& dirty);
+                                const std::vector<std::string>& dirty,
+                                DirtyShift shift_mode = DirtyShift::LegacyGates);
 
 // Parse once and visit the two clean checks for each dirty target.
 void for_each_dirty_check(const std::string& filename, const std::vector<std::string>& clean,

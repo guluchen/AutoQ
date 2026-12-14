@@ -14,9 +14,11 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     const std::string& circuit, ConcreteAutomata& pre, ConcreteAutomata& post,
     std::vector<int>& wire_to_level, bool required = false);
 
+// Pinned levels retain their positions in the incoming specifications.
 std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     std::istream& circuit, ConcreteAutomata& pre, ConcreteAutomata& post,
-    std::vector<int>& wire_to_level, bool required = false);
+    std::vector<int>& wire_to_level, bool required = false,
+    const std::vector<bool>& pinned_levels = {});
 
 std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(
     const std::vector<bool>& fixed_zero);

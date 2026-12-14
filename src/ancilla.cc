@@ -3,9 +3,11 @@
 #include "autoq/util/string.hh"
 #include "autoq/weighted.hh"
 
+#include <algorithm>
 #include <charconv>
 #include <fstream>
 #include <initializer_list>
+#include <iterator>
 #include <limits>
 #include <map>
 #include <regex>
@@ -74,6 +76,8 @@ Circuit read_circuit(const std::string& filename) {
     auto append_statement = [&](const std::string& statement) {
         if (statement.starts_with("STOP"))
             THROW_AUTOQ_ERROR("Remove STOP to check the entire circuit for ancilla safety.");
+        if (statement == AncillaShift::forward || statement == AncillaShift::backward)
+            THROW_AUTOQ_ERROR("The input circuit cannot use internal ancilla shift operations.");
         if (std::regex_match(statement, header))
             return;
         std::smatch reg;
@@ -173,9 +177,14 @@ std::vector<std::string> selector_gates(int first, int second, const std::vector
     for (int wire : dirty)
         gates.push_back(gate("x", {wire}));
     gates.push_back(gate("x", {first}));
+    return gates;
+}
 
-    // Selector 10 increments the dirty register, in MSB-first order.
-    gates.push_back(gate("x", {second}));
+// Shift decomposition: selector 10 increments the dirty register, MSB first.
+std::vector<std::string> shift_gates(int first, int second, const std::vector<int>& dirty,
+                                     const std::vector<int>& borrowed) {
+    std::vector<std::string> gates{gate("x", {second})};
+    std::vector<int> controls{first, second};
     for (std::size_t i = 0; i < dirty.size(); ++i) {
         controls.resize(2);
         controls.insert(controls.end(), dirty.begin() + i + 1, dirty.end());
@@ -184,6 +193,7 @@ std::vector<std::string> selector_gates(int first, int second, const std::vector
     gates.push_back(gate("x", {second}));
     return gates;
 }
+
 std::pair<std::vector<bool>, std::vector<int>> read_selections(
     const Circuit& circuit, const std::vector<std::string>& clean,
     const std::vector<std::string>& dirty) {
@@ -209,12 +219,13 @@ std::pair<std::vector<bool>, std::vector<int>> read_selections(
 
 AncillaCheck make_ancilla_check(const std::string& filename,
                                const std::vector<std::string>& clean,
-                               const std::vector<std::string>& dirty) {
+                               const std::vector<std::string>& dirty, DirtyShift shift_mode) {
     if (clean.empty() && dirty.empty())
         THROW_AUTOQ_ERROR("Specify at least one qubit with --clean or --dirty.");
     const auto circuit = read_circuit(filename);
     auto [fixed_zero, dirty_wires] = read_selections(circuit, clean, dirty);
 
+    AncillaCheck check{"", {}, circuit.width};
     std::vector<std::string> wrapper;
     if (!dirty_wires.empty()) {
         std::vector<bool> is_dirty(circuit.width);
@@ -232,18 +243,49 @@ AncillaCheck make_ancilla_check(const std::string& filename,
         for (std::size_t wire = static_cast<std::size_t>(circuit.width) + 2;
              wire < fixed_zero.size(); ++wire)
             borrowed.push_back(static_cast<int>(wire));
-        wrapper = selector_gates(circuit.width, circuit.width + 1, dirty_wires, borrowed);
+        const int first = circuit.width, second = circuit.width + 1;
+        wrapper = selector_gates(first, second, dirty_wires, borrowed);
+        auto decomposition = shift_mode == DirtyShift::Direct
+            ? std::vector<std::string>{} : shift_gates(first, second, dirty_wires, borrowed);
+        if (shift_mode == DirtyShift::LegacyGates) {
+            std::move(decomposition.begin(), decomposition.end(), std::back_inserter(wrapper));
+        } else {
+            // Give the selectors the first two levels. Keep the existing data
+            // slots and fill the dirty slots in LSB-to-MSB order.
+            check.wire_to_level.resize(fixed_zero.size());
+            check.wire_to_level[first] = 0;
+            check.wire_to_level[second] = 1;
+            int level = 2;
+            auto next_dirty = dirty_wires.rbegin();
+            std::vector<bool> level_fixed_zero(fixed_zero.size());
+            level_fixed_zero[0] = level_fixed_zero[1] = true;
+            for (int wire = 0; wire < static_cast<int>(fixed_zero.size()); ++wire) {
+                if (wire == first || wire == second)
+                    continue;
+                const int selected = wire < circuit.width && is_dirty[wire] ? *next_dirty++ : wire;
+                check.wire_to_level[selected] = level;
+                level_fixed_zero[level++] = fixed_zero[selected];
+            }
+            fixed_zero = std::move(level_fixed_zero);
+            check.shift.emplace(AncillaShift{first, second, std::move(dirty_wires), std::move(decomposition)});
+        }
     }
 
     std::ostringstream wrapped;
     wrapped << "OPENQASM 2.0;\nqreg q[" << fixed_zero.size() << "];\n";
     for (const auto& gate : wrapper)
         wrapped << gate;
+    if (check.shift)
+        wrapped << AncillaShift::forward << '\n';
     wrapped << circuit.body;
-    // All generated gates are self-inverse, so reversing implements W†.
+    if (check.shift)
+        wrapped << AncillaShift::backward << '\n';
+    // Undo the remaining wrapper gates after the inverse shift.
     for (auto gate = wrapper.rbegin(); gate != wrapper.rend(); ++gate)
         wrapped << *gate;
-    return {std::move(wrapped).str(), std::move(fixed_zero), circuit.width};
+    check.circuit = std::move(wrapped).str();
+    check.fixed_zero = std::move(fixed_zero);
+    return check;
 }
 
 void for_each_dirty_check(const std::string& filename, const std::vector<std::string>& clean,

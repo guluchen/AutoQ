@@ -19,9 +19,9 @@ AutoQ builds the specifications in memory. A clean qubit starts in `|0⟩` and m
 ./build/cli/autoq ancilla unit_tests/testcase/AncillaCli/identity.qasm --dirty 0,1 --dirty-method 2m --stats-json
 ```
 
-The default backend is SWTA with same-color inclusion. Use `--lsta` to check with same-color LSTA inclusion or `--no-reorder` to retain the declared qubit order. For custom specifications, use `autoq ver pre.lsta circuit.qasm post.lsta`.
+The default backend is SWTA with same-color inclusion. For a single-entailment dirty check, SWTA applies the selector-controlled cyclic shift and its inverse directly to the weighted automaton. It visits the selector levels first and the dirty levels from least to most significant (the `--dirty` list still gives the register MSB first). The reflection still uses borrowed wires. Use `--decompose-dirty-shift` to run the original gate-by-gate shift on the same qubit order as the direct version. `--no-reorder` retains the declared qubit order and uses the decomposition; `--lsta` also uses the decomposition, with same-color LSTA inclusion. For custom specifications, use `autoq ver pre.lsta circuit.qasm post.lsta`.
 
-With `--stats-json`, `BENCH_PHASE` records indicate load, setup, gate execution, and inclusion. `BENCH_LEG` records report each completed check's verdict, setup time, gate execution time, inclusion time, elapsed time from command start, and initial and final automaton sizes. All times are in seconds. The phase records can identify where a run interrupted by a timeout stopped. Qubit and gate counts describe the executed verification circuit, including its wrapper when applicable.
+With `--stats-json`, `BENCH_PHASE` records indicate load, setup, gate execution, and inclusion. `BENCH_LEG` records report each completed check's verdict, setup time, gate execution time, inclusion time, elapsed time from command start, and initial and final automaton sizes. All times are in seconds. The phase records can identify where a run interrupted by a timeout stopped. Qubit and gate counts describe the executed verification circuit, including its wrapper when applicable. Each direct shift counts as one operation.
 
 ## Classify a whole register
 

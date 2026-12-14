@@ -219,13 +219,13 @@ BOOST_AUTO_TEST_CASE(ancilla_cli_checks_clean_dirty_and_mixed_restoration)
     const auto fixtures = test_dir_from_file(__FILE__, "testcase/AncillaCli/");
     const auto phase = test_dir_from_file(__FILE__, "testcase/SymbolicAngle/t.qasm");
     auto check = [&](const std::string& arguments, bool safe) {
-        for (const std::string backend : {"", " --lsta --no-reorder"}) {
+        for (const std::string backend : {"", " --decompose-dirty-shift", " --no-reorder", " --lsta --no-reorder"}) {
             const auto [code, output] = run_cli("ancilla " + arguments + backend);
             BOOST_CHECK_MESSAGE(code == 0 && output.find(safe ? "verification process [OK]"
                                                                : "verification process [failed]") != std::string::npos,
                                 arguments + backend + ": " + output);
             BOOST_CHECK_EQUAL(output.find("SWTA before inclusion") != std::string::npos,
-                              backend.empty());
+                              !backend.starts_with(" --lsta"));
         }
     };
     check("\"" + demo + "circuit.qasm\" --clean 1", true);
@@ -237,6 +237,7 @@ BOOST_AUTO_TEST_CASE(ancilla_cli_checks_clean_dirty_and_mixed_restoration)
     check(mixed + " --dirty 'work[0]' --dirty 'work[1]'", false);
     check(mixed + " --dirty 'clean[0]'", false); // Dirty bit controls the data.
     check("\"" + fixtures + "identity.qasm\" --dirty 0,1,2", true); // All wires dirty.
+    check("\"" + fixtures + "noncontiguous_for.qasm\" --dirty 4,1,3 --clean 2", true);
 
     for (const auto& [argument, diagnostic] : std::vector<std::pair<std::string, std::string>>{
             {"", "Specify at least one qubit"},
@@ -702,6 +703,43 @@ BOOST_AUTO_TEST_CASE(weighted_gates_preserve_exact_color_amplitudes)
     check("CCX target last", [](auto& a) { a.CCX(2, 1, 3); });
     check("CK", [](auto& a) { a.CK(3, 1); });
     check("Swap", [](auto& a) { a.Swap(1, 3); });
+}
+
+BOOST_AUTO_TEST_CASE(weighted_dirty_shifts_preserve_exact_color_amplitudes)
+{
+    auto input = AUTOQ::make_ancilla_specifications(std::vector<bool>(6)).first;
+    input.H(1);
+    input.H(2);
+    input.H(3);
+    input.S(3);
+    input.T(5);
+    input.CX(4, 6);
+    const int dirty[] = {5, 3}; // MSB first, with a data level between the bits.
+
+    for (bool inverse : {false, true}) {
+        auto expected = input;
+        const auto toggle_msb = [&] {
+            // Control on selector 11 and the LSB; wire 4 is borrowed.
+            expected.CCX(1, 2, 4);
+            expected.CCX(3, 4, 5);
+            expected.CCX(1, 2, 4);
+            expected.CCX(3, 4, 5);
+        };
+        expected.X(2);
+        if (!inverse)
+            toggle_msb();
+        expected.CCX(1, 2, 3);
+        if (inverse)
+            toggle_msb();
+        expected.X(2);
+
+        AUTOQ::WeightedAutomata weighted(input);
+        weighted.shift_dirty(1, 2, dirty, inverse);
+        BOOST_CHECK(weighted.color_included_in(expected, true));
+        BOOST_CHECK(!weighted.color_included_in(input, true));
+        weighted.shift_dirty(1, 2, dirty, !inverse);
+        BOOST_CHECK(weighted.color_included_in(input, true));
+    }
 }
 
 BOOST_AUTO_TEST_CASE(weighted_wildcards_keep_color_constraints)

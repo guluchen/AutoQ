@@ -1,0 +1,11 @@
+OPENQASM 2.0;
+qreg q[6];
+h q[4];
+t q[4];
+ccx q[0], q[2], q[1];
+ccx q[3], q[1], q[4];
+ccx q[0], q[2], q[1];
+ccx q[3], q[1], q[4];
+cx q[4], q[5];
+t q[5];
+cx q[4], q[5];

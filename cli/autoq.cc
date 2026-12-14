@@ -333,7 +333,7 @@ static void run_verification(const std::string& pre, const std::string& post, co
 
 static void run_ancilla_verification(const std::string& circuit, const std::vector<std::string>& clean,
                                      const std::vector<std::string>& dirty, bool lsta, bool no_reorder,
-                                     bool per_target, bool json_stats,
+                                     bool per_target, bool decompose_shift, bool json_stats,
                                      const ParameterMap& params, const chrono::steady_clock::time_point& start) {
     auto seconds = [](auto duration) { return chrono::duration<double>(duration).count(); };
     auto phase = [&](const char* name, const char* basis, const std::string& target) {
@@ -348,11 +348,19 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
         phase("setup", basis, target);
         const auto setup = chrono::steady_clock::now();
         auto [pre, post] = AUTOQ::make_ancilla_specifications(check.fixed_zero);
-        std::vector<int> wire_to_level;
+        auto& wire_to_level = check.wire_to_level;
         std::istringstream qasm(std::move(check.circuit));
         std::optional<std::pair<std::uint64_t, std::uint64_t>> spans;
         if (!no_reorder) {
-            spans = AUTOQ::reorder_ancilla_check(qasm, pre, post, wire_to_level);
+            std::vector<bool> pinned;
+            if (check.shift) {
+                pinned.resize(check.fixed_zero.size());
+                pinned[wire_to_level[check.shift->first_selector]] = true;
+                pinned[wire_to_level[check.shift->second_selector]] = true;
+                for (int wire : check.shift->dirty_wires)
+                    pinned[wire_to_level[wire]] = true;
+            }
+            spans = AUTOQ::reorder_ancilla_check(qasm, pre, post, wire_to_level, false, pinned);
             if (spans)
                 std::clog << "Qubit ordering gate span sum: " << spans->first << " -> "
                           << spans->second << ".\n";
@@ -369,7 +377,8 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
             std::pair<std::size_t, std::size_t>(pre.stateNum, pre.count_transitions());
         phase("execute", basis, target);
         const auto execute = chrono::steady_clock::now();
-        bool passed = pre.execute(qasm, wire_to_level, {}, params, weighted.get());
+        bool passed = pre.execute(qasm, wire_to_level, {}, params, weighted.get(),
+                                  check.shift ? &*check.shift : nullptr);
         const auto executed = chrono::steady_clock::now();
         const auto final = weighted ? weighted->size() :
             std::pair<std::size_t, std::size_t>(pre.stateNum, pre.count_transitions());
@@ -415,7 +424,9 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
                 run_check(std::move(check), target, plus ? "X" : "Z");
             });
     } else {
-        run_check(AUTOQ::make_ancilla_check(circuit, clean, dirty),
+        const auto shift_mode = lsta || no_reorder ? AUTOQ::DirtyShift::LegacyGates
+            : decompose_shift ? AUTOQ::DirtyShift::MatchedGates : AUTOQ::DirtyShift::Direct;
+        run_check(AUTOQ::make_ancilla_check(circuit, clean, dirty, shift_mode),
                   dirty.size() == 1 ? dirty.front() : clean.size() == 1 && dirty.empty() ? clean.front() : "",
                   dirty.empty() ? "Z" : "joint");
     }
@@ -536,6 +547,7 @@ try {
     std::vector<std::string> clean, dirty;
     std::string dirty_method = "single";
     std::string register_name;
+    bool decompose_shift = false;
     bool ancilla_stats = false;
     CLI::App* ancilla = app.add_subcommand("ancilla", "Check clean and dirty ancilla restoration.");
     ancilla->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
@@ -545,10 +557,13 @@ try {
         ->delimiter(',')->expected(1)->allow_extra_args(false)->take_all();
     auto* dirty_method_option = ancilla->add_option("--dirty-method", dirty_method, "Dirty verification strategy (default single).")
         ->check(CLI::IsMember(std::vector<std::string>{"single", "2m"}));
+    auto* decompose_shift_option = ancilla->add_flag("--decompose-dirty-shift", decompose_shift,
+        "Use the gate decomposition on the same qubit order as the direct SWTA shift.");
     ancilla->add_flag("--stats-json", ancilla_stats, "Print JSON records for the checks or classifications.");
     auto* ancilla_lsta_option = ancilla->add_flag("--lsta", lsta, "Use LSTA with same-color inclusion.");
     ancilla->add_option("--classify-register", register_name, "Classify every qubit in this QASM quantum register with SWTA.")
-        ->excludes(clean_option)->excludes(dirty_option)->excludes(dirty_method_option)->excludes(ancilla_lsta_option);
+        ->excludes(clean_option)->excludes(dirty_option)->excludes(dirty_method_option)
+        ->excludes(ancilla_lsta_option)->excludes(decompose_shift_option);
     ancilla->add_flag("--no-reorder", no_reorder, "Keep the original qubit order.");
     ancilla->callback([&]() {
         adjust_N_in_nTuple(circuit);
@@ -604,7 +619,7 @@ try {
     } else if (ancilla->parsed()) {
         if (register_name.empty())
             run_ancilla_verification(circuit, clean, dirty, lsta, no_reorder, dirty_method == "2m",
-                                     ancilla_stats, params, start);
+                                     decompose_shift, ancilla_stats, params, start);
         else
             classify_ancilla_register(circuit, register_name, params, ancilla_stats);
     } else if (equivalence_checking->parsed()) {

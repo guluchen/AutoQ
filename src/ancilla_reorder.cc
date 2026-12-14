@@ -266,9 +266,11 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
 
 std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     std::istream& circuit, ConcreteAutomata& pre, ConcreteAutomata& post,
-    std::vector<int>& wire_to_level, bool required) {
+    std::vector<int>& wire_to_level, bool required, const std::vector<bool>& pinned_levels) {
     const auto pre_layout = read_layout(pre, false);
     const int width = pre.qubitNum;
+    if (!pinned_levels.empty() && pinned_levels.size() != static_cast<std::size_t>(width))
+        THROW_AUTOQ_ERROR("The ancilla ordering needs one pin flag per qubit level.");
     const auto post_layout = pre_layout && width == post.qubitNum
         ? read_layout(post, true) : std::nullopt;
     if (!post_layout) {
@@ -296,12 +298,13 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     auto best_score = original;
     auto best = identity;
     // Try keeping wires fixed by both specs in place as well as moving them.
-    // This lets the single-entailment selectors stay together at the end.
-    std::vector<bool> fixed(width);
+    // The direct shift additionally fixes the selector and dirty levels.
+    const auto required_pins = pinned_levels.empty() ? std::vector<bool>(width) : pinned_levels;
+    auto fixed = required_pins;
     for (int level = 0; level < width; ++level)
-        fixed[level] = (!(*pre_layout)[level][left] || !(*pre_layout)[level][right])
-            && !(*post_layout)[level][both];
-    for (const auto& pinned : {std::vector<bool>(width), fixed}) {
+        fixed[level] = fixed[level] || ((!(*pre_layout)[level][left] || !(*pre_layout)[level][right])
+            && !(*post_layout)[level][both]);
+    for (const auto& pinned : {required_pins, fixed}) {
         auto movable = cuthill_mckee(*gates, pinned);
         for (bool reverse : {false, true}) {
             if (reverse)

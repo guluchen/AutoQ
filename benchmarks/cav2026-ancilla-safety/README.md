@@ -10,6 +10,7 @@ The suite contains 57 byte-identical original OpenQASM 2.0 circuits from *Formal
 | `supported_gate_single_target` | 57 | 48 original circuits plus nine rotation variants, using the same targets |
 | `rotation_variants` | 9 | The nine replacements measured by all tools |
 | `multi_target_dirty` | 12 | MCX at 199 and 999 qubits and Adder at 599 and 1,499 qubits, each checking the first 2, 4, or 8 wires of `anc` |
+| [`large_dirty`](large-dirty/manifest.json) | 15 | Synthetic identity (1, 8, 16, 32, 48 dirty targets), borrowed MCX and its phase-leak variant (1, 4, 8, 12, 16 each) |
 
 Each single-target entry gives a register reference and a zero-based flat index. The multi-target configurations reuse the original QASM and list their selected wires explicitly. Clean results are recorded separately from dirty results. For example, Reqomp-MCX is clean-safe and has a dirty phase error. The multi-target configurations record the dirty verification result and its independent reference check.
 
@@ -24,13 +25,14 @@ case_dir=benchmarks/cav2026-ancilla-safety
 mcx="$case_dir/benchmark_for_tables/table3/MCX_n100_total199.qasm"
 ./build/cli/autoq ancilla "$mcx" --clean 'anc[0]' --stats-json
 ./build/cli/autoq ancilla "$mcx" --dirty 'anc[0],anc[1]' --dirty-method single --stats-json
+./build/cli/autoq ancilla "$mcx" --dirty 'anc[0],anc[1]' --dirty-method single --decompose-dirty-shift --stats-json
 ./build/cli/autoq ancilla "$mcx" --dirty 'anc[0],anc[1]' --dirty-method 2m --stats-json
 
 variant="$case_dir/rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm"
 ./build/cli/autoq ancilla "$variant" --dirty 'anc[0]' --stats-json
 ```
 
-The MCX checks above should pass. The Bridge Phase Error variant should fail the dirty check. AutoQ reports a binary verdict. The manifest preserves the expected error classes for tools that distinguish them.
+The MCX checks above should pass. The two `single` commands use one entailment and the same qubit order. The default applies the cyclic shifts P and P† directly to the SWTA (`autoq-single-p` in the measurement records); `--decompose-dirty-shift` replaces them with their gate decomposition (`autoq-single`). The Bridge Phase Error variant should fail the dirty check. AutoQ reports a binary verdict. The manifest preserves the expected error classes for tools that distinguish them.
 
 The cross-tool evaluation used a 180-second wall-clock budget and a sampled 12 GiB process-tree memory cap per case and method. The original artifact's limits remain recorded in the original case metadata.
 
@@ -38,7 +40,7 @@ The cross-tool evaluation used a 180-second wall-clock budget and a sampled 12 G
 
 ### Set up the tools
 
-Run these commands from the AutoQ repository root on macOS or Linux, using Python 3.11 or later. Build AutoQ in Release mode with `make release` after installing its dependencies. The source checkout below provides Quokka# and GPMC. If you already have the pinned checkout, set `artifact` to its absolute path and skip the clone and checkout commands. [AutoQ build instructions](../../README.md#build-and-run) · [Artifact build instructions](https://github.com/veriq-toolkit/Ancilla-Safety/blob/dfbc52645fe7381be66392661740e2be3425a4a9/README.md)
+Run these commands from the AutoQ repository root on macOS or Linux, using Python 3.11 or later. Build AutoQ in Release mode with `make release` after installing its dependencies. The binary must support `--decompose-dirty-shift`. The cross-tool setup below is optional. The source checkout below provides Quokka# and GPMC. If you already have the pinned checkout, set `artifact` to its absolute path and skip the clone and checkout commands. [AutoQ build instructions](../../README.md#build-and-run) · [Artifact build instructions](https://github.com/veriq-toolkit/Ancilla-Safety/blob/dfbc52645fe7381be66392661740e2be3425a4a9/README.md)
 
 ```bash
 make release
@@ -67,11 +69,11 @@ python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
   --pdf
 ```
 
-The first sweep runs 48 attempts. For each of the 12 MCX and Adder configurations, it measures AutoQ single, AutoQ 2m, serial QCEC, and Quokka#. The default limits are 180 seconds and 12 GiB of sampled process-tree RSS per attempt.
+With all tools installed, the first sweep runs 90 attempts: five methods for each of the 12 MCX and Adder configurations, and two AutoQ single-check variants for each of the 15 synthetic cases. The default limits are 180 seconds and 12 GiB of sampled process-tree RSS per attempt.
 
 The output directory contains `multi-target-ancilla-table.tex`, `attempts.jsonl`, `metadata.json`, `summary.json`, and per-attempt logs. With `--pdf`, Tectonic also writes `build/ancilla-multi-target/multi-target-ancilla-table.pdf`. Omit `--pdf` to generate LaTeX without Tectonic.
 
-For a quick check, add `--smoke` and change the output directory to `build/ancilla-multi-target-smoke`. This runs only the 199-qubit MCX with two targets. If a run is interrupted, repeat its command with `--resume` and the same output directory and options.
+For a quick check, add `--smoke` and change the output directory to `build/ancilla-multi-target-smoke`. This runs the 199-qubit MCX with two targets and one case from each synthetic workload. If a run is interrupted, repeat its command with `--resume` and the same output directory and options.
 
 ### Reproduce both tables
 
@@ -82,9 +84,13 @@ python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
   --output-dir build/ancilla-benchmark-tables
 ```
 
-The full run covers 57 original circuits, nine gate variants, and 12 multi-target configurations. It also profiles the six and 25 Grover rounds. The first sweep has 510 attempts, and cases repeat up to twice if all methods for that property complete correctly in under 30 seconds on the first sweep. This run can take hours.
+This runs AutoQ, serial QCEC, and Quokka# on all 57 original circuits and nine gate variants. It also runs the 12 multi-target configurations and separately profiles the six and 25 Grover rounds. With all tools installed, the CAV cases account for 588 attempts in the first sweep. The runner repeats each case and property up to twice if all scheduled methods complete correctly in under 30 seconds on the first sweep. The default limits are 180 seconds and 12 GiB sampled process-tree RSS per attempt. Set `--timeout SECONDS` to change the per-attempt deadline, including for the larger-set cases. A full run can take hours.
 
-The output includes `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex`, and `grover-round-profile.json` alongside the measurements and logs. Add `--pdf` to compile both tables with Tectonic.
+GPMC is Quokka#'s solver, not QCEC. The runner can find an installed Quokka# package and a `gpmc` executable on `PATH` without either path flag. If a baseline's dependencies are missing, the runner warns, skips that baseline, and shows dashes in its table cells. AutoQ and any available baseline still run. Start a fresh run if you install a missing tool later.
+
+The synthetic cases come from the [dirty-shift benchmark driver](../../tools/benchmark_dirty_shift.py). They add 30 first-sweep attempts beyond the 588 cross-tool attempts when all tools are installed. They compare just the two AutoQ single-check variants on the same qubit order. Both MCX variants include a separate clean target; the phase-leak circuits are expected to fail the joint check.
+
+The output directory contains `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex` (including the separate larger-set table), the newly measured `attempts.jsonl`, `grover-round-profile.json`, the tool and input metadata, and per-attempt logs. Add `--pdf` to compile both PDFs with Tectonic. Use `--smoke` with a separate output directory to test the entire pipeline on a small subset. Use `--resume` with the same scripts, inputs, options, and output directory to skip recorded attempts. Use a fresh directory for an independent run or when upgrading from an earlier benchmark suite.
 
 ## Provenance
 

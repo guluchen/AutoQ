@@ -9,7 +9,7 @@ from shutil import which
 from statistics import median
 from subprocess import CalledProcessError, run
 
-from benchmark_runner import MODES, REPOSITORY, load_cases, run_campaign, write_json
+from benchmark_runner import AUTOQ_OPTIONS, MODES, REPOSITORY, SINGLE_DIRTY, load_cases, run_campaign, write_json
 from grover_profile import EXAMPLES, run_profiles
 
 GROUPS = (
@@ -20,9 +20,13 @@ GROUPS = (
 GROUP_NAMES = ("Grover", "MCX, adder, and GHZ bridge", "Bridge errors, Reqomp-MCX, and random circuits")
 STATUS = {"timeout": "TO", "memory_limit": "MEM", "unsupported": "UNSUP",
           "inconclusive": "INC", "error": "ERR"}
-LABELS = {"autoq-clean": "AutoQ", "autoq-single": "AutoQ single", "autoq-2m": "AutoQ 2m",
+LABELS = {"autoq-clean": "AutoQ", "autoq-single": "AutoQ single (gates)",
+          "autoq-single-p": "AutoQ single (direct $P$)", "autoq-2m": "AutoQ 2m",
           "qcec": "QCEC", "quokka": r"Quokka\#"}
-AUTOQ = (("clean", "autoq-clean"), ("dirty", "autoq-single"), ("dirty", "autoq-2m"))
+PHASE_METHODS = (("clean", "autoq-clean", "Clean"),
+                 ("dirty", "autoq-single", "Dirty single (gates)"),
+                 ("dirty", "autoq-single-p", "Dirty single (direct $P$)"),
+                 ("dirty", "autoq-2m", "Dirty 2m"))
 COMPARE = [(prop, method) for prop in ("clean", "dirty") for method in MODES[prop]]
 
 
@@ -39,12 +43,19 @@ def span(width, value, align="c"):
     return rf"\multicolumn{{{width}}}{{{align}}}{{{value}}}"
 
 
+def tabular(columns, lines):
+    return [
+        r"\begin{adjustbox}{max width=\linewidth}",
+        rf"\begin{{tabular}}{{@{{}}{columns}@{{}}}}",
+        r"\toprule", *lines, r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
+    ]
+
+
 def table(caption, label, columns, lines):
     return "\n".join([
         r"\begin{table}[!ht]", r"\centering", r"\footnotesize",
         rf"\caption{{{caption}}}", rf"\label{{tab:{label}}}",
-        rf"\begin{{tabular}}{{@{{}}{columns}@{{}}}}",
-        r"\toprule", *lines, r"\bottomrule", r"\end{tabular}", r"\end{table}",
+        *tabular(columns, lines), r"\end{table}",
     ])
 
 
@@ -65,6 +76,8 @@ def size(case):
 
 
 def completed(attempts):
+    if not attempts:
+        return []
     first = attempts[0]
     if first["status"] != "completed" or first["matches_expected"] is not True:
         return []
@@ -72,6 +85,8 @@ def completed(attempts):
 
 
 def wall_cell(attempts):
+    if not attempts:
+        return "---"
     samples = completed(attempts)
     if not samples:
         return status_label(attempts[0])
@@ -111,26 +126,32 @@ def grouped_rows(cases, groups, columns, format_case):
             yield r"\addlinespace[2pt]"
 
 
+def comparison_header(metadata):
+    first = len(metadata) + 1
+    last_clean = first + len(MODES["clean"]) - 1
+    last_dirty = last_clean + len(MODES["dirty"])
+    return [
+        row(*([""] * len(metadata)), span(len(MODES["clean"]), "Clean"), span(len(MODES["dirty"]), "Dirty")),
+        rf"\cmidrule(lr){{{first}-{last_clean}}}\cmidrule(lr){{{last_clean + 1}-{last_dirty}}}",
+        row(*metadata, *(LABELS[method] for _, method in COMPARE)),
+        r"\midrule",
+    ]
+
+
 def comparison(cases, groups, attempts, caption, label, appendix=False):
     def format_case(case):
-        timings = [wall_cell(attempts[case["id"], prop, method]) for prop, method in COMPARE]
+        timings = [wall_cell(attempts.get((case["id"], prop, method), ())) for prop, method in COMPARE]
         fields = [size(case), f"{case['gate_count']:,}", tex(case["targets"][0][0]), classification(case)]
         return [tex(family(case)), *fields, *timings] if appendix else [*fields, *timings]
 
     prefix = ["Family"] if appendix else []
     metadata = [*prefix, "Qubits", "QASM gates", "Target", "Expected"]
-    first = len(metadata) + 1
-    lines = [
-        row(*([""] * len(metadata)), span(3, "Clean"), span(4, "Dirty")),
-        rf"\cmidrule(lr){{{first}-{first + 2}}}\cmidrule(lr){{{first + 3}-{first + 6}}}",
-        row(*metadata, "AutoQ", "QCEC", r"Quokka\#", "AutoQ single", "AutoQ 2m", "QCEC", r"Quokka\#"),
-        r"\midrule",
-    ]
+    lines = comparison_header(metadata)
     if appendix:
         lines.extend(row(*format_case(case)) for case in cases)
     else:
-        lines.extend(grouped_rows(cases, groups, 11, format_case))
-    return table(caption, label, ("l" if appendix else "") + "rrlcrrrrrrr", lines)
+        lines.extend(grouped_rows(cases, groups, len(metadata) + len(COMPARE), format_case))
+    return table(caption, label, ("l" if appendix else "") + "rrlc" + "r" * len(COMPARE), lines)
 
 
 def phases(cases, groups, attempts, caption, label, appendix=False):
@@ -138,35 +159,39 @@ def phases(cases, groups, attempts, caption, label, appendix=False):
         fields = [size(case)]
         if appendix:
             fields.insert(0, tex(family(case)))
-        for prop, method in AUTOQ:
+        for prop, method, _ in PHASE_METHODS:
             fields.extend(phase_cells(attempts[case["id"], prop, method]))
         return fields
 
     metadata = ["Family", "Qubits"] if appendix else ["Qubits"]
     first = len(metadata) + 1
+    timing_columns = 4 * len(PHASE_METHODS)
     lines = [
-        row(*([""] * len(metadata)), span(4, "Clean"), span(4, "Dirty single"), span(4, "Dirty 2m")),
-        "".join(rf"\cmidrule(lr){{{start}-{start + 3}}}" for start in range(first, first + 12, 4)),
-        row(*metadata, *(["Setup", "Gates", "Entail.", "Other"] * 3)),
+        row(*([""] * len(metadata)), *(span(4, name) for _, _, name in PHASE_METHODS)),
+        "".join(rf"\cmidrule(lr){{{start}-{start + 3}}}" for start in range(first, first + timing_columns, 4)),
+        row(*metadata, *(["Setup", "Gates", "Entail.", "Other"] * len(PHASE_METHODS))),
         r"\midrule",
     ]
     if appendix:
         lines.extend(row(*format_case(case)) for case in cases)
     else:
-        lines.extend(grouped_rows(cases, groups, 13, format_case))
-    return table(caption, label, ("l" if appendix else "") + "r" * 13, lines)
+        lines.extend(grouped_rows(cases, groups, len(metadata) + timing_columns, format_case))
+    return table(caption, label, ("l" if appendix else "") + "r" * (1 + timing_columns), lines)
 
 
 def grover_tables(profile, case_id, qubits):
     points = profile["cases"][case_id]
     trials = points["trials"]
+    checks = (("single", 0, "Single (gates)"), ("single-p", 0, "Single (direct $P$)"),
+              ("2m", 0, "2m Z"), ("2m", 1, "2m X"))
     legs = [(label, [sample["legs"][index] for sample in trials[method] if len(sample["legs"]) > index])
-            for method, index, label in (("single", 0, "Single"), ("2m", 0, "2m Z"), ("2m", 1, "2m X"))]
+            for method, index, label in checks]
     all_pairs = [sample["legs"] for sample in trials["2m"] if sample["status"] == "completed"]
+    checkpoint_columns = 3 * len(legs)
     rounds = [
         row("", "", *(span(3, label) for label, _ in legs)),
-        r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}",
-        row("Checkpoint", "Source gates", *(["States", "Transitions", "Round (ms)"] * 3)),
+        "".join(rf"\cmidrule(lr){{{start}-{start + 2}}}" for start in range(3, 3 + checkpoint_columns, 3)),
+        row("Checkpoint", "Source gates", *(["States", "Transitions", "Round (ms)"] * len(legs))),
         r"\midrule",
     ]
     for index, gates in enumerate(points["source_gates_at_checkpoints"]):
@@ -184,30 +209,32 @@ def grover_tables(profile, case_id, qubits):
                            f"{median(durations) * 1000:.3f}" if durations else "---"])
         rounds.append(row(*fields))
 
-    final = [row("Leg", "Executed gates", "Gate execution (ms)", "Final states",
-                 "Final transitions", "Entailment (ms)"), r"\midrule"]
-    for label, samples in legs:
+    totals = []
+    for _, samples in legs:
         if not samples:
-            final.append(row(label, *(["---"] * 5)))
+            totals.append(["---"] * 5)
             continue
         records = [sample["leg"] for sample in samples]
         first = records[0]
-        final.append(row(label, f"{first['gates']:,}",
-                         f"{median(item['gate_execution_s'] for item in records) * 1000:.3f}",
-                         f"{first['states']:,}", f"{first['transitions']:,}",
-                         f"{median(item['inclusion_s'] for item in records) * 1000:.3f}"))
+        totals.append([f"{first['gates']:,}",
+                       f"{median(item['gate_execution_s'] for item in records) * 1000:.3f}",
+                       f"{first['states']:,}", f"{first['transitions']:,}",
+                       f"{median(item['inclusion_s'] for item in records) * 1000:.3f}"])
     if all_pairs:
-        final.append(row("2m total", f"{sum(item['leg']['gates'] for item in all_pairs[0]):,}",
-                         f"{median(sum(item['leg']['gate_execution_s'] for item in pair) for pair in all_pairs) * 1000:.3f}",
-                         "---", "---",
-                         f"{median(sum(item['leg']['inclusion_s'] for item in pair) for pair in all_pairs) * 1000:.3f}"))
+        totals.append([f"{sum(item['leg']['gates'] for item in all_pairs[0]):,}",
+                       f"{median(sum(item['leg']['gate_execution_s'] for item in pair) for pair in all_pairs) * 1000:.3f}",
+                       "---", "---",
+                       f"{median(sum(item['leg']['inclusion_s'] for item in pair) for pair in all_pairs) * 1000:.3f}"])
     else:
-        final.append(row("2m total", *(["---"] * 5)))
+        totals.append(["---"] * 5)
+    metrics = ("Executed gates", "Gate execution (ms)", "Final states", "Final transitions", "Entailment (ms)")
+    final = [row("Metric", *(label for label, _ in legs), "2m total"), r"\midrule",
+             *(row(metric, *values) for metric, values in zip(metrics, zip(*totals), strict=True))]
     return [
         table(f"Grover ({qubits} qubits), checkpoints for dirty verification.",
-              f"grover-{qubits}-rounds", "l" + "r" * 10, rounds),
+              f"grover-{qubits}-rounds", "l" + "r" * (1 + checkpoint_columns), rounds),
         table(f"Grover ({qubits} qubits), gate and entailment totals per check.",
-              f"grover-{qubits}-entailment", "lrrrrr", final),
+              f"grover-{qubits}-entailment", "l" + "r" * len(totals), final),
     ]
 
 
@@ -218,14 +245,18 @@ def single_target_document(cases, attempts, profile, metadata):
     changed = [case for case in originals if case["id"] in variants]
     changed.sort(key=lambda case: (GROUPS[-1].index(case["family"]), case["total_qubits"]))
     cohorts = Counter(map(classification, originals))
+    qcec_note = ""
+    if "qcec" not in metadata["skipped_methods"]:
+        qcec_note = f"QCEC {tex(metadata['qcec_version'])} uses the serial setting and a phase-sensitive check. "
     sections = [r"""\documentclass[10pt,a4paper]{article}
 \usepackage[landscape,margin=1.55cm]{geometry}
+\usepackage{adjustbox}
 \usepackage{booktabs}
 \usepackage{hyperref}
 \hypersetup{hidelinks,pdftitle={Single-target ancilla safety benchmarks}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3pt}
 \setlength{\belowcaptionskip}{5pt}
 \setlength{\textfloatsep}{8pt}
 \setlength{\floatsep}{8pt}
@@ -243,7 +274,9 @@ C means clean-safe only. N means neither. The original suite has {cohorts['D']} 
 
 \textbf{{Cross-tool measurements.}} Each attempt uses a {metadata['timeout_s']:g}-second wall deadline and
 a {metadata['rss_kib'] / 1024**2:g} GiB sampled process-tree RSS limit. AutoQ uses SWTA with automatic qubit ordering.
-QCEC {tex(metadata['qcec_version'])} uses the serial setting and a phase-sensitive check. Coverage uses the first attempt.
+Both single-check variants use one entailment on the same qubit order. The gates variant decomposes the cyclic shifts
+$P$ and $P^\dagger$ into gates; the direct $P$ variant applies both shifts directly to the SWTA.
+{qcec_note}Coverage uses the first attempt. A dash in a tool column means the tool was not run.
 Per-case times are medians of the completed attempts with the expected result.
 """, r"""TO denotes timeout, MEM denotes the memory limit, and UNSUP denotes an unsupported operation.
 INC denotes an inconclusive check, ERR a tool error, and MISMATCH a verdict differing from the expected result.
@@ -253,19 +286,24 @@ INC denotes an inconclusive check, ERR a tool error, and MISMATCH a verdict diff
 """]
     if metadata["smoke"]:
         sections.append(r"\textbf{Smoke run.} This report covers a reduced set of circuits and repetition counts.")
-    coverage = [row("Property", "Method", "Original", "Supported gates", "TO", "MEM", "UNSUP", "INC", "ERR", "Mismatch"),
-                r"\midrule"]
+    coverage_columns = []
     for prop, method in COMPARE:
+        if method in metadata["skipped_methods"]:
+            coverage_columns.append(["---"] * (len(STATUS) + 3))
+            continue
         original_first = [attempts[case["id"], prop, method][0] for case in originals]
         supported_first = [attempts[case["id"], prop, method][0] for case in use_supported]
         correct = lambda records: sum(r["status"] == "completed" and r["matches_expected"] is True for r in records)
         statuses = Counter(r["status"] for r in supported_first)
-        coverage.append(row(prop.capitalize(), LABELS[method], f"{correct(original_first)}/{len(originals)}",
-                            f"{correct(supported_first)}/{len(use_supported)}",
-                            *(statuses[key] for key in STATUS),
-                            sum(r["matches_expected"] is False for r in supported_first)))
+        coverage_columns.append([f"{correct(original_first)}/{len(originals)}",
+                                 f"{correct(supported_first)}/{len(use_supported)}",
+                                 *(statuses[key] for key in STATUS),
+                                 sum(r["matches_expected"] is False for r in supported_first)])
+    metrics = ("Original", "Supported gates", *STATUS.values(), "Mismatch")
+    coverage = comparison_header(["Result"])
+    coverage.extend(row(metric, *values) for metric, values in zip(metrics, zip(*coverage_columns), strict=True))
     sections.append(table("Coverage by property and tool. Failure counts apply to the supported-gate suite.",
-                          "coverage", "llrrrrrrrr", coverage))
+                          "coverage", "l" + "r" * len(COMPARE), coverage))
 
     for index, (groups, name) in enumerate(zip(GROUPS, GROUP_NAMES), 1):
         sections.extend([r"\clearpage",
@@ -275,10 +313,10 @@ INC denotes an inconclusive check, ERR a tool error, and MISMATCH a verdict diff
 
     phase_intro = r"""\section*{AutoQ time by phase}
 Setup comprises specification construction, qubit ordering, and SWTA initialization.
-Gates is the circuit execution phase. Entailment is same-color inclusion.
+Gates is the execution phase, including the selector wrapper and any direct shifts. Entailment is same-color inclusion.
 Other includes process startup, input loading and wrapping, statistics, and teardown.
 For 2m, each phase sums the Z and X legs within an attempt.
-The four columns report the median of each phase across successful attempts.
+Each method has four columns showing the median time per phase across successful attempts.
 """
     for index, (groups, name) in enumerate(zip(GROUPS, GROUP_NAMES), 1):
         sections.extend([r"\clearpage", phase_intro if index == 1 else "",
@@ -297,7 +335,7 @@ The four columns report the median of each phase across successful attempts.
                          r"""Dirty target \texttt{anc[0]}. Checkpoints are immediately before the next oracle compute and after the last source gate.
 Round time is wall time between consecutive checkpoints and includes checkpoint emission overhead.
 Times are medians of the available checkpoint measurements.
-The end-of-circuit SWTA counts below include the verification wrapper.
+The end-of-circuit SWTA counts below include the verification wrapper. Each direct shift counts as one executed operation.
 Each leg performs its entailment after its last gate.
 """, f"The profiler scheduled {profile['trials_per_method']} measured attempts per method. A dash shows an unavailable measurement.",
                          *grover_tables(profile, case_id, qubits)])
@@ -305,11 +343,47 @@ Each leg performs its entailment after its last gate.
     return "\n\n".join(sections) + "\n"
 
 
+def large_dirty_table(cases, attempts):
+    lines = [
+        row("", "", "", "", "", *(span(2, LABELS[method]) for method in SINGLE_DIRTY), ""),
+        r"\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
+        row("Workload", "Qubits", "Dirty", "Clean", "Expected", "Wall", "Gates", "Wall", "Gates", "Wall speedup"),
+        r"\midrule",
+    ]
+    for case in cases:
+        if case["suite"] != "large_dirty":
+            continue
+        cells, walls = [], []
+        for method in SINGLE_DIRTY:
+            series = attempts[case["id"], "dirty", method]
+            samples = completed(series)
+            cells.append(wall_cell(series))
+            cells.append(f"{median(r['gate_execution_s'] for r in samples):.6f}" if samples else "---")
+            walls.append(median(r["wall_s"] for r in samples) if samples else None)
+        decomposed, direct = walls
+        speedup = f"{decomposed / direct:.2f}x" if decomposed is not None and direct else "---"
+        expected = "Safe" if case["expected_dirty"] == "SAFE" else "Unsafe"
+        lines.append(row(tex(family(case)), case["total_qubits"], len(case["targets"]), len(case["clean"]),
+                         expected, *cells, speedup))
+    return table("Synthetic workloads with larger dirty sets. Times are in seconds.",
+                 "large-dirty", "lrrrlrrrrr", lines)
+
+
 def multi_target_document(cases, attempts, metadata):
-    lines = [row("", "", "", "", span(2, "AutoQ single"), span(2, "AutoQ 2m"), "QCEC", r"Quokka\#"),
-             r"\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
-             row("Circuit", "Qubits", "Register size", "Targets", "Wall", "Entailment", "Wall", "Entailment",
-                 "Wall", "Wall"), r"\midrule"]
+    subheader = ["Circuit", "Qubits", "Register size", "Targets"]
+    header = [""] * len(subheader)
+    rules = []
+    for method in MODES["dirty"]:
+        if method in AUTOQ_OPTIONS:
+            first = len(subheader) + 1
+            header.append(span(2, LABELS[method]))
+            subheader.extend(("Wall", "Entailment"))
+            rules.append(rf"\cmidrule(lr){{{first}-{first + 1}}}")
+        else:
+            header.append(LABELS[method])
+            subheader.append("Wall")
+    columns = "l" + "r" * (len(subheader) - 1)
+    lines = [row(*header), "".join(rules), row(*subheader), r"\midrule"]
     failure_notes = []
     previous = None
     for case in cases:
@@ -327,12 +401,12 @@ def multi_target_document(cases, attempts, metadata):
             identity = ["", "", ""]
         cells = []
         for method in MODES["dirty"]:
-            series = attempts[case["id"], "dirty", method]
+            series = attempts.get((case["id"], "dirty", method), ())
             cells.append(wall_cell(series))
-            if method.startswith("autoq-"):
+            if method in AUTOQ_OPTIONS:
                 measured = completed(series)
                 cells.append(f"{median(r['inclusion_s'] for r in measured):.6f}" if measured else "---")
-            if series[0]["status"] != "completed":
+            if series and series[0]["status"] != "completed":
                 first = series[0]
                 failure_notes.append(f"{LABELS[method]} on {qubits:,}-qubit {tex(family(case))} "
                                      f"with {targets} targets returned {status_label(first)} after reporting "
@@ -341,10 +415,11 @@ def multi_target_document(cases, attempts, metadata):
     return "\n".join([
         r"""\documentclass[11pt,a4paper]{article}
 \usepackage[landscape,margin=1.7cm]{geometry}
+\usepackage{adjustbox}
 \usepackage{booktabs}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{7pt}
-\setlength{\tabcolsep}{8pt}
+\setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.26}
 \pagestyle{empty}
 \begin{document}
@@ -353,33 +428,43 @@ def multi_target_document(cases, attempts, metadata):
 Each case checks the first 2, 4, or 8 wires in the ancilla register. All selected targets are expected to be dirty-safe.""",
         f"The resource limits are {metadata['timeout_s']:g} seconds and "
         f"{metadata['rss_kib'] / 1024**2:g} GiB sampled process-tree RSS per attempt.",
-        r"\begin{center}", r"\begin{tabular}{@{}lrrrrrrrrr@{}}", r"\toprule", *lines,
-        r"\bottomrule", r"\end{tabular}", r"\end{center}",
-        r"""\textbf{Times in seconds.} Wall time is end-to-end. AutoQ single uses one entailment.
+        r"\begin{center}", *tabular(columns, lines), r"\end{center}",
+        r"""\textbf{Times in seconds.} Wall time is end-to-end. Each AutoQ single variant uses one entailment.
+The gates and direct $P$ variants use the same qubit order and differ only in how they apply $P$ and $P^\dagger$.
 AutoQ 2m uses a Z and an X check per target and sums their entailment times.
-Numeric cells indicate the expected verdict. TO denotes timeout, MEM denotes the memory limit,
+Numeric cells indicate the expected verdict. A dash in a Wall column means the tool was not run.
+TO denotes timeout, MEM denotes the memory limit,
 UNSUP denotes an unsupported operation, INC denotes an inconclusive check, and ERR denotes a tool error.
 MISMATCH denotes a completed check with an unexpected verdict.""",
-        " ".join(failure_notes), r"\end{document}", "",
+        " ".join(failure_notes),
+        r"\clearpage", r"\section*{Larger dirty ancilla sets}",
+        r"""Both columns measure the full single-entailment check on the same qubit order.
+Gates is execution time, including the wrapper and shifts. Wall speedup is gates-variant wall time
+divided by direct-variant wall time. The counts refer to the source circuit, before adding verification wires.
+In both MCX workloads one additional selected wire is checked as clean and the listed dirty wires are checked together.""",
+        large_dirty_table(cases, attempts), r"\end{document}", "",
     ])
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--autoq", type=Path, default=REPOSITORY / "build/cli/autoq")
-    parser.add_argument("--quokka", type=Path, required=True, help="directory containing quokka_sharp/__init__.py")
-    parser.add_argument("--gpmc", type=Path, required=True, help="path to the GPMC executable")
+    parser.add_argument("--quokka", type=Path, help="Quokka# source directory (defaults to the installed Python package)")
+    parser.add_argument("--gpmc", type=Path, help="GPMC solver for Quokka# (defaults to gpmc on PATH)")
     parser.add_argument("--output-dir", type=Path, default=REPOSITORY / "build/ancilla-benchmark-tables")
     parser.add_argument("--timeout", type=float, help="seconds per attempt (default: 180, smoke: 5)")
     parser.add_argument("--memory-gib", type=float, default=12)
     parser.add_argument("--repetitions", type=int, help="maximum repetitions (default: 3, smoke: 1)")
     parser.add_argument("--smoke", action="store_true", help="use a reduced suite")
-    parser.add_argument("--multi-target-only", action="store_true", help="run only MCX and Adder multi-target checks")
+    parser.add_argument("--multi-target-only", action="store_true", help="run only multi-target and larger-set tables")
     parser.add_argument("--resume", action="store_true", help="reuse completed attempts in the named output directory")
     parser.add_argument("--pdf", action="store_true", help="compile the generated tables with Tectonic")
     args = parser.parse_args()
+    if args.gpmc is None and (gpmc := which("gpmc")):
+        args.gpmc = Path(gpmc)
     for name in ("autoq", "quokka", "gpmc", "output_dir"):
-        setattr(args, name, getattr(args, name).resolve())
+        if (path := getattr(args, name)) is not None:
+            setattr(args, name, path.resolve())
     if args.timeout is None:
         args.timeout = 5 if args.smoke else 180
     if args.repetitions is None:

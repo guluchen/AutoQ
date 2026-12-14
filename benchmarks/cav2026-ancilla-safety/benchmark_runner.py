@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from hashlib import sha256
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, version
 import json
 import os
 from pathlib import Path
@@ -20,7 +20,15 @@ from time import monotonic
 SUITE = Path(__file__).resolve().parent
 REPOSITORY = SUITE.parent.parent
 MANIFEST = SUITE / "manifest.json"
-MODES = {"dirty": ("autoq-single", "autoq-2m", "qcec", "quokka"),
+LARGE_DIRTY_MANIFEST = SUITE / "large-dirty" / "manifest.json"
+SINGLE_DIRTY = ("autoq-single", "autoq-single-p")
+AUTOQ_OPTIONS = {
+    "autoq-clean": (),
+    "autoq-single": ("--dirty-method", "single", "--decompose-dirty-shift"),
+    "autoq-single-p": ("--dirty-method", "single"),
+    "autoq-2m": ("--dirty-method", "2m"),
+}
+MODES = {"dirty": (*SINGLE_DIRTY, "autoq-2m", "qcec", "quokka"),
          "clean": ("autoq-clean", "qcec", "quokka")}
 DIAGNOSIS = {(True, True): "SAFE", (True, False): "PhaseError",
              (False, True): "LogicError", (False, False): "BothError"}
@@ -57,27 +65,68 @@ def load_cases(smoke, multi_target_only=False):
             targets = ([[target["qubit"], target["flat_index"]] for target in entry["targets"]]
                        if suite == "multi_target" else [[entry["target"], entry["target_flat_index"]]])
             cases.append({**entry, "suite": suite, "path": str(qasm), "targets": targets, "sha256": expected_hash})
+    large_smoke = {"large_dirty_identity_8", "large_dirty_borrowed_mcx_4", "large_dirty_phase_leak_4"}
+    for entry in json.loads(LARGE_DIRTY_MANIFEST.read_text()):
+        if smoke and entry["id"] not in large_smoke:
+            continue
+        qasm = SUITE / entry["qasm_path"]
+        if digest(qasm) != entry["sha256"]:
+            raise ValueError(f"Manifest hash does not match {qasm}")
+        targets = [[f"q[{wire}]", wire] for wire in entry["dirty"]]
+        cases.append({**entry, "suite": "large_dirty", "path": str(qasm), "targets": targets})
     return cases
 
 
 def environment(quokka, scratch=None):
-    result = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONPATH": str(quokka),
+    result = {**os.environ, "PYTHONUNBUFFERED": "1",
               "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1",
               "VECLIB_MAXIMUM_THREADS": "1"}
+    if quokka is not None:
+        result["PYTHONPATH"] = str(quokka)
     if scratch:
         result["TMPDIR"] = str(scratch)
     return result
 
 
 def metadata(args):
-    for name, path in (("AutoQ", args.autoq), ("GPMC", args.gpmc)):
-        if not (path.is_file() and os.access(path, os.X_OK)):
-            raise ValueError(f"{name} is not executable at {path}")
-    quokka = args.quokka / "quokka_sharp"
-    if not (quokka / "__init__.py").is_file():
-        raise ValueError("--quokka must point to the directory containing quokka_sharp/__init__.py")
-    subprocess.run([sys.executable, "-c", "from mqt import qcec; import qiskit"],
-                   env=environment(args.quokka), check=True)
+    if not (args.autoq.is_file() and os.access(args.autoq, os.X_OK)):
+        raise ValueError(f"AutoQ is not executable at {args.autoq}")
+    help_text = subprocess.run([str(args.autoq), "ancilla", "--help"],
+                               capture_output=True, text=True, check=True).stdout
+    if "--decompose-dirty-shift" not in help_text:
+        raise ValueError(f"Rebuild AutoQ at {args.autoq}: the single-check comparison requires --decompose-dirty-shift.")
+    env = environment(args.quokka)
+    skipped = {}
+    qcec = subprocess.run([sys.executable, "-c", "from mqt import qcec; from qiskit import QuantumCircuit, qasm2"],
+                          env=env, capture_output=True, text=True)
+    if qcec.returncode:
+        detail = qcec.stderr.strip().splitlines()
+        skipped["qcec"] = "MQT QCEC or Qiskit could not be imported"
+        if detail:
+            skipped["qcec"] += ": " + detail[-1]
+    gpmc_available = args.gpmc is not None and args.gpmc.is_file() and os.access(args.gpmc, os.X_OK)
+    if args.quokka is None:
+        probe = subprocess.run(
+            [sys.executable, "-c", "from importlib.util import find_spec; "
+             "spec = find_spec('quokka_sharp'); print(spec.origin if spec else '')"],
+            env=env, capture_output=True, text=True, check=True)
+        quokka_init = Path(probe.stdout.strip())
+    else:
+        quokka_init = args.quokka / "quokka_sharp" / "__init__.py"
+    missing = []
+    if not quokka_init.is_file():
+        missing.append("Quokka# source or Python package (use --quokka)")
+    if not gpmc_available:
+        missing.append("executable GPMC solver (use --gpmc or put gpmc on PATH)")
+    if missing:
+        skipped["quokka"] = "Missing " + " and ".join(missing)
+    for method, reason in skipped.items():
+        print(f"Warning: skipping {method}: {reason}", file=sys.stderr)
+    try:
+        numpy_version = version("numpy")
+    except PackageNotFoundError:
+        numpy_version = None
+    quokka = quokka_init.parent
     stack, maximum = resource.getrlimit(resource.RLIMIT_STACK)
     desired = 65520 * 1024
     if maximum != resource.RLIM_INFINITY:
@@ -88,10 +137,14 @@ def metadata(args):
         except (OSError, ValueError):
             pass
     return {"autoq_binary_sha256": digest(args.autoq), "dataset_sha256": digest(MANIFEST),
-            "qcec_version": version("mqt.qcec"), "qiskit_version": version("qiskit"),
-            "numpy_version": version("numpy"), "python_version": platform.python_version(),
-            "gpmc_sha256": digest(args.gpmc),
-            "quokka_modules": {str(p.relative_to(quokka)): digest(p) for p in sorted(quokka.rglob("*.py"))},
+            "large_dirty_dataset_sha256": digest(LARGE_DIRTY_MANIFEST),
+            "qcec_version": None if "qcec" in skipped else version("mqt.qcec"),
+            "qiskit_version": None if "qcec" in skipped else version("qiskit"),
+            "numpy_version": numpy_version, "python_version": platform.python_version(),
+            "gpmc_sha256": digest(args.gpmc) if gpmc_available else None,
+            "quokka_modules": {str(p.relative_to(quokka)): digest(p) for p in sorted(quokka.rglob("*.py"))}
+            if quokka_init.is_file() else {},
+            "skipped_methods": skipped,
             "reproduction_scripts": {p.name: digest(p) for p in sorted(SUITE.glob("*.py"))},
             "timeout_s": args.timeout, "rss_kib": args.memory_kib,
             "stack_bytes": resource.getrlimit(resource.RLIMIT_STACK)[0],
@@ -169,10 +222,13 @@ def timed_process(command, args, stdout_path, stderr_path):
 
 
 def command_for(args, case, property_name, method):
-    if method.startswith("autoq"):
+    if method in AUTOQ_OPTIONS:
         targets = ",".join(name for name, _ in case["targets"])
-        command = [str(args.autoq), "ancilla", case["path"], "--" + property_name, targets, "--stats-json"]
-        return command + (["--dirty-method", "2m"] if method == "autoq-2m" else [])
+        command = [str(args.autoq), "ancilla", case["path"], "--" + property_name, targets,
+                   "--stats-json", *AUTOQ_OPTIONS[method]]
+        if case.get("clean"):
+            command.extend(("--clean", ",".join(f"q[{wire}]" for wire in case["clean"])))
+        return command
     return [sys.executable, str(SUITE / "baseline.py"), method, case["path"],
             json.dumps(case["targets"]), property_name, str(args.gpmc), str(args.timeout)]
 
@@ -184,7 +240,7 @@ def measure(args, case, property_name, method, repetition, logs):
     wall, code, state = timed_process(command, args, stdout, stderr)
     phase, legs = parse_events(stdout)
     error = stderr.read_text(errors="replace")[-2200:]
-    expected_legs = 1 if method == "autoq-single" or property_name == "clean" else 2 * len(case["targets"])
+    expected_legs = 1 if method in SINGLE_DIRTY or property_name == "clean" else 2 * len(case["targets"])
     checks = [leg["pass"] for leg in legs]
     complete = len(checks) == expected_legs and None not in checks
     binary = "unsafe" if False in checks else "safe" if complete else None
@@ -234,8 +290,11 @@ def run_campaign(args, cases):
         for line in history.read_text().splitlines():
             record = json.loads(line)
             records[record["case"], record["property"], record["method"]].append(record)
-    schedule = [(case, prop, methods) for case in cases for prop, methods in MODES.items()
-                if case["suite"] != "multi_target" or prop == "dirty"]
+    available = {prop: tuple(method for method in methods if method not in current["skipped_methods"])
+                 for prop, methods in MODES.items()}
+    schedule = [(case, prop, methods) for case in cases for prop, methods in available.items()
+                if case["suite"] != "large_dirty" and (case["suite"] != "multi_target" or prop == "dirty")]
+    schedule.extend((case, "dirty", SINGLE_DIRTY) for case in cases if case["suite"] == "large_dirty")
     with history.open("a", buffering=1) as stream:
         pending = schedule
         for repetition in range(1, args.repetitions + 1):
