@@ -41,6 +41,8 @@ The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` r
 
 The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 21 multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
 
+The separate AutoQ Grover suite scales the original search circuits from `Grover/04` onward and verifies every borrowed wire together. It contains the original QASM and the dirty-safe variants through `Grover/21`. [AutoQ Grover scaling suite](./benchmarks/autoq-grover-dirty/README.md)
+
 ## Clean ancilla demos
 
 Each example checks that a clean ancilla returns to `|0⟩` after a three-qubit circuit. The precondition fixes the ancilla to zero and includes all four computational basis inputs of the two data qubits. Linearity extends the restoration check to arbitrary data superpositions.
