@@ -1,0 +1,9 @@
+{
+  "binary_sha256": "b64fc4435c1eaadf24340bfa659454bf0643b93c115913626014f234f9c01ae6",
+  "manifest_sha256": "c6ebdab5d7cd1c5ce277800a24bcdd7aa066611f52882aed4b971aa2f0613316",
+  "timeout_s": 600.0,
+  "sampled_rss_limit_kib": 12582912,
+  "start": 4,
+  "method": "autoq-single-p",
+  "stack_bytes": 8372224
+}

@@ -1,0 +1,45 @@
+
+\documentclass[11pt,a4paper]{article}
+\usepackage[landscape,margin=1.75cm]{geometry}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={AutoQ Grover dirty-ancilla scaling to 600 seconds}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.16}
+\begin{document}
+{\LARGE\bfseries AutoQ Grover with all work wires dirty}\par
+{\large Sequential sweep with a 600-second deadline}\par
+Each row is one run of AutoQ SWTA single entailment with direct shifts and automatic qubit ordering.
+All work wires were selected as dirty. The runner starts at Grover/04 and stops at the first resource limit.
+The cap was 600 seconds and 12 GiB of sampled process-tree RSS per circuit.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrl@{}}
+\toprule
+Circuit & Qubits & Dirty & Rounds & QASM gates & Wall (s) & Gates (s) & Entail. (ms) & States / trans. & Verdict \\
+\midrule
+Grover/04 & 7 & 2 & 3 & 130 & 0.007326 & 0.002744 & 0.040 & 42 / 72 & SAFE \\
+Grover/05 & 9 & 3 & 4 & 260 & 0.012826 & 0.008314 & 0.043 & 54 / 94 & SAFE \\
+Grover/06 & 11 & 4 & 6 & 507 & 0.032284 & 0.026604 & 0.046 & 66 / 116 & SAFE \\
+Grover/07 & 13 & 5 & 8 & 850 & 0.070179 & 0.063146 & 0.061 & 78 / 138 & SAFE \\
+Grover/08 & 15 & 6 & 12 & 1,511 & 0.171830 & 0.160990 & 0.068 & 90 / 160 & SAFE \\
+Grover/09 & 17 & 7 & 17 & 2,511 & 0.398640 & 0.383582 & 0.073 & 102 / 182 & SAFE \\
+Grover/10 & 19 & 8 & 25 & 4,188 & 0.995484 & 0.972417 & 0.088 & 114 / 204 & SAFE \\
+Grover/11 & 21 & 9 & 35 & 6,629 & 2.512016 & 2.478092 & 0.100 & 126 / 226 & SAFE \\
+Grover/12 & 23 & 10 & 50 & 10,465 & 6.731492 & 6.678953 & 0.134 & 138 / 248 & SAFE \\
+Grover/13 & 25 & 11 & 71 & 16,417 & 17.720008 & 17.637115 & 0.164 & 150 / 270 & SAFE \\
+Grover/14 & 27 & 12 & 100 & 25,117 & 50.028607 & 49.893498 & 0.238 & 162 / 292 & SAFE \\
+Grover/15 & 29 & 13 & 142 & 38,784 & 148.914380 & 148.665969 & 0.314 & 174 / 314 & SAFE \\
+Grover/16 & 31 & 14 & 201 & 58,912 & 409.908279 & 409.500806 & 0.546 & 186 / 336 & SAFE \\
+Grover/17 & 33 & 15 & 284 & 89,480 & 600.028267 & TO & --- & --- & TO in execution \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Stopping point.} Grover/16 was the largest circuit to complete. Grover/17 reached the 600-second cap
+during gate execution, before entailment. The reported wall time includes termination overhead.
+The states and transitions are measured before entailment. Qubits and QASM gates refer to the source input before
+AutoQ adds its verification wrapper. The original and dirty-safe QASM are available in the
+\href{https://github.com/guluchen/AutoQ/tree/35c8bb11ebb526c3cba0ac36dd8c84c2304fa480/benchmarks/autoq-grover-dirty}{GitHub benchmark suite}.
+\end{document}

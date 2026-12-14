@@ -370,6 +370,7 @@ def large_dirty_table(cases, attempts):
 
 
 def multi_target_section(cases, attempts, metadata, heading):
+    autoq_grover = cases[0]["family"] == "AutoQ Grover"
     subheader = ["Circuit", "Qubits", "Register size", "Targets"]
     header = [""] * len(subheader)
     rules = []
@@ -392,8 +393,10 @@ def multi_target_section(cases, attempts, metadata, heading):
         if group != previous:
             if previous is not None:
                 lines.append(r"\addlinespace[5pt]")
-            width = re.search(r"^qreg anc\[(\d+)\];", Path(case["path"]).read_text(), re.MULTILINE)[1]
-            identity = [tex(family(case)), f"{qubits:,}", width]
+            width = case.get("register_size")
+            if width is None:
+                width = re.search(r"^qreg anc\[(\d+)\];", Path(case["path"]).read_text(), re.MULTILINE)[1]
+            identity = [tex(case.get("label", family(case))), f"{qubits:,}", width]
             previous = group
         else:
             identity = ["", "", ""]
@@ -404,7 +407,7 @@ def multi_target_section(cases, attempts, metadata, heading):
             if method in AUTOQ_OPTIONS:
                 measured = completed(series)
                 cells.append(f"{median(r['inclusion_s'] for r in measured):.6f}" if measured else "---")
-            if series and series[0]["status"] != "completed":
+            if series and series[0]["status"] != "completed" and not autoq_grover:
                 first = series[0]
                 failure_notes.append(f"{LABELS[method]} on {qubits:,}-qubit {tex(family(case))} "
                                      f"with {targets} targets returned {status_label(first)} after reporting "
@@ -413,7 +416,8 @@ def multi_target_section(cases, attempts, metadata, heading):
     return "\n".join([
         r"{\LARGE\bfseries Multi-target dirty ancilla verification}\par",
         rf"{{\large {heading}}}\par",
-        "Each case checks the first 2, 4, or 8 wires in the ancilla register. All selected targets are expected to be dirty-safe.",
+        ("Each repaired AutoQ Grover circuit checks all of its work wires as dirty."
+         if autoq_grover else "Each case checks the first 2, 4, or 8 wires in the ancilla register."),
         f"The resource limits are {metadata['timeout_s']:g} seconds and "
         f"{metadata['rss_kib'] / 1024**2:g} GiB sampled process-tree RSS per attempt.",
         r"\begin{center}", *tabular(columns, lines), r"\end{center}",
@@ -424,7 +428,8 @@ Numeric cells indicate the expected verdict. A dash in a Wall column means the t
 TO denotes timeout, MEM denotes the memory limit,
 UNSUP denotes an unsupported operation, INC denotes an inconclusive check, and ERR denotes a tool error.
 MISMATCH denotes a completed check with an unexpected verdict.""",
-        " ".join(failure_notes),
+        (r"The raw \texttt{attempts.jsonl} and logs record the last phase and number of completed checks."
+         if autoq_grover else " ".join(failure_notes)),
     ])
 
 
@@ -433,6 +438,7 @@ def multi_target_document(cases, attempts, metadata):
     panels = (
         ("MCX and Adder benchmarks", [case for case in multi if case["family"] in ("MCX", "Adder")]),
         ("Grover benchmarks", [case for case in multi if case["family"] in ("Grover", "Grover_r1")]),
+        ("AutoQ Grover with all work wires dirty", [case for case in multi if case["family"] == "AutoQ Grover"]),
     )
     preamble = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[landscape,margin=1.7cm]{geometry}
@@ -446,15 +452,25 @@ def multi_target_document(cases, attempts, metadata):
 \begin{document}
 """
     sections = [multi_target_section(group, attempts, metadata, heading) for heading, group in panels if group]
-    sections.append("\n".join([
-        r"\section*{Larger dirty ancilla sets}",
-        r"""Both columns measure the full single-entailment check on the same qubit order.
+    if any(case["suite"] == "large_dirty" for case in cases):
+        sections.append("\n".join([
+            r"\section*{Larger dirty ancilla sets}",
+            r"""Both columns measure the full single-entailment check on the same qubit order.
 Gates is execution time, including the wrapper and shifts. Wall speedup is gates-variant wall time
 divided by direct-variant wall time. The counts refer to the source circuit, before adding verification wires.
 In both MCX workloads one additional selected wire is checked as clean and the listed dirty wires are checked together.""",
-        large_dirty_table(cases, attempts),
-    ]))
+            large_dirty_table(cases, attempts),
+        ]))
     return preamble + "\n\\clearpage\n".join(sections) + "\n\\end{document}\n"
+
+
+def grover_range(value):
+    match = re.fullmatch(r"([0-9]{1,2}):([0-9]{1,2})", value)
+    if match:
+        first, last = map(int, match.groups())
+        if 3 <= first <= last <= 21:
+            return first, last
+    raise argparse.ArgumentTypeError("expected FIRST:LAST within 03:21")
 
 
 def main():
@@ -463,11 +479,14 @@ def main():
     parser.add_argument("--quokka", type=Path, help="Quokka# source directory (defaults to the installed Python package)")
     parser.add_argument("--gpmc", type=Path, help="GPMC solver for Quokka# (defaults to gpmc on PATH)")
     parser.add_argument("--output-dir", type=Path, default=REPOSITORY / "build/ancilla-benchmark-tables")
-    parser.add_argument("--timeout", type=float, help="seconds per attempt (default: 180, smoke: 5)")
+    parser.add_argument("--timeout", type=float, help="seconds per attempt (default: 180, AutoQ Grover: 600, smoke: 5)")
     parser.add_argument("--memory-gib", type=float, default=12)
     parser.add_argument("--repetitions", type=int, help="maximum repetitions (default: 3, smoke: 1)")
     parser.add_argument("--smoke", action="store_true", help="use a reduced suite")
-    parser.add_argument("--multi-target-only", action="store_true", help="run only multi-target and larger-set tables")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--multi-target-only", action="store_true", help="run only CAV multi-target and larger-set cases")
+    suite.add_argument("--autoq-grover", nargs="?", const=(4, 17), type=grover_range, metavar="FIRST:LAST",
+                       help="compare tools on the repaired AutoQ Grover series (default range: 04:17)")
     parser.add_argument("--resume", action="store_true", help="reuse completed attempts in the named output directory")
     parser.add_argument("--pdf", action="store_true", help="compile the generated tables with Tectonic")
     args = parser.parse_args()
@@ -477,7 +496,7 @@ def main():
         if (path := getattr(args, name)) is not None:
             setattr(args, name, path.resolve())
     if args.timeout is None:
-        args.timeout = 5 if args.smoke else 180
+        args.timeout = 5 if args.smoke else 600 if args.autoq_grover is not None else 180
     if args.repetitions is None:
         args.repetitions = 1 if args.smoke else 3
     if not (isfinite(args.timeout) and args.timeout > 0 and isfinite(args.memory_gib) and args.memory_gib > 0
@@ -488,10 +507,10 @@ def main():
         parser.error("--pdf requires tectonic on PATH")
     profile_errors = 0
     try:
-        cases = load_cases(args.smoke, multi_target_only=args.multi_target_only)
+        cases = load_cases(args.smoke, multi_target_only=args.multi_target_only, autoq_grover=args.autoq_grover)
         attempts, metadata = run_campaign(args, cases)
         documents = {}
-        if not args.multi_target_only:
+        if not args.multi_target_only and args.autoq_grover is None:
             profile = run_profiles(args, cases, attempts)
             profile_errors = sum(sample["status"] == "error" for case in profile["cases"].values()
                                  for trials in case["trials"].values() for sample in trials)

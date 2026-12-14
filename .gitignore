@@ -21,6 +21,7 @@ benchmark*/**/*.json
 !/benchmarks/cav2026-ancilla-safety/manifest.json
 !/benchmarks/cav2026-ancilla-safety/ae/manifest.json
 !/benchmarks/autoq-grover-dirty/manifest.json
+!/benchmarks/autoq-grover-dirty/results/scaling-600s/configuration.json
 POPL24/TABLES/Algorithms/*.pdf
 POPL24/TABLES/Algorithms/*.tex
 POPL24/TABLES/Algorithms/*.log

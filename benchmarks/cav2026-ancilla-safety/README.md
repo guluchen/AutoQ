@@ -86,6 +86,21 @@ The output directory contains `multi-target-ancilla-table.tex`, `attempts.jsonl`
 
 For a quick check, add `--smoke --timeout 15` and change the output directory to `build/ancilla-multi-target-smoke`. This runs the 199-qubit MCX and the 7-qubit Grover with two targets each, plus one case from each synthetic workload. If a run is interrupted, repeat its command with `--resume` and the same output directory and options.
 
+### Compare tools on the AutoQ Grover series
+
+Use the same dependency setup as above. The `--autoq-grover` mode selects the repaired AutoQ Grover circuits and checks every work wire together. Its default range is `04:17`, the range in the recorded scaling sweep. You can also specify a range such as `--autoq-grover 13:17`.
+
+```bash
+python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
+  --autoq-grover \
+  --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
+  --output-dir build/autoq-grover-comparison \
+  --pdf
+```
+
+The default first sweep has 70 attempts when all five methods are available. Each method gets 600 seconds per circuit, and the comparison continues through the selected range after a timeout. Use `--smoke --timeout 15` to check the first size in the range, or pass `--resume` with the same options and output directory to continue a partial comparison. The report is `multi-target-ancilla-table.tex` and, with `--pdf`, the matching PDF. For a single AutoQ mode that stops at the first limit, use the separate scaling runner. [Scaling runner and published sweep](../autoq-grover-dirty/README.md#run-the-scaling-experiment)
+
 ### Reproduce both tables
 
 ```bash

@@ -19,6 +19,8 @@ python3 -B benchmarks/autoq-grover-dirty/run_scaling.py \
 
 This runs the default SWTA single-entailment mode sequentially, with every work wire selected as dirty. It stops at the first timeout, memory limit, or unexpected verdict. The defaults are 600 seconds and 12 GiB sampled process-tree RSS per attempt. The output includes `attempts.jsonl`, per-case logs with the last entered phase, and the binary and input hashes. To resume after an interruption, use the same command and add `--resume`. A new output directory starts a fresh sweep.
 
+In the recorded sweep, `Grover/16` returned SAFE in 409.908279 seconds and `Grover/17` reached the 600-second limit during gate execution. [Report and measurement data](results/scaling-600s/README.md)
+
 For a direct check of `Grover/04` with the CAV 2026 per-target strategy:
 
 ```bash
@@ -27,3 +29,5 @@ For a direct check of `Grover/04` with the CAV 2026 per-target strategy:
 ```
 
 To regenerate the files, fetch the pinned commit in an upstream AutoQ checkout and pass that checkout to `make_dirty.py`.
+
+Run the multi-target script with `--autoq-grover` to compare both AutoQ single variants, AutoQ 2m, QCEC, and Quokka# on a fixed range of these same circuits. [Cross-tool reproduction command](../cav2026-ancilla-safety/README.md#compare-tools-on-the-autoq-grover-series)

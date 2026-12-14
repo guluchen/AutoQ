@@ -21,6 +21,7 @@ SUITE = Path(__file__).resolve().parent
 REPOSITORY = SUITE.parent.parent
 MANIFEST = SUITE / "manifest.json"
 LARGE_DIRTY_MANIFEST = SUITE / "large-dirty" / "manifest.json"
+AUTOQ_GROVER_MANIFEST = REPOSITORY / "benchmarks" / "autoq-grover-dirty" / "manifest.json"
 SINGLE_DIRTY = ("autoq-single", "autoq-single-p")
 AUTOQ_OPTIONS = {
     "autoq-clean": (),
@@ -44,7 +45,30 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def load_cases(smoke, multi_target_only=False):
+def load_autoq_grover(smoke, size_range):
+    first, last = size_range
+    manifest = json.loads(AUTOQ_GROVER_MANIFEST.read_text())
+    entries = [entry for entry in manifest["cases"] if entry["id"].isdigit() and entry["dirty_qasm"]
+               and first <= entry["search_qubits"] <= last]
+    entries.sort(key=lambda entry: entry["search_qubits"])
+    if [entry["search_qubits"] for entry in entries] != list(range(first, last + 1)):
+        raise ValueError("The requested range must contain only available dirty Grover sizes (03–21).")
+    cases = []
+    for entry in entries[:1] if smoke else entries:
+        qasm = AUTOQ_GROVER_MANIFEST.parent / entry["dirty_qasm"]
+        if digest(qasm) != entry["dirty_sha256"]:
+            raise ValueError(f"Manifest hash does not match {qasm}")
+        targets = [[wire, int(wire.split("[")[1][:-1])] for wire in entry["dirty_targets"]]
+        case_id = "autoq_grover_" + entry["id"]
+        cases.append({**entry, "id": case_id, "original_id": case_id, "label": "Grover/" + entry["id"],
+                      "family": "AutoQ Grover", "suite": "multi_target", "path": str(qasm), "targets": targets,
+                      "register_size": len(targets), "sha256": entry["dirty_sha256"]})
+    return cases
+
+
+def load_cases(smoke, multi_target_only=False, autoq_grover=None):
+    if autoq_grover is not None:
+        return load_autoq_grover(smoke, autoq_grover)
     manifest = json.loads(MANIFEST.read_text())
     originals = sorted(manifest["cases"], key=lambda c: (c["total_qubits"], c["gate_count"]))
     groups = (("variant", manifest["rotation_variants"]), ("original", originals),
@@ -136,8 +160,11 @@ def metadata(args):
             resource.setrlimit(resource.RLIMIT_STACK, (desired, maximum))
         except (OSError, ValueError):
             pass
+    grover_range = getattr(args, "autoq_grover", None)
     return {"autoq_binary_sha256": digest(args.autoq), "dataset_sha256": digest(MANIFEST),
             "large_dirty_dataset_sha256": digest(LARGE_DIRTY_MANIFEST),
+            "autoq_grover_range": list(grover_range) if grover_range is not None else None,
+            "autoq_grover_manifest_sha256": digest(AUTOQ_GROVER_MANIFEST) if grover_range is not None else None,
             "qcec_version": None if "qcec" in skipped else version("mqt.qcec"),
             "qiskit_version": None if "qcec" in skipped else version("qiskit"),
             "numpy_version": numpy_version, "python_version": platform.python_version(),
