@@ -37,6 +37,10 @@ This command classifies each wire in the named QASM register independently, allo
 
 The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` records per wire and an `ANCILLA_SUMMARY` record with the three counts. Use `--classify-register` with SWTA on its own, without `--clean`, `--dirty`, `--dirty-method`, or `--lsta`.
 
+## Ancilla safety benchmarks
+
+The CAV 2026 evaluation suite includes the 57 original circuits, nine supported-gate variants, and 12 multi-target configurations for MCX and Adder. The manifest records the QASM inputs, verification targets, and expected clean and dirty verdicts. [Benchmark suite and run commands](./benchmarks/cav2026-ancilla-safety/README.md)
+
 ## Clean ancilla demos
 
 Each example checks that a clean ancilla returns to `|0⟩` after a three-qubit circuit. The precondition fixes the ancilla to zero and includes all four computational basis inputs of the two data qubits. Linearity extends the restoration check to arbitrary data superpositions.

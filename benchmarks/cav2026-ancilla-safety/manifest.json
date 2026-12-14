@@ -1,0 +1,4434 @@
+{
+  "schema_version": 1,
+  "source": {
+    "paper": "https://link.springer.com/chapter/10.1007/978-3-032-32537-2_16",
+    "paper_full_text": "https://arxiv.org/html/2608.13099v1",
+    "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+    "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+    "zenodo_backup": "https://doi.org/10.5281/zenodo.19784589",
+    "artifact_manifest_path": "ae/manifest.json",
+    "artifact_manifest_git_blob_sha1": "c76941d70d717c89a2bdd1d6d84a874e5b63c846"
+  },
+  "selection": {
+    "canonical_appendix_cases": 51,
+    "additional_bridge_error_cases": 6,
+    "deduplicated_artifact_entries": 23,
+    "deduplication_key": [
+      "git_blob_sha1",
+      "targets"
+    ],
+    "path_base": "directory containing this manifest"
+  },
+  "experiment_settings": {
+    "paper": {
+      "timeout_s": 3600,
+      "mem_gb": 32
+    },
+    "autoq": {
+      "timeout_s": 180,
+      "sampled_peak_rss_limit_bytes": 12884901888,
+      "comparison_modes": {
+        "dirty": [
+          "autoq-single",
+          "autoq-2m",
+          "qcec",
+          "quokka"
+        ],
+        "clean": [
+          "autoq-clean",
+          "qcec",
+          "quokka"
+        ]
+      }
+    }
+  },
+  "validation": {
+    "qasm_files": 57,
+    "all_match_pinned_git_blobs": true,
+    "all_gate_operands_and_targets_validated": true,
+    "autoq_circuit_loader_read_all": true,
+    "autoq_compatibility_counts": {
+      "supported": 48,
+      "blocked": 6,
+      "projective_release_only": 3
+    }
+  },
+  "summary_by_family": {
+    "Grover": {
+      "cases": 7,
+      "qubits": [
+        7,
+        9,
+        11,
+        19,
+        29,
+        35,
+        39
+      ],
+      "gate_counts_by_width": {
+        "7": 120,
+        "9": 215,
+        "11": 404,
+        "19": 3062,
+        "29": 27281,
+        "35": 94088,
+        "39": 210670
+      },
+      "total_gates": 335840,
+      "gate_counts_by_type": {
+        "ccx": 178392,
+        "h": 54385,
+        "x": 103063
+      }
+    },
+    "Grover_r1": {
+      "cases": 8,
+      "qubits": [
+        99,
+        179,
+        239,
+        319,
+        399,
+        479,
+        559,
+        699
+      ],
+      "gate_counts_by_width": {
+        "99": 734,
+        "179": 1334,
+        "239": 1784,
+        "319": 2384,
+        "399": 2984,
+        "479": 3584,
+        "559": 4184,
+        "699": 5234
+      },
+      "total_gates": 22222,
+      "gate_counts_by_type": {
+        "ccx": 11760,
+        "h": 4494,
+        "x": 5968
+      }
+    },
+    "MCX": {
+      "cases": 11,
+      "qubits": [
+        199,
+        599,
+        999,
+        1399,
+        1599,
+        1799,
+        1999,
+        3999,
+        5999,
+        7999,
+        9999
+      ],
+      "gate_counts_by_width": {
+        "199": 392,
+        "599": 1192,
+        "999": 1992,
+        "1399": 2792,
+        "1599": 3192,
+        "1799": 3592,
+        "1999": 3992,
+        "3999": 7992,
+        "5999": 11992,
+        "7999": 15992,
+        "9999": 19992
+      },
+      "total_gates": 73112,
+      "gate_counts_by_type": {
+        "ccx": 73112
+      }
+    },
+    "Adder": {
+      "cases": 9,
+      "qubits": [
+        13,
+        599,
+        999,
+        1499,
+        1999,
+        2999,
+        3999,
+        4999,
+        5999
+      ],
+      "gate_counts_by_width": {
+        "13": 45,
+        "599": 2389,
+        "999": 3989,
+        "1499": 5989,
+        "1999": 7989,
+        "2999": 11989,
+        "3999": 15989,
+        "4999": 19989,
+        "5999": 23989
+      },
+      "total_gates": 92357,
+      "gate_counts_by_type": {
+        "ccx": 46156,
+        "cx": 23114,
+        "x": 23087
+      }
+    },
+    "Bridge GHZ": {
+      "cases": 7,
+      "qubits": [
+        1399,
+        1799,
+        1999,
+        2399,
+        3599,
+        4399,
+        4799
+      ],
+      "gate_counts_by_width": {
+        "1399": 2797,
+        "1799": 3597,
+        "1999": 3997,
+        "2399": 4797,
+        "3599": 7197,
+        "4399": 8797,
+        "4799": 9597
+      },
+      "total_gates": 40779,
+      "gate_counts_by_type": {
+        "cx": 40772,
+        "h": 7
+      }
+    },
+    "Bridge Phase Error": {
+      "cases": 3,
+      "qubits": [
+        11,
+        13,
+        15
+      ],
+      "gate_counts_by_width": {
+        "11": 22,
+        "13": 26,
+        "15": 30
+      },
+      "total_gates": 78,
+      "gate_counts_by_type": {
+        "cx": 72,
+        "h": 3,
+        "rz": 3
+      }
+    },
+    "Bridge Logic Error": {
+      "cases": 3,
+      "qubits": [
+        11,
+        13,
+        15
+      ],
+      "gate_counts_by_width": {
+        "11": 22,
+        "13": 26,
+        "15": 30
+      },
+      "total_gates": 78,
+      "gate_counts_by_type": {
+        "cx": 72,
+        "h": 3,
+        "rx": 3
+      }
+    },
+    "Reqomp-MCX": {
+      "cases": 3,
+      "qubits": [
+        11,
+        13,
+        15
+      ],
+      "gate_counts_by_width": {
+        "11": 9,
+        "13": 11,
+        "15": 13
+      },
+      "total_gates": 33,
+      "gate_counts_by_type": {
+        "ccx": 33
+      }
+    },
+    "Identity Random Circuit": {
+      "cases": 3,
+      "qubits": [
+        5,
+        6,
+        7
+      ],
+      "gate_counts_by_width": {
+        "5": 109,
+        "6": 129,
+        "7": 146
+      },
+      "total_gates": 384,
+      "gate_counts_by_type": {
+        "ccx": 32,
+        "cx": 68,
+        "h": 96,
+        "rx": 20,
+        "s": 32,
+        "t": 20,
+        "x": 30,
+        "y": 36,
+        "z": 50
+      }
+    },
+    "Random Circuit": {
+      "cases": 3,
+      "qubits": [
+        30,
+        50,
+        70
+      ],
+      "gate_counts_by_width": {
+        "30": 60,
+        "50": 100,
+        "70": 70
+      },
+      "total_gates": 230,
+      "gate_counts_by_type": {
+        "ccx": 43,
+        "cx": 31,
+        "h": 20,
+        "s": 40,
+        "t": 23,
+        "x": 22,
+        "y": 30,
+        "z": 21
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "appendix_grover_7",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n4_total7.qasm",
+      "total_qubits": 7,
+      "gate_count": 120,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 36,
+        "h": 35,
+        "x": 49
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n4_total7.qasm",
+        "git_blob_sha1": "09b1f9af68001b80eb072f647a3cf5be07a98f1b",
+        "sha256": "b640efab215f6b2798da66beb68a9a1293e5722995399f5a12d132afe83a41b2"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_7",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n4_total7.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "grover_7",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/grover_n4_total7.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_9",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n5_total9.qasm",
+      "total_qubits": 9,
+      "gate_count": 215,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 80,
+        "h": 54,
+        "x": 81
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n5_total9.qasm",
+        "git_blob_sha1": "3d3b0d1881426ac0250f0c878e6d8f31107da70e",
+        "sha256": "c6c9ec5121bd9a39831f007d98c7f59423a8158bc737a758ea805938baec0cc5"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_9",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n5_total9.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "grover_9",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/grover_n5_total9.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_11",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n6_total11.qasm",
+      "total_qubits": 11,
+      "gate_count": 404,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 168,
+        "h": 91,
+        "x": 145
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n6_total11.qasm",
+        "git_blob_sha1": "0cc73444d0d22ccb1db9200a1f9aa8f5e99b1992",
+        "sha256": "61454e2f2058b40740090a5b83eb404c5047e345c9f6309ca6bf84e9f1d7b814"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_11",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n6_total11.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_19",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+      "total_qubits": 19,
+      "gate_count": 3062,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1500,
+        "h": 561,
+        "x": 1001
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+        "git_blob_sha1": "c449e22aede4612bad19dcaa829bd134fa761e28",
+        "sha256": "00c8fc7c22c5a4831044a32fa12a0464809ed4e4de225a53d0b23c32bee2e15d"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_19",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_29",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n15_total29.qasm",
+      "total_qubits": 29,
+      "gate_count": 27281,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 14200,
+        "h": 4560,
+        "x": 8521
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n15_total29.qasm",
+        "git_blob_sha1": "1f1a568835195bf1d4af8cf36546899230c79910",
+        "sha256": "cac76fd387d9c95f9cb8550258b043f3074df5d391e45611bfe08358a1a28561"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_29",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n15_total29.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_35",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n18_total35.qasm",
+      "total_qubits": 35,
+      "gate_count": 94088,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 49848,
+        "h": 15295,
+        "x": 28945
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n18_total35.qasm",
+        "git_blob_sha1": "db4211c0c2b81af3a05bc8cca4bb4ef4f76b4094",
+        "sha256": "fdb1d6cbf4bb1dff100300d970329dc3708cba93a8cf3441fe1d4c2f8b45d530"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_35",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n18_total35.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_39",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n20_total39.qasm",
+      "total_qubits": 39,
+      "gate_count": 210670,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 112560,
+        "h": 33789,
+        "x": 64321
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_n20_total39.qasm",
+        "git_blob_sha1": "ba29ba52d4472b719024b6d03990859eb116728e",
+        "sha256": "ec9b409125ca6f9ccf42c55d7a3d553109ade48109cfab1770b2193acb859d91"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_39",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_n20_total39.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "grover_39",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/grover_n20_total39.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+      "total_qubits": 99,
+      "gate_count": 734,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 380,
+        "h": 153,
+        "x": 201
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+        "git_blob_sha1": "76444b6f642888f08be23341cf0b444920d6d8ef",
+        "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_99",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_179",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n90_r1.qasm",
+      "total_qubits": 179,
+      "gate_count": 1334,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 700,
+        "h": 273,
+        "x": 361
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n90_r1.qasm",
+        "git_blob_sha1": "76579bc6a058aa164e64232817fc9bf8a73252ed",
+        "sha256": "4d4fe2943167237a85f3243c4daf91e36fa17f38c9242fd9bb8f37b9766d29b6"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_179",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n90_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_239",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n120_r1.qasm",
+      "total_qubits": 239,
+      "gate_count": 1784,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 940,
+        "h": 363,
+        "x": 481
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n120_r1.qasm",
+        "git_blob_sha1": "79f5008f82e3edb1e5f768722b253cb7e773ab7e",
+        "sha256": "e26e2b728e5be510ae3d2d3caf57bd3d9f79cb10455c609421d9a036e22ea824"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_239",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n120_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_319",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n160_r1.qasm",
+      "total_qubits": 319,
+      "gate_count": 2384,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1260,
+        "h": 483,
+        "x": 641
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n160_r1.qasm",
+        "git_blob_sha1": "4e19a49172dc50f259cbcf921e83ee8853553549",
+        "sha256": "148d03b65e63f1848fb3bb6b74262055bce145508488d2cd2897a997d12f226e"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_319",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n160_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "grover_r1_319",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n160_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_399",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n200_r1.qasm",
+      "total_qubits": 399,
+      "gate_count": 2984,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1580,
+        "h": 603,
+        "x": 801
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n200_r1.qasm",
+        "git_blob_sha1": "475995c617b151ca2bd1c9b3cb24e73313f5f688",
+        "sha256": "1554bee905ec8ab37f6be2373f486d31dd267dafe17b3937b2daed8dcc550b5a"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_399",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n200_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_479",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n240_r1.qasm",
+      "total_qubits": 479,
+      "gate_count": 3584,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1900,
+        "h": 723,
+        "x": 961
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n240_r1.qasm",
+        "git_blob_sha1": "d9137dcd2f8ad401b12ff631350007bde0e8d95d",
+        "sha256": "7b314176d59073fb56d815eea62ab5ac8aaa641caab448ad36e16593bec76d18"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_479",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n240_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_559",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n280_r1.qasm",
+      "total_qubits": 559,
+      "gate_count": 4184,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 2220,
+        "h": 843,
+        "x": 1121
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n280_r1.qasm",
+        "git_blob_sha1": "ebe05ca9713f3d7fd46b434be6844e1239ab71e1",
+        "sha256": "4f45761203dfbaaf04a3c0ed32838524ac633f208c021e176b1fcb5fa944d1c2"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_559",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n280_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "grover_r1_559",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n280_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_grover_r1_699",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n350_r1.qasm",
+      "total_qubits": 699,
+      "gate_count": 5234,
+      "gate_types": [
+        "ccx",
+        "h",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 2780,
+        "h": 1053,
+        "x": 1401
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/grover_dirty_n350_r1.qasm",
+        "git_blob_sha1": "686382802591b613dee32eb95fca217423764bb5",
+        "sha256": "7dc117f45134123cc2d4811b86d3bfc9de96e2219eebab8a79fc92106995b38c"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_grover_r1_699",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/grover_dirty_n350_r1.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_199",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+      "total_qubits": 199,
+      "gate_count": 392,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 392
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+        "git_blob_sha1": "cabb14e63c482d9bda56ffb2d941906f78dd061e",
+        "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_199",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_599",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n300_total599.qasm",
+      "total_qubits": 599,
+      "gate_count": 1192,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 1192
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n300_total599.qasm",
+        "git_blob_sha1": "8ee8d9f3e4692859eac92006238b5366c57a6d2a",
+        "sha256": "535a986f7c4d24292eb03101ed8b306b0fa6bc5583fc97270bccb4a2ab1281fd"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_599",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n300_total599.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+      "total_qubits": 999,
+      "gate_count": 1992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 1992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+        "git_blob_sha1": "50e060f0f47283116731334e5263246dfad74817",
+        "sha256": "1387414231d449aa25e113e68f32c5ef2411a872262caa5c62180aeaa8dd3376"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_1399",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n700_total1399.qasm",
+      "total_qubits": 1399,
+      "gate_count": 2792,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 2792
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n700_total1399.qasm",
+        "git_blob_sha1": "578cff2ba9e1e3b43a3777789d755e4318cd4ad9",
+        "sha256": "b27317096abd1ba5ed172a8ce82365b2788d2e977b26bd4bfafad37df842c13e"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_1399",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n700_total1399.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_1599",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n800_total1599.qasm",
+      "total_qubits": 1599,
+      "gate_count": 3192,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 3192
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n800_total1599.qasm",
+        "git_blob_sha1": "f5030d817db145eb43b0e39d0aba9f90c6791be9",
+        "sha256": "6d9b95ea127b8aba6829d9806abf6e3802729539258d30bf89cf1e85b5222b7e"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_1599",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n800_total1599.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "mcx_1599",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/MCX_n800_total1599.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_1799",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n900_total1799.qasm",
+      "total_qubits": 1799,
+      "gate_count": 3592,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 3592
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n900_total1799.qasm",
+        "git_blob_sha1": "0fd6ca54ef27d8bfdbd7be66e7c390a576940513",
+        "sha256": "d22c3bf00554412fcbc069fec58486b3604e95c0c3cdfb1b61a6d57d8911073a"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_1799",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n900_total1799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "mcx_1799",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/MCX_n900_total1799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_1999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n1000_total1999.qasm",
+      "total_qubits": 1999,
+      "gate_count": 3992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 3992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n1000_total1999.qasm",
+        "git_blob_sha1": "44e73bb038dbd1d798b0c1cf5d53b3b762fe39e2",
+        "sha256": "83b362e1221208c51ef57c5f0a4836bbca2764cb473520ffc557889091b1df84"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_1999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n1000_total1999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_3999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n2000_total3999.qasm",
+      "total_qubits": 3999,
+      "gate_count": 7992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 7992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n2000_total3999.qasm",
+        "git_blob_sha1": "649023e2e23f31f3acb514690e29426c9efda8ad",
+        "sha256": "d278675fa156cc107800c2d620de972c5298dbc22eb14725749d0b960dd68610"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_3999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n2000_total3999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_5999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n3000_total5999.qasm",
+      "total_qubits": 5999,
+      "gate_count": 11992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 11992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n3000_total5999.qasm",
+        "git_blob_sha1": "ad50cb34016dd4bdd4c76da8032b3381fb42a6af",
+        "sha256": "6cf63dfb44da4fc0dc0c04f51ec6477f3d521dd9ee89a070c2ca53389e410fb4"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_5999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n3000_total5999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "mcx_5999",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/MCX_n3000_total5999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_7999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n4000_total7999.qasm",
+      "total_qubits": 7999,
+      "gate_count": 15992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 15992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n4000_total7999.qasm",
+        "git_blob_sha1": "33928435de8276718e8daf144f32d76169e5b421",
+        "sha256": "8d6081877555b815d0cc402de65abfc51cd64e62ed5e5fdbfc5946d9e4aca49e"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_7999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n4000_total7999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_mcx_9999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n5000_total9999.qasm",
+      "total_qubits": 9999,
+      "gate_count": 19992,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 19992
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/MCX_n5000_total9999.qasm",
+        "git_blob_sha1": "eb656475a4743125c7b3a022dc4bddb5a76871c3",
+        "sha256": "fc7640f502a6697b8a36e69a854a651a45a250c95aba95fca7ee85c12f3c0f8c"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_mcx_9999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/MCX_n5000_total9999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_13",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n7_total13_dirty.qasm",
+      "total_qubits": 13,
+      "gate_count": 45,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 20,
+        "cx": 14,
+        "x": 11
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n7_total13_dirty.qasm",
+        "git_blob_sha1": "088f360e93c33261022febd8d8a1c68d8c14c42e",
+        "sha256": "bcfaa5c8d4c7467cbea3899af6560b558c43d5143abaaf8cdebf1de6166e9c21"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_13",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n7_total13_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "adder_13",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/adder_n7_total13_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_599",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+      "total_qubits": 599,
+      "gate_count": 2389,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1192,
+        "cx": 600,
+        "x": 597
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+        "git_blob_sha1": "39880a82fd2e6243e5d6badd4b24cd4d546f5436",
+        "sha256": "bf5db131100ba9834274cfbd544af478998faed538b16d63c9b5ab394ca9c60b"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_599",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n500_total999_dirty.qasm",
+      "total_qubits": 999,
+      "gate_count": 3989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 1992,
+        "cx": 1000,
+        "x": 997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n500_total999_dirty.qasm",
+        "git_blob_sha1": "8d473d58f439df53539b4264f00f7081218e5e19",
+        "sha256": "abd0ac1487f920f245a7debc85017cf4d2208b394e568ca1e9e0d226c5961a65"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n500_total999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_1499",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+      "total_qubits": 1499,
+      "gate_count": 5989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 2992,
+        "cx": 1500,
+        "x": 1497
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+        "git_blob_sha1": "3a1f19d6db0cb75dcd39deb05da08c46efe98b7f",
+        "sha256": "15875077a2152b3df7d65f718514e6b2d576a65655068db175e43c02d8303942"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_1499",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "adder_1499",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_1999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n1000_total1999_dirty.qasm",
+      "total_qubits": 1999,
+      "gate_count": 7989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 3992,
+        "cx": 2000,
+        "x": 1997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n1000_total1999_dirty.qasm",
+        "git_blob_sha1": "5aff91d6114c6e3407f99a2bfdecc5e73883b416",
+        "sha256": "8f5e7e671d1eb8e45698de9a7dcc84d1d29b40e4bd70f3f4953b2423000e30f0"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_1999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n1000_total1999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_2999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n1500_total2999_dirty.qasm",
+      "total_qubits": 2999,
+      "gate_count": 11989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 5992,
+        "cx": 3000,
+        "x": 2997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n1500_total2999_dirty.qasm",
+        "git_blob_sha1": "537a43c75f346f2c220d02b06a57acb4dac1fe44",
+        "sha256": "29f097a79140bbe863984360b13424202151c0bacb36c4c96f2ed8367c557866"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_2999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n1500_total2999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_3999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n2000_total3999_dirty.qasm",
+      "total_qubits": 3999,
+      "gate_count": 15989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 7992,
+        "cx": 4000,
+        "x": 3997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n2000_total3999_dirty.qasm",
+        "git_blob_sha1": "62979a79ea5e22c6dfcdac644d575f20c3328ff2",
+        "sha256": "e1142b5a3c24f86dca73eec6fb03a1351840ba7f2a7674b7c13a8c6176323bec"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_3999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n2000_total3999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_4999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n2500_total4999_dirty.qasm",
+      "total_qubits": 4999,
+      "gate_count": 19989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 9992,
+        "cx": 5000,
+        "x": 4997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n2500_total4999_dirty.qasm",
+        "git_blob_sha1": "13bf104970a4a7c5e7ef6fdcf62c0aeb3bae0613",
+        "sha256": "e3dfea2005fba51cb851eedd5bccb7c58bf50185bb552751ce2350f395068b0a"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_4999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n2500_total4999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_adder_5999",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n3000_total5999_dirty.qasm",
+      "total_qubits": 5999,
+      "gate_count": 23989,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "x"
+      ],
+      "gate_counts": {
+        "ccx": 11992,
+        "cx": 6000,
+        "x": 5997
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/adder_n3000_total5999_dirty.qasm",
+        "git_blob_sha1": "e66b45deede5233e14cf2e1c3f461480245aec5b",
+        "sha256": "18707da56427b518c9d742c07183a85d3d8e783cada77ff2d1e9808a1a44048f"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_adder_5999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/adder_n3000_total5999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "adder_5999",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/adder_n3000_total5999_dirty.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_1399",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n700_total1399.qasm",
+      "total_qubits": 1399,
+      "gate_count": 2797,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 2796,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n700_total1399.qasm",
+        "git_blob_sha1": "56f16558325d9995fd467dbde2328203fd996a9c",
+        "sha256": "ffce9d0301fcdf4da5f61295ea0f647fce225f155a8e63bb6511b55d7a58d13d"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_1399",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n700_total1399.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_1799",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n900_total1799.qasm",
+      "total_qubits": 1799,
+      "gate_count": 3597,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 3596,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n900_total1799.qasm",
+        "git_blob_sha1": "5ebc753f6b908d565e1feeceb7a9eae7f9ad8ae4",
+        "sha256": "5726e61c8b61e67842933d8887b1efb72cfc60ae85ef645d1de5a5c9fa33ed9f"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_1799",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n900_total1799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "bridge_1799",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n900_total1799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_1999",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1000_total1999.qasm",
+      "total_qubits": 1999,
+      "gate_count": 3997,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 3996,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1000_total1999.qasm",
+        "git_blob_sha1": "db37883140e5b31bf4d9d8e8957e5adb88f47f40",
+        "sha256": "7ba65a250bd9a7e0467c63a13106a2a25eda5ef9a19387b8930e03449a8a6c41"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_1999",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1000_total1999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "bridge_1999",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1000_total1999.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_2399",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1200_total2399.qasm",
+      "total_qubits": 2399,
+      "gate_count": 4797,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 4796,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1200_total2399.qasm",
+        "git_blob_sha1": "ba20c1b7d8f905748e91087d61c6d9eecc04f70d",
+        "sha256": "ea4462ff0b11b1f200b3eab3e384e06b5a205140330b54c8d0e5c153a2f53441"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_2399",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1200_total2399.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_3599",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1800_total3599.qasm",
+      "total_qubits": 3599,
+      "gate_count": 7197,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 7196,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1800_total3599.qasm",
+        "git_blob_sha1": "869265bed037705898be646bef5023db1e6a8332",
+        "sha256": "1b31af2c0fea5427d82d25485c7c7cc11c32ed31eeec59eab74be0936d713b77"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_3599",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n1800_total3599.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_4399",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2200_total4399.qasm",
+      "total_qubits": 4399,
+      "gate_count": 8797,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 8796,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2200_total4399.qasm",
+        "git_blob_sha1": "3d440cd576b71f5238dc99d5c683163b0b4f40ce",
+        "sha256": "8da18f254bd5487570be4dafa50338c879b5cc261f8b85e72d09af9d343b5e86"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_4399",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2200_total4399.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_bridge_4799",
+      "family": "Bridge GHZ",
+      "qasm_path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2400_total4799.qasm",
+      "total_qubits": 4799,
+      "gate_count": 9597,
+      "gate_types": [
+        "cx",
+        "h"
+      ],
+      "gate_counts": {
+        "cx": 9596,
+        "h": 1
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2400_total4799.qasm",
+        "git_blob_sha1": "8c87ad23c972c399d0dbf76e1ec5abfd08b3cad6",
+        "sha256": "8fdf92a632b51896b222fc55c2c65138602c79989bbe5c34d68bbd22c2d7f625"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_bridge_4799",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2400_total4799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "bridge_4799",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/ghz_dirty_bridge_n2400_total4799.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_phase_11",
+      "family": "Bridge Phase Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm",
+      "total_qubits": 11,
+      "gate_count": 22,
+      "gate_types": [
+        "cx",
+        "h",
+        "rz"
+      ],
+      "gate_counts": {
+        "cx": 20,
+        "h": 1,
+        "rz": 1
+      },
+      "rotation_angles": {
+        "rz": {
+          "0.81": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm",
+        "git_blob_sha1": "031395d412ccc2da771160dcb5c509c8b7f7b1e5",
+        "sha256": "0b95697c928c6f2c898bea0b52d3e360f23386c7398c4f6e257fb9340e274423"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_phase_11",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_phase_13",
+      "family": "Bridge Phase Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_phase_bridge_n7_total13.qasm",
+      "total_qubits": 13,
+      "gate_count": 26,
+      "gate_types": [
+        "cx",
+        "h",
+        "rz"
+      ],
+      "gate_counts": {
+        "cx": 24,
+        "h": 1,
+        "rz": 1
+      },
+      "rotation_angles": {
+        "rz": {
+          "0.98": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_phase_bridge_n7_total13.qasm",
+        "git_blob_sha1": "cb5ff1f7f865a04a904418d41f1e31f876e5d627",
+        "sha256": "24f768fc98c76cc20fecaea308009e4c9a5cf85b7e4f24485745031f0b090886"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_phase_13",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_phase_bridge_n7_total13.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_phase_15",
+      "family": "Bridge Phase Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_phase_bridge_n8_total15.qasm",
+      "total_qubits": 15,
+      "gate_count": 30,
+      "gate_types": [
+        "cx",
+        "h",
+        "rz"
+      ],
+      "gate_counts": {
+        "cx": 28,
+        "h": 1,
+        "rz": 1
+      },
+      "rotation_angles": {
+        "rz": {
+          "0.58": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_phase_bridge_n8_total15.qasm",
+        "git_blob_sha1": "3a177c5181b1eb8652f988db88c18893ff2ea5b8",
+        "sha256": "004117b278d2b7555ba0574e915e5964e65b7bccfc3e7fe0c396c05be3d98450"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_phase_15",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_phase_bridge_n8_total15.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_logic_11",
+      "family": "Bridge Logic Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+      "total_qubits": 11,
+      "gate_count": 22,
+      "gate_types": [
+        "cx",
+        "h",
+        "rx"
+      ],
+      "gate_counts": {
+        "cx": 20,
+        "h": 1,
+        "rx": 1
+      },
+      "rotation_angles": {
+        "rx": {
+          "1.2": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+        "git_blob_sha1": "85b33d0d87e25838c2557b1d8c70a9a0332bd26b",
+        "sha256": "1d46d5fcbdd8476e9ff92c3465422969cf82df10d764044f54bc9985ca5fe1a7"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_logic_11",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_logic_13",
+      "family": "Bridge Logic Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_logic_bridge_n7_total13.qasm",
+      "total_qubits": 13,
+      "gate_count": 26,
+      "gate_types": [
+        "cx",
+        "h",
+        "rx"
+      ],
+      "gate_counts": {
+        "cx": 24,
+        "h": 1,
+        "rx": 1
+      },
+      "rotation_angles": {
+        "rx": {
+          "2.39": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_logic_bridge_n7_total13.qasm",
+        "git_blob_sha1": "031204e94563fb6082e3ed91d6550189afc52d65",
+        "sha256": "3cd174d260bd76c329dd58481df08bd4fb6be18ae8f5e3ad607384d50fab80c4"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_logic_13",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_logic_bridge_n7_total13.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "bridge_logic_15",
+      "family": "Bridge Logic Error",
+      "qasm_path": "benchmark_for_tables/table1/ghz_logic_bridge_n8_total15.qasm",
+      "total_qubits": 15,
+      "gate_count": 30,
+      "gate_types": [
+        "cx",
+        "h",
+        "rx"
+      ],
+      "gate_counts": {
+        "cx": 28,
+        "h": 1,
+        "rx": 1
+      },
+      "rotation_angles": {
+        "rx": {
+          "0.73": 1
+        }
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "expected_dirty_source": "Table 1",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "blocked",
+        "reason": "The current AutoQ angle parser rejects nonzero decimal radians."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table1/ghz_logic_bridge_n8_total15.qasm",
+        "git_blob_sha1": "0537e96f638bb38727f73d7e6e551f2122901d87",
+        "sha256": "1ccb8f55793c224717deeaea9d64861e14daad111e8034403de32e2c4d4a6cc0"
+      },
+      "artifact_entries": [
+        {
+          "id": "bridge_logic_15",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table1/ghz_logic_bridge_n8_total15.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_reqomp_11",
+      "family": "Reqomp-MCX",
+      "qasm_path": "benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+      "total_qubits": 11,
+      "gate_count": 9,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 9
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+        "git_blob_sha1": "ef16750d4468c55937b25aa32ce3934720b8b344",
+        "sha256": "58d3df429b5bbae473040804dda7705fe1408273a4b1cc5b6b5f043908901435"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_reqomp_11",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "reqomp_11",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_reqomp_13",
+      "family": "Reqomp-MCX",
+      "qasm_path": "benchmark_for_tables/table3/reqomp_mcx_n7_total13.qasm",
+      "total_qubits": 13,
+      "gate_count": 11,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 11
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/reqomp_mcx_n7_total13.qasm",
+        "git_blob_sha1": "401129ddbe2b4c2eb6149a82476c5676b2253670",
+        "sha256": "8b5473261bcceda26a5bbc804701e62f7d8bdd0bac79661d0f48ded26cd52b6e"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_reqomp_13",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n7_total13.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "reqomp_13",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n7_total13.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_reqomp_15",
+      "family": "Reqomp-MCX",
+      "qasm_path": "benchmark_for_tables/table3/reqomp_mcx_n8_total15.qasm",
+      "total_qubits": 15,
+      "gate_count": 13,
+      "gate_types": [
+        "ccx"
+      ],
+      "gate_counts": {
+        "ccx": 13
+      },
+      "rotation_angles": {},
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/reqomp_mcx_n8_total15.qasm",
+        "git_blob_sha1": "927df8399bc8784b749ccab078bc513e3d34b97e",
+        "sha256": "7d21d8c00079873f0f679774fdd9d7d88d91d59a4fc768aa83e7e970cff571e2"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_reqomp_15",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n8_total15.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "reqomp_15",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/reqomp_mcx_n8_total15.qasm",
+          "targets": [
+            "anc[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_identity_5",
+      "family": "Identity Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/identity_q5_g50_s1.qasm",
+      "total_qubits": 5,
+      "gate_count": 109,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "rx",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 8,
+        "cx": 20,
+        "h": 26,
+        "rx": 6,
+        "s": 10,
+        "t": 6,
+        "x": 6,
+        "y": 12,
+        "z": 15
+      },
+      "rotation_angles": {
+        "rx": {
+          "-pi/4": 6
+        }
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "projective_release_only",
+        "reason": "The current FiveTuple Release build evaluates rx(-pi/4) to H Tdg H, which differs from R_x(-pi/4) by one global phase. Assertion-enabled FiveTuple builds reject the half-angle denominator."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/identity_q5_g50_s1.qasm",
+        "git_blob_sha1": "5a1b9200dee9a665563774312c04805247746731",
+        "sha256": "cef6b50c3e4783144e89d3eb0fccef1fe223482ae30a44d04c77e4516b302e76"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_identity_5",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/identity_q5_g50_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "identity_5_from_9",
+          "group": "table1_main_cases",
+          "path": "benchmarks/universal_random_circuit/identity_q5_g50_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_identity_6",
+      "family": "Identity Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/identity_q6_g60_s1.qasm",
+      "total_qubits": 6,
+      "gate_count": 129,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "rx",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 8,
+        "cx": 24,
+        "h": 34,
+        "rx": 7,
+        "s": 10,
+        "t": 7,
+        "x": 10,
+        "y": 14,
+        "z": 15
+      },
+      "rotation_angles": {
+        "rx": {
+          "-pi/4": 7
+        }
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "projective_release_only",
+        "reason": "The current FiveTuple Release build evaluates rx(-pi/4) to H Tdg H, which differs from R_x(-pi/4) by one global phase. Assertion-enabled FiveTuple builds reject the half-angle denominator."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/identity_q6_g60_s1.qasm",
+        "git_blob_sha1": "aab75faf567247c2f1f6ea2b4162f62d7efd6878",
+        "sha256": "b9a5dff8a5054c57d9b962d994fdbe4008cc458e405e919381b8544febea0196"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_identity_6",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/identity_q6_g60_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "identity_6_from_10",
+          "group": "table1_main_cases",
+          "path": "benchmarks/universal_random_circuit/identity_q6_g60_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_identity_7",
+      "family": "Identity Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/identity_q7_g70_s1.qasm",
+      "total_qubits": 7,
+      "gate_count": 146,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "rx",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 16,
+        "cx": 24,
+        "h": 36,
+        "rx": 7,
+        "s": 12,
+        "t": 7,
+        "x": 14,
+        "y": 10,
+        "z": 20
+      },
+      "rotation_angles": {
+        "rx": {
+          "-pi/4": 7
+        }
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "projective_release_only",
+        "reason": "The current FiveTuple Release build evaluates rx(-pi/4) to H Tdg H, which differs from R_x(-pi/4) by one global phase. Assertion-enabled FiveTuple builds reject the half-angle denominator."
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/identity_q7_g70_s1.qasm",
+        "git_blob_sha1": "3a3e57e0508d2667660df5cd2b4f4f62087b97a3",
+        "sha256": "4fb577339c0361cc3a7653b92fcf25f60f77189622ce4198255ce71843f4830f"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_identity_7",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/identity_q7_g70_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "identity_7_from_11",
+          "group": "table1_main_cases",
+          "path": "benchmarks/universal_random_circuit/identity_q7_g70_s1.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_random_30",
+      "family": "Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/random_q30_g60_s0.qasm",
+      "total_qubits": 30,
+      "gate_count": 60,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 11,
+        "cx": 9,
+        "h": 5,
+        "s": 9,
+        "t": 6,
+        "x": 8,
+        "y": 8,
+        "z": 4
+      },
+      "rotation_angles": {},
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/random_q30_g60_s0.qasm",
+        "git_blob_sha1": "dd8a472deaf610441afb3fa92bc88ce082a7fb26",
+        "sha256": "c04e98c2869b0fc8a058fd449458484d5a226f0fae56f11cb7e427da60133ce1"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_random_30",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/random_q30_g60_s0.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "random_30",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/random_q30_g60_s0.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_random_50",
+      "family": "Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/random_q50_g100_s0.qasm",
+      "total_qubits": 50,
+      "gate_count": 100,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 19,
+        "cx": 14,
+        "h": 9,
+        "s": 20,
+        "t": 9,
+        "x": 8,
+        "y": 14,
+        "z": 7
+      },
+      "rotation_angles": {},
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/random_q50_g100_s0.qasm",
+        "git_blob_sha1": "bed37e47e4f9174c2396e0a20a2c7ce772a2c263",
+        "sha256": "9f27e4ac3336a5ef543f60f085a31a6ea2b9419ede42a2566a85f8b251fa70ec"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_random_50",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/random_q50_g100_s0.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "random_50",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/random_q50_g100_s0.qasm",
+          "targets": [
+            "q[0]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    },
+    {
+      "id": "appendix_random_70",
+      "family": "Random Circuit",
+      "qasm_path": "benchmark_for_tables/table3/random_q70_g70_s0.qasm",
+      "total_qubits": 70,
+      "gate_count": 70,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 13,
+        "cx": 8,
+        "h": 6,
+        "s": 11,
+        "t": 8,
+        "x": 6,
+        "y": 8,
+        "z": 10
+      },
+      "rotation_angles": {},
+      "target": "q[2]",
+      "target_flat_index": 2,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError",
+      "expected_dirty_source": "Appendix Table 3",
+      "expected_clean_basis": "Computational-basis restoration inferred from the published diagnosis",
+      "autoq_compatibility": {
+        "status": "supported"
+      },
+      "source": {
+        "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+        "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+        "path": "benchmark_for_tables/table3/random_q70_g70_s0.qasm",
+        "git_blob_sha1": "da3156375da0520a8208a1d0b8fede9e2959d8e8",
+        "sha256": "b999711c840e6a6e91bf06b1eabde2e929f1c2d8309fa38134223c90ab427444"
+      },
+      "artifact_entries": [
+        {
+          "id": "appendix_random_70",
+          "group": "table3_appendix_cases",
+          "path": "benchmark_for_tables/table3/random_q70_g70_s0.qasm",
+          "targets": [
+            "q[2]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        },
+        {
+          "id": "random_70",
+          "group": "table1_main_cases",
+          "path": "benchmark_for_tables/table3/random_q70_g70_s0.qasm",
+          "targets": [
+            "q[2]"
+          ],
+          "backends": [
+            "matrix",
+            "quokka",
+            "qcec"
+          ],
+          "timeout_s": 3600,
+          "mem_gb": 32
+        }
+      ]
+    }
+  ],
+  "rotation_variants": [
+    {
+      "id": "bridge_phase_11_supported",
+      "original_id": "bridge_phase_11",
+      "family": "Bridge Phase Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm",
+      "sha256": "b52b97a5ab7cbe35617c1cfa11179353228b34ae250e2b30136ab062e2d94d1d",
+      "total_qubits": 11,
+      "gate_count": 22,
+      "gate_types": [
+        "cx",
+        "h",
+        "t"
+      ],
+      "gate_counts": {
+        "cx": 20,
+        "h": 1,
+        "t": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "gate_replacements": {
+        "rz(0.81)": [
+          "t"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "bridge_phase_13_supported",
+      "original_id": "bridge_phase_13",
+      "family": "Bridge Phase Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n7_total13.qasm",
+      "sha256": "738d47d9095936c1c5ec1e1aef5e847b95a8b5f8204ed5ac877cf44b8c2bcfa7",
+      "total_qubits": 13,
+      "gate_count": 26,
+      "gate_types": [
+        "cx",
+        "h",
+        "t"
+      ],
+      "gate_counts": {
+        "cx": 24,
+        "h": 1,
+        "t": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "gate_replacements": {
+        "rz(0.98)": [
+          "t"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "bridge_phase_15_supported",
+      "original_id": "bridge_phase_15",
+      "family": "Bridge Phase Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n8_total15.qasm",
+      "sha256": "ed30d09505f74c62813edbe556dfa12355fbed4ae54f4fa4bbc79229e8a4d73f",
+      "total_qubits": 15,
+      "gate_count": 30,
+      "gate_types": [
+        "cx",
+        "h",
+        "t"
+      ],
+      "gate_counts": {
+        "cx": 28,
+        "h": 1,
+        "t": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError",
+      "gate_replacements": {
+        "rz(0.58)": [
+          "t"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "bridge_logic_11_supported",
+      "original_id": "bridge_logic_11",
+      "family": "Bridge Logic Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+      "sha256": "f4265c307103f469ddf292a7211b270cb19897dcc7e62ed11660531ba86b3340",
+      "total_qubits": 11,
+      "gate_count": 24,
+      "gate_types": [
+        "cx",
+        "h",
+        "s"
+      ],
+      "gate_counts": {
+        "cx": 20,
+        "h": 3,
+        "s": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "gate_replacements": {
+        "rx(1.2)": [
+          "h",
+          "s",
+          "h"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "bridge_logic_13_supported",
+      "original_id": "bridge_logic_13",
+      "family": "Bridge Logic Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n7_total13.qasm",
+      "sha256": "ce06468f6b68741ff8abec72234e67f7e07ccebec5fd6521d450d62aa35a0529",
+      "total_qubits": 13,
+      "gate_count": 29,
+      "gate_types": [
+        "cx",
+        "h",
+        "s",
+        "t"
+      ],
+      "gate_counts": {
+        "cx": 24,
+        "h": 3,
+        "s": 1,
+        "t": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "gate_replacements": {
+        "rx(2.39)": [
+          "h",
+          "s",
+          "t",
+          "h"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "bridge_logic_15_supported",
+      "original_id": "bridge_logic_15",
+      "family": "Bridge Logic Error",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n8_total15.qasm",
+      "sha256": "3b534014fff9389f7e9fa4665b63205eb42c605027766ae60d88f95e7d60baed",
+      "total_qubits": 15,
+      "gate_count": 32,
+      "gate_types": [
+        "cx",
+        "h",
+        "t"
+      ],
+      "gate_counts": {
+        "cx": 28,
+        "h": 3,
+        "t": 1
+      },
+      "target": "anc[0]",
+      "target_flat_index": 0,
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError",
+      "gate_replacements": {
+        "rx(0.73)": [
+          "h",
+          "t",
+          "h"
+        ]
+      },
+      "replacement_semantics": "substitute supported angle while preserving the expected defect class"
+    },
+    {
+      "id": "appendix_identity_5_supported",
+      "original_id": "appendix_identity_5",
+      "family": "Identity Random Circuit",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table3/identity_q5_g50_s1.qasm",
+      "sha256": "90063d0ff983830c0f4f64ee2d649a6ffc7ef8fd324b53c034bba57b575e8a5d",
+      "total_qubits": 5,
+      "gate_count": 121,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "tdg",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 8,
+        "cx": 20,
+        "h": 38,
+        "s": 10,
+        "t": 6,
+        "tdg": 6,
+        "x": 6,
+        "y": 12,
+        "z": 15
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "gate_replacements": {
+        "rx(-pi/4)": [
+          "h",
+          "tdg",
+          "h"
+        ]
+      },
+      "replacement_semantics": "equivalent up to global phase"
+    },
+    {
+      "id": "appendix_identity_6_supported",
+      "original_id": "appendix_identity_6",
+      "family": "Identity Random Circuit",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table3/identity_q6_g60_s1.qasm",
+      "sha256": "e90b2b144762dd28c9c83efc77c0106530bf057efd96af56be7dfd86fc9d6d5d",
+      "total_qubits": 6,
+      "gate_count": 143,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "tdg",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 8,
+        "cx": 24,
+        "h": 48,
+        "s": 10,
+        "t": 7,
+        "tdg": 7,
+        "x": 10,
+        "y": 14,
+        "z": 15
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "gate_replacements": {
+        "rx(-pi/4)": [
+          "h",
+          "tdg",
+          "h"
+        ]
+      },
+      "replacement_semantics": "equivalent up to global phase"
+    },
+    {
+      "id": "appendix_identity_7_supported",
+      "original_id": "appendix_identity_7",
+      "family": "Identity Random Circuit",
+      "qasm_path": "rotation-variants/benchmark_for_tables/table3/identity_q7_g70_s1.qasm",
+      "sha256": "9570c13e9988d27012fde20f956e734c5faee7bc3e3945f0e90746862507e98e",
+      "total_qubits": 7,
+      "gate_count": 160,
+      "gate_types": [
+        "ccx",
+        "cx",
+        "h",
+        "s",
+        "t",
+        "tdg",
+        "x",
+        "y",
+        "z"
+      ],
+      "gate_counts": {
+        "ccx": 16,
+        "cx": 24,
+        "h": 50,
+        "s": 12,
+        "t": 7,
+        "tdg": 7,
+        "x": 14,
+        "y": 10,
+        "z": 20
+      },
+      "target": "q[0]",
+      "target_flat_index": 0,
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "gate_replacements": {
+        "rx(-pi/4)": [
+          "h",
+          "tdg",
+          "h"
+        ]
+      },
+      "replacement_semantics": "equivalent up to global phase"
+    }
+  ],
+  "multi_target_cases": [
+    {
+      "id": "appendix_mcx_199_m2",
+      "original_id": "appendix_mcx_199",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+      "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43",
+      "total_qubits": 199,
+      "gate_count": 392,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "follows from subset of targets in appendix_mcx_199_m8"
+    },
+    {
+      "id": "appendix_mcx_199_m4",
+      "original_id": "appendix_mcx_199",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+      "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43",
+      "total_qubits": 199,
+      "gate_count": 392,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "follows from subset of targets in appendix_mcx_199_m8"
+    },
+    {
+      "id": "appendix_mcx_199_m8",
+      "original_id": "appendix_mcx_199",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n100_total199.qasm",
+      "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43",
+      "total_qubits": 199,
+      "gate_count": 392,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "unsat"
+    },
+    {
+      "id": "appendix_mcx_999_m2",
+      "original_id": "appendix_mcx_999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+      "sha256": "1387414231d449aa25e113e68f32c5ef2411a872262caa5c62180aeaa8dd3376",
+      "total_qubits": 999,
+      "gate_count": 1992,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "follows from subset of targets in appendix_mcx_999_m8"
+    },
+    {
+      "id": "appendix_mcx_999_m4",
+      "original_id": "appendix_mcx_999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+      "sha256": "1387414231d449aa25e113e68f32c5ef2411a872262caa5c62180aeaa8dd3376",
+      "total_qubits": 999,
+      "gate_count": 1992,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "follows from subset of targets in appendix_mcx_999_m8"
+    },
+    {
+      "id": "appendix_mcx_999_m8",
+      "original_id": "appendix_mcx_999",
+      "family": "MCX",
+      "qasm_path": "benchmark_for_tables/table3/MCX_n500_total999.qasm",
+      "sha256": "1387414231d449aa25e113e68f32c5ef2411a872262caa5c62180aeaa8dd3376",
+      "total_qubits": 999,
+      "gate_count": 1992,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "unsat"
+    },
+    {
+      "id": "appendix_adder_599_m2",
+      "original_id": "appendix_adder_599",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+      "sha256": "bf5db131100ba9834274cfbd544af478998faed538b16d63c9b5ab394ca9c60b",
+      "total_qubits": 599,
+      "gate_count": 2389,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_adder_599_m4",
+      "original_id": "appendix_adder_599",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+      "sha256": "bf5db131100ba9834274cfbd544af478998faed538b16d63c9b5ab394ca9c60b",
+      "total_qubits": 599,
+      "gate_count": 2389,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_adder_599_m8",
+      "original_id": "appendix_adder_599",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+      "sha256": "bf5db131100ba9834274cfbd544af478998faed538b16d63c9b5ab394ca9c60b",
+      "total_qubits": 599,
+      "gate_count": 2389,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_adder_1499_m2",
+      "original_id": "appendix_adder_1499",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+      "sha256": "15875077a2152b3df7d65f718514e6b2d576a65655068db175e43c02d8303942",
+      "total_qubits": 1499,
+      "gate_count": 5989,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_adder_1499_m4",
+      "original_id": "appendix_adder_1499",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+      "sha256": "15875077a2152b3df7d65f718514e6b2d576a65655068db175e43c02d8303942",
+      "total_qubits": 1499,
+      "gate_count": 5989,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_adder_1499_m8",
+      "original_id": "appendix_adder_1499",
+      "family": "Adder",
+      "qasm_path": "benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+      "sha256": "15875077a2152b3df7d65f718514e6b2d576a65655068db175e43c02d8303942",
+      "total_qubits": 1499,
+      "gate_count": 5989,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "unknown",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    }
+  ],
+  "suites": {
+    "original_single_target": [
+      "appendix_grover_7",
+      "appendix_grover_9",
+      "appendix_grover_11",
+      "appendix_grover_19",
+      "appendix_grover_29",
+      "appendix_grover_35",
+      "appendix_grover_39",
+      "appendix_grover_r1_99",
+      "appendix_grover_r1_179",
+      "appendix_grover_r1_239",
+      "appendix_grover_r1_319",
+      "appendix_grover_r1_399",
+      "appendix_grover_r1_479",
+      "appendix_grover_r1_559",
+      "appendix_grover_r1_699",
+      "appendix_mcx_199",
+      "appendix_mcx_599",
+      "appendix_mcx_999",
+      "appendix_mcx_1399",
+      "appendix_mcx_1599",
+      "appendix_mcx_1799",
+      "appendix_mcx_1999",
+      "appendix_mcx_3999",
+      "appendix_mcx_5999",
+      "appendix_mcx_7999",
+      "appendix_mcx_9999",
+      "appendix_adder_13",
+      "appendix_adder_599",
+      "appendix_adder_999",
+      "appendix_adder_1499",
+      "appendix_adder_1999",
+      "appendix_adder_2999",
+      "appendix_adder_3999",
+      "appendix_adder_4999",
+      "appendix_adder_5999",
+      "appendix_bridge_1399",
+      "appendix_bridge_1799",
+      "appendix_bridge_1999",
+      "appendix_bridge_2399",
+      "appendix_bridge_3599",
+      "appendix_bridge_4399",
+      "appendix_bridge_4799",
+      "bridge_phase_11",
+      "bridge_phase_13",
+      "bridge_phase_15",
+      "bridge_logic_11",
+      "bridge_logic_13",
+      "bridge_logic_15",
+      "appendix_reqomp_11",
+      "appendix_reqomp_13",
+      "appendix_reqomp_15",
+      "appendix_identity_5",
+      "appendix_identity_6",
+      "appendix_identity_7",
+      "appendix_random_30",
+      "appendix_random_50",
+      "appendix_random_70"
+    ],
+    "supported_gate_single_target": [
+      "appendix_grover_7",
+      "appendix_grover_9",
+      "appendix_grover_11",
+      "appendix_grover_19",
+      "appendix_grover_29",
+      "appendix_grover_35",
+      "appendix_grover_39",
+      "appendix_grover_r1_99",
+      "appendix_grover_r1_179",
+      "appendix_grover_r1_239",
+      "appendix_grover_r1_319",
+      "appendix_grover_r1_399",
+      "appendix_grover_r1_479",
+      "appendix_grover_r1_559",
+      "appendix_grover_r1_699",
+      "appendix_mcx_199",
+      "appendix_mcx_599",
+      "appendix_mcx_999",
+      "appendix_mcx_1399",
+      "appendix_mcx_1599",
+      "appendix_mcx_1799",
+      "appendix_mcx_1999",
+      "appendix_mcx_3999",
+      "appendix_mcx_5999",
+      "appendix_mcx_7999",
+      "appendix_mcx_9999",
+      "appendix_adder_13",
+      "appendix_adder_599",
+      "appendix_adder_999",
+      "appendix_adder_1499",
+      "appendix_adder_1999",
+      "appendix_adder_2999",
+      "appendix_adder_3999",
+      "appendix_adder_4999",
+      "appendix_adder_5999",
+      "appendix_bridge_1399",
+      "appendix_bridge_1799",
+      "appendix_bridge_1999",
+      "appendix_bridge_2399",
+      "appendix_bridge_3599",
+      "appendix_bridge_4399",
+      "appendix_bridge_4799",
+      "bridge_phase_11_supported",
+      "bridge_phase_13_supported",
+      "bridge_phase_15_supported",
+      "bridge_logic_11_supported",
+      "bridge_logic_13_supported",
+      "bridge_logic_15_supported",
+      "appendix_reqomp_11",
+      "appendix_reqomp_13",
+      "appendix_reqomp_15",
+      "appendix_identity_5_supported",
+      "appendix_identity_6_supported",
+      "appendix_identity_7_supported",
+      "appendix_random_30",
+      "appendix_random_50",
+      "appendix_random_70"
+    ],
+    "rotation_variants": [
+      "bridge_phase_11_supported",
+      "bridge_phase_13_supported",
+      "bridge_phase_15_supported",
+      "bridge_logic_11_supported",
+      "bridge_logic_13_supported",
+      "bridge_logic_15_supported",
+      "appendix_identity_5_supported",
+      "appendix_identity_6_supported",
+      "appendix_identity_7_supported"
+    ],
+    "multi_target_dirty": [
+      "appendix_mcx_199_m2",
+      "appendix_mcx_199_m4",
+      "appendix_mcx_199_m8",
+      "appendix_mcx_999_m2",
+      "appendix_mcx_999_m4",
+      "appendix_mcx_999_m8",
+      "appendix_adder_599_m2",
+      "appendix_adder_599_m4",
+      "appendix_adder_599_m8",
+      "appendix_adder_1499_m2",
+      "appendix_adder_1499_m4",
+      "appendix_adder_1499_m8"
+    ]
+  }
+}

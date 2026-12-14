@@ -18,6 +18,8 @@ doc/*
 # results produced by the benchmark scripts
 benchmark*/**/tables/**
 benchmark*/**/*.json
+!/benchmarks/cav2026-ancilla-safety/manifest.json
+!/benchmarks/cav2026-ancilla-safety/ae/manifest.json
 POPL24/TABLES/Algorithms/*.pdf
 POPL24/TABLES/Algorithms/*.tex
 POPL24/TABLES/Algorithms/*.log
