@@ -36,26 +36,27 @@ The cross-tool evaluation used a 180-second wall-clock budget and a sampled 12 G
 
 ## Rerun the evaluation and generate the tables
 
-Build AutoQ in Release mode and use Python 3.11 or later on macOS or Linux. Use the Quokka# source and GPMC bundled in the pinned Ancilla-Safety artifact. The original evaluation used MQT QCEC 3.12.0 and Qiskit 2.6.3. Install the Python dependencies in the environment used to launch the script. [Artifact build instructions](https://github.com/veriq-toolkit/Ancilla-Safety/blob/dfbc52645fe7381be66392661740e2be3425a4a9/README.md)
+### Set up the tools
+
+Run these commands from the AutoQ repository root on macOS or Linux, using Python 3.11 or later. Build AutoQ in Release mode with `make release` after installing its dependencies. The source checkout below provides Quokka# and GPMC. If you already have the pinned checkout, set `artifact` to its absolute path and skip the clone and checkout commands. [AutoQ build instructions](../../README.md#build-and-run) · [Artifact build instructions](https://github.com/veriq-toolkit/Ancilla-Safety/blob/dfbc52645fe7381be66392661740e2be3425a4a9/README.md)
 
 ```bash
-artifact=/path/to/pinned/Ancilla-Safety
+make release
+artifact="$PWD/../Ancilla-Safety"
+git clone https://github.com/veriq-toolkit/Ancilla-Safety.git "$artifact"
+git -C "$artifact" checkout --detach dfbc52645fe7381be66392661740e2be3425a4a9
+
+python3 -m venv build/ancilla-bench-venv
+source build/ancilla-bench-venv/bin/activate
 python3 -m pip install 'mqt.qcec==3.12.0' 'qiskit==2.6.3' "$artifact/quokka_sharp"
 (
   cd "$artifact/third_party/GPMC" && sh ./build.sh r
 )
-
-python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
-  --quokka "$artifact/quokka_sharp" \
-  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
-  --output-dir build/ancilla-benchmark-tables
 ```
 
-This runs AutoQ, serial QCEC, and Quokka# on all 57 original circuits and nine gate variants. It also runs the 12 multi-target configurations and separately profiles the six and 25 Grover rounds. The default first sweep has 510 tool attempts. It repeats each case and property up to twice if all methods complete correctly in under 30 seconds on the first sweep. The default limits are 180 seconds and 12 GiB sampled process-tree RSS per attempt. A full run can take hours.
-
-The output directory contains `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex`, the newly measured `attempts.jsonl`, `grover-round-profile.json`, the tool and input metadata, and per-attempt logs. Add `--pdf` to compile both PDFs with Tectonic. Use `--smoke` with a separate output directory to test the entire pipeline on a small subset. Use `--resume` with the same inputs, options, and output directory to skip recorded attempts. Use a fresh directory to collect an independent run.
-
 ### Reproduce only the multi-target table
+
+Use the same shell as the setup step so the virtual environment and `artifact` variable are available. The command uses `build/cli/autoq` by default. Pass `--autoq /path/to/autoq` to select a different build.
 
 ```bash
 python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
@@ -66,7 +67,24 @@ python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
   --pdf
 ```
 
-The first sweep runs 48 attempts across the 12 MCX and Adder configurations and the four dirty modes. The report is `build/ancilla-multi-target/multi-target-ancilla-table.pdf` with a matching LaTeX source. Adding `--smoke` runs the 199-qubit MCX with two targets as a quick check.
+The first sweep runs 48 attempts. For each of the 12 MCX and Adder configurations, it measures AutoQ single, AutoQ 2m, serial QCEC, and Quokka#. The default limits are 180 seconds and 12 GiB of sampled process-tree RSS per attempt.
+
+The output directory contains `multi-target-ancilla-table.tex`, `attempts.jsonl`, `metadata.json`, `summary.json`, and per-attempt logs. With `--pdf`, Tectonic also writes `build/ancilla-multi-target/multi-target-ancilla-table.pdf`. Omit `--pdf` to generate LaTeX without Tectonic.
+
+For a quick check, add `--smoke` and change the output directory to `build/ancilla-multi-target-smoke`. This runs only the 199-qubit MCX with two targets. If a run is interrupted, repeat its command with `--resume` and the same output directory and options.
+
+### Reproduce both tables
+
+```bash
+python3 -B benchmarks/cav2026-ancilla-safety/reproduce_tables.py \
+  --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
+  --output-dir build/ancilla-benchmark-tables
+```
+
+The full run covers 57 original circuits, nine gate variants, and 12 multi-target configurations. It also profiles the six and 25 Grover rounds. The first sweep has 510 attempts, and cases repeat up to twice if all methods for that property complete correctly in under 30 seconds on the first sweep. This run can take hours.
+
+The output includes `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex`, and `grover-round-profile.json` alongside the measurements and logs. Add `--pdf` to compile both tables with Tectonic.
 
 ## Provenance
 
