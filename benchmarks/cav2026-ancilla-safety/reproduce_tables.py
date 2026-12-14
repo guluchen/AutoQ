@@ -369,7 +369,7 @@ def large_dirty_table(cases, attempts):
                  "large-dirty", "lrrrlrrrrr", lines)
 
 
-def multi_target_document(cases, attempts, metadata):
+def multi_target_section(cases, attempts, metadata, heading):
     subheader = ["Circuit", "Qubits", "Register size", "Targets"]
     header = [""] * len(subheader)
     rules = []
@@ -387,8 +387,6 @@ def multi_target_document(cases, attempts, metadata):
     failure_notes = []
     previous = None
     for case in cases:
-        if case["suite"] != "multi_target":
-            continue
         qubits, targets = case["total_qubits"], len(case["targets"])
         group = case["original_id"]
         if group != previous:
@@ -413,19 +411,9 @@ def multi_target_document(cases, attempts, metadata):
                                      f"{first['completed_legs']} of {first['expected_legs']} checks.")
         lines.append(row(*identity, targets, *cells))
     return "\n".join([
-        r"""\documentclass[11pt,a4paper]{article}
-\usepackage[landscape,margin=1.7cm]{geometry}
-\usepackage{adjustbox}
-\usepackage{booktabs}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{7pt}
-\setlength{\tabcolsep}{6pt}
-\renewcommand{\arraystretch}{1.26}
-\pagestyle{empty}
-\begin{document}
-{\LARGE\bfseries Multi-target dirty ancilla verification}\par
-{\large MCX and Adder benchmarks}\par
-Each case checks the first 2, 4, or 8 wires in the ancilla register. All selected targets are expected to be dirty-safe.""",
+        r"{\LARGE\bfseries Multi-target dirty ancilla verification}\par",
+        rf"{{\large {heading}}}\par",
+        "Each case checks the first 2, 4, or 8 wires in the ancilla register. All selected targets are expected to be dirty-safe.",
         f"The resource limits are {metadata['timeout_s']:g} seconds and "
         f"{metadata['rss_kib'] / 1024**2:g} GiB sampled process-tree RSS per attempt.",
         r"\begin{center}", *tabular(columns, lines), r"\end{center}",
@@ -437,13 +425,36 @@ TO denotes timeout, MEM denotes the memory limit,
 UNSUP denotes an unsupported operation, INC denotes an inconclusive check, and ERR denotes a tool error.
 MISMATCH denotes a completed check with an unexpected verdict.""",
         " ".join(failure_notes),
-        r"\clearpage", r"\section*{Larger dirty ancilla sets}",
+    ])
+
+
+def multi_target_document(cases, attempts, metadata):
+    multi = [case for case in cases if case["suite"] == "multi_target"]
+    panels = (
+        ("MCX and Adder benchmarks", [case for case in multi if case["family"] in ("MCX", "Adder")]),
+        ("Grover benchmarks", [case for case in multi if case["family"] in ("Grover", "Grover_r1")]),
+    )
+    preamble = r"""\documentclass[11pt,a4paper]{article}
+\usepackage[landscape,margin=1.7cm]{geometry}
+\usepackage{adjustbox}
+\usepackage{booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.26}
+\pagestyle{empty}
+\begin{document}
+"""
+    sections = [multi_target_section(group, attempts, metadata, heading) for heading, group in panels if group]
+    sections.append("\n".join([
+        r"\section*{Larger dirty ancilla sets}",
         r"""Both columns measure the full single-entailment check on the same qubit order.
 Gates is execution time, including the wrapper and shifts. Wall speedup is gates-variant wall time
 divided by direct-variant wall time. The counts refer to the source circuit, before adding verification wires.
 In both MCX workloads one additional selected wire is checked as clean and the listed dirty wires are checked together.""",
-        large_dirty_table(cases, attempts), r"\end{document}", "",
-    ])
+        large_dirty_table(cases, attempts),
+    ]))
+    return preamble + "\n\\clearpage\n".join(sections) + "\n\\end{document}\n"
 
 
 def main():

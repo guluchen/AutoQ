@@ -50,7 +50,7 @@ def load_cases(smoke, multi_target_only=False):
     groups = (("variant", manifest["rotation_variants"]), ("original", originals),
               ("multi_target", manifest["multi_target_cases"]))
     smoke_cases = {"appendix_grover_11", "appendix_grover_19", "appendix_mcx_199",
-                   "bridge_phase_11", "bridge_phase_11_supported", "appendix_mcx_199_m2"}
+                   "bridge_phase_11", "bridge_phase_11_supported", "appendix_mcx_199_m2", "appendix_grover_7_m2"}
     cases = []
     for suite, entries in groups:
         if multi_target_only and suite != "multi_target":

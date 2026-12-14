@@ -39,7 +39,7 @@ The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` r
 
 ## Ancilla safety benchmarks
 
-The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 12 multi-target configurations for MCX and Adder. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate just the MCX and Adder table. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
+The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 21 multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
 
 ## Clean ancilla demos
 

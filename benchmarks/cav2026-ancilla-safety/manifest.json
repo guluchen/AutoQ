@@ -4284,6 +4284,276 @@
       "expected_clean": "unknown",
       "expected_dirty": "SAFE",
       "expected_dirty_basis": "checked compute/uncompute shape and borrowed-bit difference recurrence"
+    },
+    {
+      "id": "appendix_grover_7_m2",
+      "original_id": "appendix_grover_7",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n4_total7.qasm",
+      "sha256": "b640efab215f6b2798da66beb68a9a1293e5722995399f5a12d132afe83a41b2",
+      "total_qubits": 7,
+      "gate_count": 120,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 3 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 2 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_11_m2",
+      "original_id": "appendix_grover_11",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n6_total11.qasm",
+      "sha256": "61454e2f2058b40740090a5b83eb404c5047e345c9f6309ca6bf84e9f1d7b814",
+      "total_qubits": 11,
+      "gate_count": 404,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 6 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 4 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_11_m4",
+      "original_id": "appendix_grover_11",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n6_total11.qasm",
+      "sha256": "61454e2f2058b40740090a5b83eb404c5047e345c9f6309ca6bf84e9f1d7b814",
+      "total_qubits": 11,
+      "gate_count": 404,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 6 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 4 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_19_m2",
+      "original_id": "appendix_grover_19",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+      "sha256": "00c8fc7c22c5a4831044a32fa12a0464809ed4e4de225a53d0b23c32bee2e15d",
+      "total_qubits": 19,
+      "gate_count": 3062,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 25 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 8 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_19_m4",
+      "original_id": "appendix_grover_19",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+      "sha256": "00c8fc7c22c5a4831044a32fa12a0464809ed4e4de225a53d0b23c32bee2e15d",
+      "total_qubits": 19,
+      "gate_count": 3062,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 25 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 8 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_19_m8",
+      "original_id": "appendix_grover_19",
+      "family": "Grover",
+      "qasm_path": "benchmark_for_tables/table3/grover_n10_total19.qasm",
+      "sha256": "00c8fc7c22c5a4831044a32fa12a0464809ed4e4de225a53d0b23c32bee2e15d",
+      "total_qubits": 19,
+      "gate_count": 3062,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 25 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 8 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_r1_99_m2",
+      "original_id": "appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+      "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026",
+      "total_qubits": 99,
+      "gate_count": 734,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 1 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 48 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_r1_99_m4",
+      "original_id": "appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+      "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026",
+      "total_qubits": 99,
+      "gate_count": 734,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 1 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 48 borrowed ancillas are restored and independent of the other outputs."
+    },
+    {
+      "id": "appendix_grover_r1_99_m8",
+      "original_id": "appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "qasm_path": "benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+      "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026",
+      "total_qubits": 99,
+      "gate_count": 734,
+      "targets": [
+        {
+          "qubit": "anc[0]",
+          "flat_index": 0
+        },
+        {
+          "qubit": "anc[1]",
+          "flat_index": 1
+        },
+        {
+          "qubit": "anc[2]",
+          "flat_index": 2
+        },
+        {
+          "qubit": "anc[3]",
+          "flat_index": 3
+        },
+        {
+          "qubit": "anc[4]",
+          "flat_index": 4
+        },
+        {
+          "qubit": "anc[5]",
+          "flat_index": 5
+        },
+        {
+          "qubit": "anc[6]",
+          "flat_index": 6
+        },
+        {
+          "qubit": "anc[7]",
+          "flat_index": 7
+        }
+      ],
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE",
+      "expected_dirty_basis": "Verified 1 Grover rounds factor into dirty MCX ladders and local data/phase gates. All 48 borrowed ancillas are restored and independent of the other outputs."
     }
   ],
   "suites": {
@@ -4428,7 +4698,16 @@
       "appendix_adder_599_m8",
       "appendix_adder_1499_m2",
       "appendix_adder_1499_m4",
-      "appendix_adder_1499_m8"
+      "appendix_adder_1499_m8",
+      "appendix_grover_7_m2",
+      "appendix_grover_11_m2",
+      "appendix_grover_11_m4",
+      "appendix_grover_19_m2",
+      "appendix_grover_19_m4",
+      "appendix_grover_19_m8",
+      "appendix_grover_r1_99_m2",
+      "appendix_grover_r1_99_m4",
+      "appendix_grover_r1_99_m8"
     ]
   }
 }
