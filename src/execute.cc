@@ -741,8 +741,8 @@ bool execute_stemmed(StemmedProgram& program, AUTOQ::Automata<Symbol> pre, AUTOQ
     }
     program.execute(aut);
     if (report)
-        report("before_inclusion", aut.size());
-    return aut.included_in(spec);
+        report("after_execution", aut.size());
+    return aut.included_in(spec, report);
 }
 
 } // namespace

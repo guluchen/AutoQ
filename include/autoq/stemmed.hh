@@ -2,6 +2,7 @@
 #define AUTOQ_STEMMED_HH
 
 #include <functional>
+#include <memory>
 #include <string_view>
 #include "autoq/aut_description.hh"
 
@@ -37,26 +38,33 @@ public:
     void apply_gate(const std::string& gate, const QasmRegexes& regexes,
                     const std::vector<int>& qubit_permutation);
     StemmedSize size() const;
-    bool included_in(const StemmedAutomaton& post) const;
+    bool included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report = {}) const;
 
 private:
     struct Edge {
         bool value;
         typename Quantum::Tag colors;
         size_t child;
+        auto operator<=>(const Edge&) const = default;
     };
     using Layer = std::vector<std::vector<Edge>>;
+    struct TailNode;
+    using Tail = std::shared_ptr<const TailNode>;
+    struct TailPool;
 
     // Every state in the first layer is a root. The last layer points to
-    // single-root quantum LSTAs. Several stem edges may share one quantum tail.
+    // roots in a shared, immutable quantum DAG.
     std::vector<Layer> stem_;
-    std::vector<Quantum> tails_;
+    std::vector<Tail> tails_;
     int qubits_;
     std::set<std::string> vars_;
     std::string constraints_;
 
     void apply_quantum(const std::function<void(Quantum&)>& operation);
     void trim();
+    size_t stem_state_count() const;
+    void reduce_stem();
+    Quantum empty_quantum_graph() const;
     Quantum inclusion_graph() const;
 };
 

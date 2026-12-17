@@ -1,29 +1,102 @@
 #include "autoq/stemmed.hh"
 
 #include <algorithm>
+#include <optional>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace AUTOQ {
-namespace {
 
-// Append a graph without reduction or recoloring. Return the state ID offset.
 template <typename Symbol>
-typename Automata<Symbol>::State append_graph(Automata<Symbol>& into, const Automata<Symbol>& from) {
-    const auto offset = into.stateNum;
-    for (const auto& [label, sources] : from.transitions) {
-        for (const auto& [source, targets] : sources) {
-            auto& destination = into.transitions[label][source + offset];
-            for (auto children : targets) {
-                for (auto& child : children)
-                    child += offset;
-                destination.insert(std::move(children));
+struct StemmedAutomaton<Symbol>::TailNode {
+    using State = typename Quantum::State;
+    using Rule = std::pair<typename Quantum::SymbolTag, std::vector<Tail>>;
+    using StateIds = std::unordered_map<const TailNode*, State>;
+
+    size_t depth;
+    std::vector<Rule> rules;
+
+    State append_to(Quantum& graph, StateIds& ids) const {
+        const auto [entry, inserted] = ids.try_emplace(this, graph.stateNum);
+        const auto source = entry->second;
+        if (inserted) {
+            ++graph.stateNum;
+            for (const auto& [label, children] : rules) {
+                typename Quantum::StateVector targets;
+                for (const auto& child : children)
+                    targets.push_back(child->append_to(graph, ids));
+                graph.transitions[label][source].insert(std::move(targets));
             }
         }
+        return source;
     }
-    into.stateNum += from.stateNum;
-    return offset;
-}
+};
 
-} // namespace
+template <typename Symbol>
+struct StemmedAutomaton<Symbol>::TailPool {
+    using Rule = typename TailNode::Rule;
+    using State = typename Quantum::State;
+    using StateRule = std::pair<typename Quantum::SymbolTag, typename Quantum::StateVector>;
+
+    struct Less {
+        bool operator()(const Tail& left, const Tail& right) const {
+            return std::tie(left->depth, left->rules) < std::tie(right->depth, right->rules);
+        }
+    };
+    std::set<Tail, Less> nodes;
+    std::unordered_map<const TailNode*, Tail> imported;
+
+    Tail intern(size_t depth, std::vector<Rule> rules) {
+        std::sort(rules.begin(), rules.end());
+        return *nodes.insert(std::make_shared<TailNode>(TailNode{depth, std::move(rules)})).first;
+    }
+
+    Tail from_graph(const Quantum& graph) {
+        if (graph.finalStates.empty())
+            return {};
+        std::vector<std::vector<StateRule>> outgoing(graph.stateNum);
+        for (const auto& [label, sources] : graph.transitions) {
+            for (const auto& [source, targets] : sources) {
+                for (const auto& children : targets)
+                    outgoing.at(source).emplace_back(label, children);
+            }
+        }
+        std::vector<Tail> packed(graph.stateNum);
+        const auto visit = [&](auto&& self, State state, size_t depth) -> Tail {
+            if (packed.at(state))
+                return packed[state];
+            std::vector<Rule> rules;
+            for (const auto& [label, children] : outgoing.at(state)) {
+                std::vector<Tail> targets;
+                for (const auto child : children)
+                    targets.push_back(self(self, child, depth + 1));
+                rules.emplace_back(label, std::move(targets));
+            }
+            return packed[state] = intern(depth, std::move(rules));
+        };
+        return visit(visit, graph.finalStates.front(), 0);
+    }
+
+    Tail import_tail(const Tail& tail) {
+        if (const auto found = imported.find(tail.get()); found != imported.end())
+            return found->second;
+        std::optional<std::vector<Rule>> rewritten;
+        for (size_t i = 0; i < tail->rules.size(); ++i) {
+            const auto& children = tail->rules[i].second;
+            for (size_t j = 0; j < children.size(); ++j) {
+                auto shared = import_tail(children[j]);
+                if (shared != children[j]) {
+                    if (!rewritten)
+                        rewritten = tail->rules;
+                    (*rewritten)[i].second[j] = std::move(shared);
+                }
+            }
+        }
+        const auto canonical = rewritten ? intern(tail->depth, std::move(*rewritten)) : *nodes.insert(tail).first;
+        imported.emplace(tail.get(), canonical);
+        return canonical;
+    }
+};
 
 template <typename Symbol>
 StemmedAutomaton<Symbol>::StemmedAutomaton(Quantum graph, size_t classical_bits, int qubits)
@@ -86,20 +159,22 @@ StemmedAutomaton<Symbol>::StemmedAutomaton(Quantum graph, size_t classical_bits,
         return label.is_internal() && label.symbol().qubit() < 0;
     });
     graph.qubitNum = qubits_;
+    TailPool pool;
     for (const auto root : frontier) {
         auto tail = graph;
         tail.finalStates = {root};
         tail.remove_useless();
-        tails_.push_back(std::move(tail));
+        tails_.push_back(pool.from_graph(tail));
     }
     trim();
+    reduce_stem();
 }
 
 template <typename Symbol>
 void StemmedAutomaton<Symbol>::trim() {
     std::vector<bool> live;
     for (const auto& tail : tails_)
-        live.push_back(!tail.finalStates.empty());
+        live.push_back(static_cast<bool>(tail));
 
     // Remove edges with no continuation, then keep only states and tails
     // reachable from the surviving roots. Neither pass changes a color mask.
@@ -137,12 +212,54 @@ void StemmedAutomaton<Symbol>::trim() {
         layer = std::move(kept);
         live = std::move(reachable);
     }
-    std::vector<Quantum> kept;
+    std::vector<Tail> kept;
     for (size_t tail = 0; tail < tails_.size(); ++tail) {
         if (live[tail])
             kept.push_back(std::move(tails_[tail]));
     }
     tails_ = std::move(kept);
+}
+
+template <typename Symbol>
+size_t StemmedAutomaton<Symbol>::stem_state_count() const {
+    size_t count = 0;
+    for (const auto& layer : stem_)
+        count += layer.size();
+    return count;
+}
+
+template <typename Symbol>
+void StemmedAutomaton<Symbol>::reduce_stem() {
+    std::vector<size_t> child_ids;
+    std::unordered_map<const TailNode*, size_t> tail_ids;
+    std::vector<Tail> distinct_tails;
+    for (auto& tail : tails_) {
+        const auto [id, inserted] = tail_ids.try_emplace(tail.get(), distinct_tails.size());
+        child_ids.push_back(id->second);
+        if (inserted)
+            distinct_tails.push_back(std::move(tail));
+    }
+    tails_ = std::move(distinct_tails);
+
+    // Compare exact Boolean labels, masks and canonical children at each depth.
+    for (auto layer = stem_.rbegin(); layer != stem_.rend(); ++layer) {
+        std::map<std::vector<Edge>, size_t> ids;
+        std::vector<size_t> parent_ids;
+        for (auto& edges : *layer) {
+            for (auto& edge : edges)
+                edge.child = child_ids[edge.child];
+            std::sort(edges.begin(), edges.end());
+            edges.erase(std::unique(edges.begin(), edges.end()), edges.end());
+            parent_ids.push_back(ids.try_emplace(std::move(edges), ids.size()).first->second);
+        }
+        Layer reduced(ids.size());
+        while (!ids.empty()) {
+            auto entry = ids.extract(ids.begin());
+            reduced[entry.mapped()] = std::move(entry.key());
+        }
+        *layer = std::move(reduced);
+        child_ids = std::move(parent_ids);
+    }
 }
 
 template <typename Symbol>
@@ -193,6 +310,7 @@ void StemmedAutomaton<Symbol>::apply_downward(StemmedBinary operation, const std
         THROW_AUTOQ_ERROR("Unknown downward classical operation.");
     };
 
+    const auto original_stem_size = stem_state_count();
     // State copies carry the parity of the source bits read so far. For a
     // binary instruction this is just the value of its one source bit.
     for (auto& edges : stem_[first]) {
@@ -216,6 +334,10 @@ void StemmedAutomaton<Symbol>::apply_downward(StemmedBinary operation, const std
         layer = std::move(expanded);
     }
     trim();
+    // Each reachable stem state retains its rules in at least one copy, so a
+    // growing number of rules here also implies a growing number of states.
+    if (stem_state_count() > original_stem_size)
+        reduce_stem();
 }
 
 template <typename Symbol>
@@ -228,6 +350,7 @@ void StemmedAutomaton<Symbol>::forget() {
     // Each tail already has a path through nonempty stem masks. Removing
     // the stem makes those tails roots and drops only the stem color prefix.
     stem_.clear();
+    reduce_stem();
 }
 
 template <typename Symbol>
@@ -245,6 +368,10 @@ void StemmedAutomaton<Symbol>::join(StemmedAutomaton other) {
     }
     for (auto& tail : other.tails_)
         tails_.push_back(std::move(tail));
+    TailPool pool;
+    for (auto& tail : tails_)
+        tail = pool.import_tail(tail);
+    reduce_stem();
 }
 
 template <typename Symbol>
@@ -261,13 +388,26 @@ void StemmedAutomaton<Symbol>::measure_into(size_t bit, int qubit) {
 
 template <typename Symbol>
 void StemmedAutomaton<Symbol>::apply_quantum(const std::function<void(Quantum&)>& operation) {
-    for (auto& tail : tails_) {
-        operation(tail);
-        if (tail.finalStates.size() > 1)
-            THROW_AUTOQ_ERROR("A quantum operation must preserve a single root per sLSTA tail.");
+    TailPool pool;
+    std::unordered_map<const TailNode*, Tail> transformed;
+    // Hold the previous roots while the transformation cache uses their addresses.
+    auto old_tails = std::move(tails_);
+    tails_.reserve(old_tails.size());
+    for (const auto& tail : old_tails) {
+        const auto [entry, inserted] = transformed.try_emplace(tail.get());
+        if (inserted) {
+            auto graph = empty_quantum_graph();
+            typename TailNode::StateIds ids;
+            graph.finalStates = {tail->append_to(graph, ids)};
+            operation(graph);
+            if (graph.finalStates.size() > 1)
+                THROW_AUTOQ_ERROR("A quantum operation must preserve a single root per sLSTA tail.");
+            entry->second = pool.from_graph(graph);
+        }
+        tails_.push_back(entry->second);
     }
     // Some AutoQ gates also remove unproductive transitions.
-    if (std::any_of(tails_.begin(), tails_.end(), [](const Quantum& tail) { return tail.finalStates.empty(); }))
+    if (std::any_of(tails_.begin(), tails_.end(), [](const Tail& tail) { return !tail; }))
         trim();
 }
 
@@ -285,22 +425,29 @@ void StemmedAutomaton<Symbol>::apply_gate(const std::string& gate, const QasmReg
 }
 
 template <typename Symbol>
-typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::inclusion_graph() const {
+typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::empty_quantum_graph() const {
     Quantum graph;
     graph.qubitNum = qubits_;
     graph.vars = vars_;
     graph.constraints = constraints_;
+    return graph;
+}
+
+template <typename Symbol>
+typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::inclusion_graph() const {
+    auto graph = empty_quantum_graph();
     std::vector<typename Quantum::State> layer_offsets;
     for (const auto& layer : stem_) {
         layer_offsets.push_back(graph.stateNum);
         graph.stateNum += layer.size();
     }
     typename Quantum::StateVector tail_roots;
-    for (const auto& tail : tails_) {
-        const auto offset = append_graph(graph, tail);
-        tail_roots.push_back(offset + tail.finalStates.front());
-    }
+    typename TailNode::StateIds tail_ids;
+    for (const auto& tail : tails_)
+        tail_roots.push_back(tail->append_to(graph, tail_ids));
     if (stem_.empty()) {
+        std::sort(tail_roots.begin(), tail_roots.end());
+        tail_roots.erase(std::unique(tail_roots.begin(), tail_roots.end()), tail_roots.end());
         graph.finalStates = std::move(tail_roots);
         return graph;
     }
@@ -324,25 +471,39 @@ typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::inclusion_g
 template <typename Symbol>
 StemmedSize StemmedAutomaton<Symbol>::size() const {
     StemmedSize result;
-    // The inclusion graph assigns each stem state and each tail a disjoint
-    // range of state IDs, so these counts also describe that graph.
     for (const auto& layer : stem_) {
         result.states += layer.size();
         for (const auto& edges : layer)
             result.transitions += edges.size();
     }
-    for (const auto& tail : tails_) {
-        result.states += tail.stateNum;
-        result.transitions += tail.count_transitions();
-    }
+    std::unordered_set<const TailNode*> seen;
+    const auto count = [&](auto&& self, const Tail& node) -> void {
+        if (!seen.insert(node.get()).second)
+            return;
+        ++result.states;
+        result.transitions += node->rules.size();
+        for (const auto& rule : node->rules) {
+            for (const auto& child : rule.second)
+                self(self, child);
+        }
+    };
+    for (const auto& tail : tails_)
+        count(count, tail);
     return result;
 }
 
 template <typename Symbol>
-bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post) const {
+bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report) const {
     if (qubits_ != post.qubits_ || stem_.size() != post.stem_.size())
         THROW_AUTOQ_ERROR("sLSTA inclusion requires the same classical and quantum dimensions.");
-    return inclusion_graph().scaled_inclusion(post.inclusion_graph(), InclusionMode::SameColorSequence);
+    auto graph = inclusion_graph();
+    // After forget, all tails form one quantum forest. Reduce across roots so
+    // copies of the same colored suffix use the same states in the search.
+    if (stem_.empty() && graph.finalStates.size() > 1)
+        graph.bottom_up_reduce();
+    if (report)
+        report("before_inclusion", {static_cast<size_t>(graph.stateNum), static_cast<size_t>(graph.count_transitions())});
+    return graph.scaled_inclusion(post.inclusion_graph(), InclusionMode::SameColorSequence);
 }
 
 template class StemmedAutomaton<Symbol::Concrete>;

@@ -256,7 +256,8 @@ BOOST_AUTO_TEST_CASE(stemmed_verification_reports_automaton_sizes)
     BOOST_REQUIRE_MESSAGE(code == 0, output);
     for (const std::string expected : {
              "SLSTA_SIZE pre_file states=4 transitions=5", "SLSTA_SIZE post_file states=5 transitions=6",
-             "SLSTA_SIZE pre states=4 transitions=5", "SLSTA_SIZE post states=6 transitions=7",
+             "SLSTA_SIZE pre states=4 transitions=5", "SLSTA_SIZE post states=5 transitions=6",
+             "SLSTA_SIZE after_execution states=7 transitions=7",
              "SLSTA_SIZE before_inclusion states=7 transitions=7", "The verification process [OK]"})
         BOOST_CHECK_MESSAGE(output.find(expected) != std::string::npos, output);
 }
@@ -309,6 +310,29 @@ BOOST_AUTO_TEST_CASE(stemmed_forget_projects_the_store_and_keeps_quantum_colors)
     const auto [code, output] = run_cli("ver " + f("xor_pre.slsta") + " " + f("forget_then_read.qasm") + " " + f("forget_post.slsta"));
     BOOST_CHECK_MESSAGE(code == 1, output);
     BOOST_CHECK_MESSAGE(output.find("Classical bits are unavailable after forget") != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_branch_join_shares_quantum_tails_before_forget)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    using Parser = AUTOQ::Parsing::TimbukParser<Concrete>;
+    using Stemmed = AUTOQ::StemmedAutomaton<Concrete>;
+    const auto read = [&](const std::string& name) { return Parser::ReadAutomaton(dir + name, true, nullptr, true); };
+    const Stemmed pre(read("xor_pre.slsta"), 3, 1);
+    auto output = pre.restrict_bit(0, false);
+    auto other = pre.restrict_bit(0, true);
+    const auto separate_states = output.size().states + other.size().states;
+    output.join(std::move(other));
+    BOOST_CHECK_LT(output.size().states, separate_states);
+    output.forget();
+    output.apply_gate("x q[0];", AUTOQ::QasmRegexes{}, {0});
+    BOOST_CHECK_EQUAL(output.size().states, 3);
+    const Stemmed post(read("forget_post.slsta"), 0, 1);
+    AUTOQ::StemmedSize checked_size;
+    BOOST_CHECK(output.included_in(post, [&](std::string_view, AUTOQ::StemmedSize size) { checked_size = size; }));
+    BOOST_CHECK_EQUAL(checked_size.states, 3);
+    BOOST_CHECK_EQUAL(checked_size.transitions, 3);
+    BOOST_CHECK(!output.included_in(Stemmed(read("forget_wrong_color.slsta"), 0, 1)));
 }
 
 // Malformed input must be reported as "[ERROR] ..." with exit status 1, not

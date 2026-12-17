@@ -18,4 +18,8 @@ To find the 60-second limit for the valid decoder, run successive odd numbers of
 PYTHONDONTWRITEBYTECODE=1 python3 outputs/cq-lsta-factored-20261217/run.py --positive-only --stop-on-limit 11 13 15 17
 ```
 
-The runner limits each AutoQ invocation to 60 seconds of wall-clock time and 10 GiB of resident memory. Input generation and the exact-language check are timed separately. The pre and post counts are for the loaded sLSTAs. The `before_inclusion` counts are for the output sLSTA after executing the QASM program and before checking inclusion.
+The runner limits each AutoQ invocation to 60 seconds of wall-clock time and 10 GiB of resident memory. Input generation and the exact-language check are timed separately. The pre and post counts are for the loaded sLSTAs. The historical CSV contains the measurements before quantum suffix sharing was introduced. In newer runs, the raw log records the output after executing the program under `after_execution` and the graph sent to the inclusion check under `before_inclusion`.
+
+The [CQ benchmark catalogue](../../benchmarks/CQ/README.md) has the organized
+cases and the comparison between reduction during execution and reduction only
+before inclusion at n=13.

@@ -1,0 +1,5 @@
+Root States c0
+Transitions
+[0,1099511627777](plus) -> c0
+[1,10](one,one) -> plus
+[1,20] -> one
