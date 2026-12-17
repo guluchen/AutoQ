@@ -1,0 +1,10 @@
+Root States s0
+Transitions
+[1,1](s3,s5) -> s0
+[a,1] -> s1
+[b,1] -> s2
+[2,1](s1,s2) -> s3
+[0,1] -> s4
+[2,1](s4,s4) -> s5
+Constraints
+a * b = 0

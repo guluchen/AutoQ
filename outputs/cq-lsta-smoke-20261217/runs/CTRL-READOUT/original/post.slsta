@@ -1,0 +1,7 @@
+Root States s3
+Transitions
+[1,1] -> s0
+[0,1] -> s1
+[1,1](s0,s1) -> s2
+[0,1](s2) -> s3
+[1,2](s2) -> s3

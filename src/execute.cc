@@ -11,9 +11,11 @@
 #include "autoq/util/string.hh"
 #include "autoq/loop_summarization.hh"
 #include "autoq/aut_description.hh"
+#include "autoq/stemmed.hh"
 #include "autoq/parsing/parser/timbuk_parser.hh"
 #include "autoq/parsing/ExtendedDirac/EvaluationVisitor.h"
 #include "autoq/parsing/angle.hh"
+#include <algorithm>
 #include <cctype>
 #include <cstring>
 #include <deque>
@@ -21,7 +23,9 @@
 #include <fstream>
 #include <filesystem>
 #include <functional>
+#include <limits>
 #include <numeric>
+#include <sstream>
 
 namespace {
 
@@ -546,3 +550,215 @@ std::string AUTOQ::Automata<Symbol>::check_the_invariants_types(const std::strin
 // https://bytefreaks.net/programming-2/c/c-undefined-reference-to-templated-class-function
 template struct AUTOQ::Automata<AUTOQ::Symbol::Concrete>;
 template struct AUTOQ::Automata<AUTOQ::Symbol::Symbolic>;
+
+namespace {
+
+struct StemmedProgram {
+    struct BitRegister { size_t offset; size_t width; bool indexed; };
+
+    std::deque<QasmTok> tokens;
+    std::string quantum_register;
+    int qubits = 0;
+    std::map<std::string, BitRegister> registers;
+    size_t bits = 0;
+    int quantum_statements = 0;
+    std::vector<int> qubit_permutation;
+    AUTOQ::QasmRegexes gate_regexes;
+
+    explicit StemmedProgram(const std::string& path) {
+        std::ifstream file(path);
+        if (!file)
+            THROW_AUTOQ_ERROR(std::string(EM::kOpenFilePrefix) + path + ".");
+        for (std::string line; std::getline(file, line);) {
+            line = AUTOQ::String::strip_line_comment(line);
+            size_t start = 0;
+            for (size_t end = line.find(';'); end != std::string::npos; end = line.find(';', start)) {
+                push_line_tokens(AUTOQ::String::trim(line.substr(start, end - start + 1)), tokens);
+                start = end + 1;
+            }
+            push_line_tokens(AUTOQ::String::trim(line.substr(start)), tokens);
+        }
+
+        static const std::regex qubit_decl(R"(qubit\s*\[\s*(\d+)\s*\]\s+([A-Za-z_]\w*)\s*;)");
+        static const std::regex bit_decl(R"(bit(?:\s*\[\s*(\d+)\s*\])?\s+([A-Za-z_]\w*)\s*;)");
+        std::smatch match;
+        while (!tokens.empty() && tokens.front().kind == QasmTokKind::Stmt) {
+            const auto& line = tokens.front().text;
+            if (line.starts_with("OPENQASM ") || line.starts_with("include ")) {
+                // Headers do not affect execution of the supported built-in gates.
+            } else if (std::regex_match(line, match, qubit_decl)) {
+                if (!quantum_register.empty() || registers.contains(match[2].str()))
+                    THROW_AUTOQ_ERROR("Expected one distinct quantum register in the sLSTA program.");
+                qubits = std::stoi(match[1].str());
+                quantum_register = match[2].str();
+            } else if (std::regex_match(line, match, bit_decl)) {
+                const bool indexed = match[1].matched;
+                const size_t width = indexed ? std::stoull(match[1].str()) : 1;
+                const auto name = match[2].str();
+                if (width == 0 || width > std::numeric_limits<size_t>::max() - bits
+                    || name == quantum_register || !registers.try_emplace(name, BitRegister{bits, width, indexed}).second)
+                    THROW_AUTOQ_ERROR("Invalid or duplicate bit register: " + name + ".");
+                bits += width;
+            } else {
+                break;
+            }
+            tokens.pop_front();
+        }
+        if (qubits < 1 || qubits == std::numeric_limits<int>::max())
+            THROW_AUTOQ_ERROR("An sLSTA program requires a declaration qubit[n] name; with n > 0.");
+        qubit_permutation.resize(qubits);
+        std::iota(qubit_permutation.begin(), qubit_permutation.end(), 0);
+    }
+
+    size_t classical_bit(const std::string& operand) const {
+        static const std::regex syntax(R"(\s*([A-Za-z_]\w*)(?:\s*\[\s*(\d+)\s*\])?\s*)");
+        std::smatch match;
+        if (std::regex_match(operand, match, syntax)) {
+            const auto reg = registers.find(match[1].str());
+            if (reg != registers.end() && match[2].matched == reg->second.indexed) {
+                const size_t index = match[2].matched ? std::stoull(match[2].str()) : 0;
+                if (index < reg->second.width)
+                    return reg->second.offset + index;
+            }
+        }
+        THROW_AUTOQ_ERROR("Invalid classical bit: " + operand + ".");
+    }
+
+    int qubit_index(const std::string& operand) const {
+        static const std::regex syntax(R"(\s*([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]\s*)");
+        std::smatch match;
+        if (std::regex_match(operand, match, syntax) && match[1].str() == quantum_register) {
+            const auto index = std::stoull(match[2].str());
+            if (index < static_cast<size_t>(qubits))
+                return static_cast<int>(index);
+        }
+        THROW_AUTOQ_ERROR("Invalid quantum operand: " + operand + ".");
+    }
+
+    void open_block() {
+        if (tokens.empty() || tokens.front().kind != QasmTokKind::LBrace)
+            THROW_AUTOQ_ERROR("Expected '{' after the sLSTA if or else.");
+        tokens.pop_front();
+    }
+
+    template <typename Symbol>
+    void execute(AUTOQ::StemmedAutomaton<Symbol>& aut, bool block = false) {
+        static const std::regex guard(R"(if\s*\(\s*(!?)\s*([^()]+)\))");
+        static const std::regex measure(R"(([^=]+)=\s*measure\s+(.+)\s*;)");
+        static const std::regex set_assignment(R"(SET\s+([^,;]+),\s*([01])\s*;)");
+        static const std::regex not_assignment(R"(NOT\s+([^,;]+);)");
+        static const std::regex binary_assignment(R"((COPY|AND|OR|XOR)\s+([^;]+);)");
+        static const std::regex forget(R"(forget\s*;)");
+        static const std::regex gate(R"(([A-Za-z_]\w*(?:\(.*\))?)\s+([^;]+)\s*;)");
+        static const std::map<std::string, AUTOQ::StemmedBinary> operations{
+            {"COPY", AUTOQ::StemmedBinary::Copy}, {"AND", AUTOQ::StemmedBinary::And},
+            {"OR", AUTOQ::StemmedBinary::Or}, {"XOR", AUTOQ::StemmedBinary::Xor}};
+        const auto stored_bit = [&](const std::string& operand) {
+            const auto bit = classical_bit(operand);
+            if (bit >= aut.classical_bits())
+                THROW_AUTOQ_ERROR("Classical bits are unavailable after forget.");
+            return bit;
+        };
+        std::smatch match;
+        while (!tokens.empty()) {
+            const auto token = std::move(tokens.front());
+            tokens.pop_front();
+            if (token.kind == QasmTokKind::While)
+                THROW_AUTOQ_ERROR("while is not supported for sLSTA programs.");
+            if (token.kind == QasmTokKind::RBrace && block)
+                return;
+            if (token.kind == QasmTokKind::If) {
+                if (!std::regex_match(token.text, match, guard))
+                    THROW_AUTOQ_ERROR("Expected if (bit) or if (!bit): " + token.text + ".");
+                const size_t bit = stored_bit(match[2].str());
+                const bool value = match[1].str().empty();
+                auto yes = aut.restrict_bit(bit, value);
+                auto no = aut.restrict_bit(bit, !value);
+                open_block();
+                execute(yes, true);
+                if (!tokens.empty() && tokens.front().kind == QasmTokKind::Else) {
+                    tokens.pop_front();
+                    open_block();
+                    execute(no, true);
+                }
+                yes.join(std::move(no));
+                aut = std::move(yes);
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, measure)) {
+                aut.measure_into(stored_bit(match[1].str()), qubit_index(match[2].str()) + 1);
+                ++quantum_statements;
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, set_assignment)) {
+                aut.set_bit(stored_bit(match[1].str()), match[2].str() == "1");
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, not_assignment)) {
+                aut.not_bit(stored_bit(match[1].str()));
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, binary_assignment)) {
+                const auto name = match[1].str();
+                const auto operands = AUTOQ::String::split_delim(match[2].str(), ',');
+                if (operands.size() < 2 || (name != "XOR" && operands.size() != 2))
+                    THROW_AUTOQ_ERROR("Invalid operand count for " + name + ".");
+                std::vector<size_t> sources;
+                for (size_t i = 0; i + 1 < operands.size(); ++i)
+                    sources.push_back(stored_bit(operands[i]));
+                aut.apply_downward(operations.at(name), sources, stored_bit(operands.back()));
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, forget)) {
+                aut.forget();
+            } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, gate)) {
+                auto command = match[1].str();
+                std::stringstream operands(match[2].str());
+                for (std::string operand; std::getline(operands, operand, ',');)
+                    command += " " + quantum_register + "[" + std::to_string(qubit_index(operand)) + "]";
+                aut.apply_gate(command + ";", gate_regexes, qubit_permutation);
+                ++quantum_statements;
+            } else {
+                THROW_AUTOQ_ERROR("Unsupported sLSTA program statement: " + token.text + ".");
+            }
+        }
+        if (block)
+            THROW_AUTOQ_ERROR("Unclosed sLSTA if or else block.");
+    }
+};
+
+template <typename Symbol>
+bool execute_stemmed(StemmedProgram& program, AUTOQ::Automata<Symbol> pre, AUTOQ::Automata<Symbol> post,
+                     const AUTOQ::StemmedSizeReporter& report) {
+    if (pre.finalStates.size() != 1)
+        THROW_AUTOQ_ERROR("The .slsta precondition must have exactly one root state.");
+    if (post.finalStates.size() != 1)
+        THROW_AUTOQ_ERROR("The .slsta postcondition must have exactly one root state.");
+    if (report) {
+        report("pre_file", {static_cast<size_t>(pre.stateNum), static_cast<size_t>(pre.count_transitions())});
+        report("post_file", {static_cast<size_t>(post.stateNum), static_cast<size_t>(post.count_transitions())});
+    }
+    AUTOQ::StemmedAutomaton<Symbol> aut(std::move(pre), program.bits, program.qubits);
+    const auto post_root = post.finalStates.front();
+    const bool post_has_stem = std::any_of(post.transitions.begin(), post.transitions.end(), [&](const auto& entry) {
+        const auto& [label, sources] = entry;
+        return label.is_internal() && label.symbol().qubit() < 0 && sources.contains(post_root);
+    });
+    const AUTOQ::StemmedAutomaton<Symbol> spec(std::move(post), post_has_stem ? program.bits : 0, program.qubits);
+    if (report) {
+        report("pre", aut.size());
+        report("post", spec.size());
+    }
+    program.execute(aut);
+    if (report)
+        report("before_inclusion", aut.size());
+    return aut.included_in(spec);
+}
+
+} // namespace
+
+AUTOQ::StemmedVerification AUTOQ::verify_stemmed_program(const std::string& pre, const std::string& circuit,
+                                                        const std::string& post, const StemmedSizeReporter& report) {
+    StemmedProgram program(circuit);
+    using ConcreteParser = Parsing::TimbukParser<Symbol::Concrete>;
+    using SymbolicParser = Parsing::TimbukParser<Symbol::Symbolic>;
+    bool symbolic_pre = false;
+    bool symbolic_post = false;
+    auto concrete_pre = ConcreteParser::ReadAutomaton(pre, false, &symbolic_pre, true);
+    auto concrete_post = ConcreteParser::ReadAutomaton(post, false, &symbolic_post, true);
+    const bool included = symbolic_pre || symbolic_post
+        ? execute_stemmed(program, SymbolicParser::ReadAutomaton(pre, true, nullptr, true),
+                          SymbolicParser::ReadAutomaton(post, true, nullptr, true), report)
+        : execute_stemmed(program, std::move(concrete_pre), std::move(concrete_post), report);
+    return {program.qubits, program.quantum_statements, included};
+}

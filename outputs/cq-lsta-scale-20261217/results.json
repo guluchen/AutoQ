@@ -1,0 +1,362 @@
+[
+  {
+    "family": "LF-GHZ",
+    "n": 8,
+    "qubits": 8,
+    "classical_bits": 3,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 0.062,
+    "peak_rss_mib": 4.7,
+    "generation_seconds": 0.0,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post_file": {
+        "states": 47,
+        "transitions": 47
+      },
+      "pre": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post": {
+        "states": 47,
+        "transitions": 47
+      },
+      "before_inclusion": {
+        "states": 208,
+        "transitions": 208
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n8/attempt-1"
+  },
+  {
+    "family": "LF-REP",
+    "n": 5,
+    "qubits": 10,
+    "classical_bits": 4,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 0.061,
+    "peak_rss_mib": 14.0,
+    "generation_seconds": 0.001,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 144,
+        "transitions": 144
+      },
+      "post_file": {
+        "states": 155,
+        "transitions": 155
+      },
+      "pre": {
+        "states": 464,
+        "transitions": 464
+      },
+      "post": {
+        "states": 164,
+        "transitions": 164
+      },
+      "before_inclusion": {
+        "states": 4064,
+        "transitions": 4064
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-REP/n5/attempt-1"
+  },
+  {
+    "family": "LF-REP",
+    "n": 7,
+    "qubits": 14,
+    "classical_bits": 6,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 1.44,
+    "peak_rss_mib": 311.9,
+    "generation_seconds": 0.001,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 664,
+        "transitions": 664
+      },
+      "post_file": {
+        "states": 805,
+        "transitions": 805
+      },
+      "pre": {
+        "states": 2624,
+        "transitions": 2624
+      },
+      "post": {
+        "states": 818,
+        "transitions": 818
+      },
+      "before_inclusion": {
+        "states": 87296,
+        "transitions": 87296
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-REP/n7/attempt-1"
+  },
+  {
+    "family": "LF-REP",
+    "n": 9,
+    "qubits": 18,
+    "classical_bits": 8,
+    "attempt": 1,
+    "verdict": "timeout",
+    "seconds": 60.333,
+    "peak_rss_mib": 4577.3,
+    "generation_seconds": 0.004,
+    "exit_code": -9,
+    "sizes": {
+      "pre_file": {
+        "states": 3092,
+        "transitions": 3092
+      },
+      "post_file": {
+        "states": 4143,
+        "transitions": 4143
+      },
+      "pre": {
+        "states": 13568,
+        "transitions": 13568
+      },
+      "post": {
+        "states": 4160,
+        "transitions": 4160
+      },
+      "before_inclusion": {
+        "states": 1776128,
+        "transitions": 1776128
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-REP/n9/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 12,
+    "qubits": 12,
+    "classical_bits": 5,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 0.055,
+    "peak_rss_mib": 6.3,
+    "generation_seconds": 0.0,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 30,
+        "transitions": 30
+      },
+      "post_file": {
+        "states": 195,
+        "transitions": 195
+      },
+      "pre": {
+        "states": 30,
+        "transitions": 30
+      },
+      "post": {
+        "states": 195,
+        "transitions": 195
+      },
+      "before_inclusion": {
+        "states": 1280,
+        "transitions": 1280
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n12/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 16,
+    "qubits": 16,
+    "classical_bits": 7,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 0.121,
+    "peak_rss_mib": 18.5,
+    "generation_seconds": 0.001,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 40,
+        "transitions": 40
+      },
+      "post_file": {
+        "states": 943,
+        "transitions": 943
+      },
+      "pre": {
+        "states": 40,
+        "transitions": 40
+      },
+      "post": {
+        "states": 943,
+        "transitions": 943
+      },
+      "before_inclusion": {
+        "states": 6912,
+        "transitions": 6912
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n16/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 20,
+    "qubits": 20,
+    "classical_bits": 9,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 1.081,
+    "peak_rss_mib": 135.3,
+    "generation_seconds": 0.002,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 50,
+        "transitions": 50
+      },
+      "post_file": {
+        "states": 4667,
+        "transitions": 4667
+      },
+      "pre": {
+        "states": 50,
+        "transitions": 50
+      },
+      "post": {
+        "states": 4667,
+        "transitions": 4667
+      },
+      "before_inclusion": {
+        "states": 34816,
+        "transitions": 34816
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n20/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 24,
+    "qubits": 24,
+    "classical_bits": 11,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 11.08,
+    "peak_rss_mib": 1599.3,
+    "generation_seconds": 0.008,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 60,
+        "transitions": 60
+      },
+      "post_file": {
+        "states": 22599,
+        "transitions": 22599
+      },
+      "pre": {
+        "states": 60,
+        "transitions": 60
+      },
+      "post": {
+        "states": 22599,
+        "transitions": 22599
+      },
+      "before_inclusion": {
+        "states": 167936,
+        "transitions": 167936
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n24/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 28,
+    "qubits": 28,
+    "classical_bits": 13,
+    "attempt": 1,
+    "verdict": "timeout",
+    "seconds": 60.328,
+    "peak_rss_mib": 6671.8,
+    "generation_seconds": 0.031,
+    "exit_code": -9,
+    "sizes": {
+      "pre_file": {
+        "states": 70,
+        "transitions": 70
+      },
+      "post_file": {
+        "states": 106579,
+        "transitions": 106579
+      },
+      "pre": {
+        "states": 70,
+        "transitions": 70
+      },
+      "post": {
+        "states": 106579,
+        "transitions": 106579
+      },
+      "before_inclusion": {
+        "states": 786432,
+        "transitions": 786432
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n28/attempt-1"
+  },
+  {
+    "family": "LF-GHZ",
+    "n": 26,
+    "qubits": 26,
+    "classical_bits": 12,
+    "attempt": 1,
+    "verdict": "OK",
+    "seconds": 38.118,
+    "peak_rss_mib": 6051.8,
+    "generation_seconds": 0.014,
+    "exit_code": 0,
+    "sizes": {
+      "pre_file": {
+        "states": 65,
+        "transitions": 65
+      },
+      "post_file": {
+        "states": 49229,
+        "transitions": 49229
+      },
+      "pre": {
+        "states": 65,
+        "transitions": 65
+      },
+      "post": {
+        "states": 49229,
+        "transitions": 49229
+      },
+      "before_inclusion": {
+        "states": 364544,
+        "transitions": 364544
+      }
+    },
+    "stage": "inclusion reached",
+    "folder": "runs/LF-GHZ/n26/attempt-1"
+  }
+]

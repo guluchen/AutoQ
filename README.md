@@ -92,6 +92,47 @@ Preconditions, postconditions, and loop invariants are all sets of quantum state
 * Quantum Programs<br>
 Our program currently supports $X$, $Y$, $Z$, $H$, $T$, $T^\dagger$, $S$, $S^\dagger$, $R_x(\pi/2)$, $R_y(\pi/2)$, $CX$, $CZ$, $CCX$, $SWAP$ quantum gates. The supported version of OpenQASM can be 2.0 or 3.0, but the supported syntax is very limited. Please refer to the [qasm format description](./docs/qasm_description.md) for more details.
 
+### Classical–quantum specifications (`.slsta`)
+
+Use `autoq ver pre.slsta circuit.qasm post.slsta` for classical–quantum programs.
+Each precondition and postcondition must declare exactly one root state.
+An `.slsta` uses the [LSTA transition format](docs/lsta_description.md) with unary
+Boolean transitions such as `[0,3](child) -> parent`. The root starts a stem
+with one unary position per classical bit, followed by the ordinary binary
+quantum tree. Stem positions follow QASM bit declaration order from root to
+quantum tree, with array indices in increasing order. The second field in a
+transition label is the usual decimal color mask.
+
+This mode accepts one indexed `qubit[n]` register, scalar and array `bit`
+declarations, built-in quantum gates, `bit = measure q[i];`, and `if (bit)`
+or `if (!bit)` with an optional `else`. Measurement writes the outcome into the
+stem and keeps both unnormalized projections, including zero vectors.
+The classical instructions are:
+
+- `SET d, v;` sets `d` to the literal `0` or `1`. `NOT d;` flips `d`.
+- `COPY s, d;` copies `s` into `d`. `AND s, d;`, `OR s, d;`, and `XOR s, d;`
+  update `d` using its old value and `s`.
+- `XOR s1, s2, ..., d;` with at least two source operands writes their XOR
+  into `d`. For all downward instructions, declare each source before the destination.
+- `forget;` projects away the entire classical stem and its color prefix. Quantum
+  gates can follow it. Use a postcondition with an empty stem after `forget;`.
+
+Both branches keep their colors when joined. The postcondition must match the
+classical store and the quantum state up to a common nonzero scale for each
+color word. A single-root postcondition describes at most one configuration for
+each word. Inclusion fails if execution has two different configurations for
+one word. This mode supports loop-free programs.
+
+Use `--slsta-sizes` to report state and transition counts for the parsed files,
+the loaded precondition and postcondition, and the output just before inclusion.
+The loaded and output counts include the stem states and the separate quantum
+tails used to build the inclusion graph.
+
+```sh
+./build/cli/autoq ver unit_tests/testcase/Stemmed/branch_pre.slsta \
+  unit_tests/testcase/Stemmed/branch.qasm unit_tests/testcase/Stemmed/branch_post.slsta
+```
+
 ---
 
 ## Citation

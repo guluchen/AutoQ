@@ -1,0 +1,11 @@
+n,variant,verdict,expected,seconds,input_configurations,qubits,classical_bits,peak_rss_mib,stage,generation_seconds,pre_file_states,pre_file_transitions,pre_states,pre_transitions,post_states,post_transitions,before_inclusion_states,before_inclusion_transitions,enumerated_pre_file_states,enumerated_pre_file_transitions,enumerated_pre_states,enumerated_pre_transitions,enumerated_seconds
+3,n3-good,OK,OK,0.0575,4,,,,,,28,33,28,33,15,15,72,88,57,60,93,96,0.109
+3,n3-threshold-plus-one,failed,failed,0.0205,4,,,,,,30,35,30,35,15,15,72,88,65,68,101,104,0.0216
+5,n5-good,OK,OK,0.2130,16,,,,,,52,67,52,67,25,25,592,830,305,320,625,640,1.8259
+5,n5-threshold-plus-one,failed,failed,0.0270,16,,,,,,54,69,54,69,25,25,592,830,337,352,657,672,0.0842
+7,n7-good,OK,OK,0.8377,64,,,,,,80,109,80,109,35,35,3872,5820,,,,,
+7,n7-threshold-plus-one,failed,failed,0.0618,64,,,,,,82,111,82,111,35,35,3872,5820,,,,,
+9,n9-good,OK,OK,3.4657,256,,,,,,112,159,112,159,45,45,22592,35462,,,,,
+9,n9-threshold-plus-one,failed,failed,0.2775,256,,,,,,114,161,114,161,45,45,22592,35462,,,,,
+11,n11-good,OK,OK,14.5630,1024,22,33,260.6,inclusion reached,0.0560,148,217,148,217,55,55,123008,199014,,,,,
+13,n13-good,timeout,OK,60.0177,4096,26,39,1200.9,inclusion reached,0.2611,188,283,188,283,65,65,639232,1057946,,,,,

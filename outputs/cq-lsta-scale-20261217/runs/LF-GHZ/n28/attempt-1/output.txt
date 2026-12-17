@@ -1,0 +1,5 @@
+SLSTA_SIZE pre_file states=70 transitions=70
+SLSTA_SIZE post_file states=106579 transitions=106579
+SLSTA_SIZE pre states=70 transitions=70
+SLSTA_SIZE post states=106579 transitions=106579
+SLSTA_SIZE before_inclusion states=786432 transitions=786432

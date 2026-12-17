@@ -1,0 +1,5 @@
+SLSTA_SIZE pre_file states=25 transitions=25
+SLSTA_SIZE post_file states=31 transitions=31
+SLSTA_SIZE pre states=25 transitions=25
+SLSTA_SIZE post states=31 transitions=31
+[ERROR] src/execute.cc:517: unsupported gate: ry(0.6435011087932844) q[4];.

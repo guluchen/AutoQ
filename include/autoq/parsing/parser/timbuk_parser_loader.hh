@@ -40,12 +40,13 @@ AUTOQ::Automata<Symbol> AUTOQ::Parsing::TimbukParser<Symbol>::ReadAutomaton(cons
     return AUTOQ::Parsing::TimbukParser<Symbol>::ReadAutomaton(filepath, true, nullptr);
 }
 template <typename Symbol>
-AUTOQ::Automata<Symbol> AUTOQ::Parsing::TimbukParser<Symbol>::ReadAutomaton(const std::string& filepath, bool throw_on_undefined, bool* out_encountered_undefined) {
+AUTOQ::Automata<Symbol> AUTOQ::Parsing::TimbukParser<Symbol>::ReadAutomaton(const std::string& filepath,
+    bool throw_on_undefined, bool* out_encountered_undefined, bool stemmed) {
 try {
     AUTOQ::Automata<Symbol> result;
     std::string automaton, constraints;
-    const bool is_lsta = boost::algorithm::ends_with(filepath, ".lsta");
-    const bool is_hsl = boost::algorithm::ends_with(filepath, ".hsl");
+    const bool is_lsta = boost::algorithm::ends_with(filepath, stemmed ? ".slsta" : ".lsta");
+    const bool is_hsl = !stemmed && boost::algorithm::ends_with(filepath, ".hsl");
     if (!is_lsta && !is_hsl)
         THROW_AUTOQ_ERROR(AUTOQ::ErrorMessages::kFilenameExtensionUnsupported);
     std::string fileContents = AUTOQ::Util::ReadFile(filepath);
@@ -56,9 +57,21 @@ try {
         AUTOQ::Parsing::unify_complex_k(constants);
     }
     std::tie(automaton, constraints) = AUTOQ::Parsing::split_automaton_and_constraints(fileContents);
+    if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+        // CQ specs can constrain even a tree with numeric leaves. Let the
+        // symbolic checker decide feasibility in that case.
+        if (stemmed && !AUTOQ::String::trim(constraints).empty()) {
+            if (!throw_on_undefined && out_encountered_undefined) {
+                *out_encountered_undefined = true;
+                return result;
+            }
+            THROW_AUTOQ_ERROR("A constrained sLSTA requires the symbolic parser.");
+        }
+    }
     if (is_lsta) {
         std::map<std::string, std::string> dummy_predicates;
-        result = parse_automaton<Symbol>(automaton, constants, dummy_predicates, throw_on_undefined, out_encountered_undefined);
+        result = parse_automaton<Symbol>(automaton, constants, dummy_predicates, throw_on_undefined,
+            out_encountered_undefined, stemmed);
     } else {
         result = parse_extended_dirac<Symbol>(automaton, constants, constraints, throw_on_undefined, out_encountered_undefined);
     }

@@ -1,0 +1,1 @@
+The quantum program has [8] qubits and [59] gates. The verification process [OK] in [0.0s] with [6MB] memory usage.

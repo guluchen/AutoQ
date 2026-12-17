@@ -1,0 +1,6 @@
+Root States input
+Transitions
+[0,1099511627777](q) -> input
+[1,10](one,zero) -> q
+[1,20] -> one
+[0,20] -> zero

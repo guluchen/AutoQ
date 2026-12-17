@@ -1,0 +1,11 @@
+family,n,qubits,classical_bits,attempt,verdict,seconds,peak_rss_mib,generation_seconds,exit_code,stage,folder,pre_file_states,pre_file_transitions,post_file_states,post_file_transitions,pre_states,pre_transitions,post_states,post_transitions,before_inclusion_states,before_inclusion_transitions
+LF-GHZ,8,8,3,1,OK,0.062,4.7,0.0,0,inclusion reached,runs/LF-GHZ/n8/attempt-1,20,20,47,47,20,20,47,47,208,208
+LF-REP,5,10,4,1,OK,0.061,14.0,0.001,0,inclusion reached,runs/LF-REP/n5/attempt-1,144,144,155,155,464,464,164,164,4064,4064
+LF-REP,7,14,6,1,OK,1.44,311.9,0.001,0,inclusion reached,runs/LF-REP/n7/attempt-1,664,664,805,805,2624,2624,818,818,87296,87296
+LF-REP,9,18,8,1,timeout,60.333,4577.3,0.004,-9,inclusion reached,runs/LF-REP/n9/attempt-1,3092,3092,4143,4143,13568,13568,4160,4160,1776128,1776128
+LF-GHZ,12,12,5,1,OK,0.055,6.3,0.0,0,inclusion reached,runs/LF-GHZ/n12/attempt-1,30,30,195,195,30,30,195,195,1280,1280
+LF-GHZ,16,16,7,1,OK,0.121,18.5,0.001,0,inclusion reached,runs/LF-GHZ/n16/attempt-1,40,40,943,943,40,40,943,943,6912,6912
+LF-GHZ,20,20,9,1,OK,1.081,135.3,0.002,0,inclusion reached,runs/LF-GHZ/n20/attempt-1,50,50,4667,4667,50,50,4667,4667,34816,34816
+LF-GHZ,24,24,11,1,OK,11.08,1599.3,0.008,0,inclusion reached,runs/LF-GHZ/n24/attempt-1,60,60,22599,22599,60,60,22599,22599,167936,167936
+LF-GHZ,28,28,13,1,timeout,60.328,6671.8,0.031,-9,inclusion reached,runs/LF-GHZ/n28/attempt-1,70,70,106579,106579,70,70,106579,106579,786432,786432
+LF-GHZ,26,26,12,1,OK,38.118,6051.8,0.014,0,inclusion reached,runs/LF-GHZ/n26/attempt-1,65,65,49229,49229,65,65,49229,49229,364544,364544

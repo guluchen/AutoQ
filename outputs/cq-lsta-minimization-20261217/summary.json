@@ -1,0 +1,18 @@
+{
+  "all": {
+    "files": 218,
+    "changed": 1,
+    "states_before": 6931,
+    "states_after": 6916,
+    "transitions_before": 7761,
+    "transitions_after": 7746
+  },
+  "paper_ops": {
+    "files": 88,
+    "changed": 0,
+    "states_before": 2620,
+    "states_after": 2620,
+    "transitions_before": 2656,
+    "transitions_after": 2656
+  }
+}

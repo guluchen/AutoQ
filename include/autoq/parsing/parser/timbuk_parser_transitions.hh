@@ -16,6 +16,7 @@
 #include "autoq/error_messages.hh"
 #include "autoq/parsing/parser/timbuk_parser_grammar.hh"
 #include "autoq/parsing/parser/timbuk_parser_util.hh"
+#include "autoq/stemmed.hh"
 
 namespace {
 const std::regex kRootStates("Root +States");
@@ -71,7 +72,7 @@ bool is_integer_literal(const std::string& token) {
 }
 
 template <typename Symbol>
-AUTOQ::Automata<Symbol> parse_automaton(const std::string& str, const std::map<std::string, AUTOQ::Complex::Complex> &constants, const std::map<std::string, std::string> &predicates, bool throw_on_undefined, bool* out_encountered_undefined) {
+AUTOQ::Automata<Symbol> parse_automaton(const std::string& str, const std::map<std::string, AUTOQ::Complex::Complex> &constants, const std::map<std::string, std::string> &predicates, bool throw_on_undefined, bool* out_encountered_undefined, bool stemmed = false) {
     bool start_transitions = false;
     bool already_root_states = false;
     AUTOQ::Automata<Symbol> result;
@@ -254,6 +255,16 @@ AUTOQ::Automata<Symbol> parse_automaton(const std::string& str, const std::map<s
                 if (symbol.size() < 2 || symbol.front() != '[' || symbol.back() != ']')
                     THROW_AUTOQ_ERROR(invalid_trans_str);
                 symbol = symbol.substr(1, symbol.length()-2);
+                if (stemmed && state_vector.size() == 1) {
+                    const auto [token, color] = split_colored_label<typename AUTOQ::Automata<Symbol>::Tag>(symbol, invalid_trans_str);
+                    if (token != "0" && token != "1")
+                        THROW_AUTOQ_ERROR(invalid_trans_str + " A stem label must be 0 or 1.");
+                    require_disjoint_color<Symbol>(result, t, color, rhs, str);
+                    result.transitions[{Symbol(AUTOQ::stem_label(token == "1")), color}][t].insert(state_vector);
+                    continue;
+                }
+                if (stemmed && state_vector.size() != 2)
+                    THROW_AUTOQ_ERROR(invalid_trans_str + " A quantum internal transition must have two children.");
                 if constexpr(std::is_same_v<Symbol, AUTOQ::ConcreteAutomata::Symbol>) {
                     auto [token, color] = split_colored_label<AUTOQ::ConcreteAutomata::Tag>(symbol, invalid_trans_str);
                     try {

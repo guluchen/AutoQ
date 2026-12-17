@@ -1,0 +1,6 @@
+Root States r0_0
+Transitions
+[1,1] -> q0
+[2,1] -> q1
+[1,1](q0,q1) -> q2
+[0,1](q2) -> r0_0

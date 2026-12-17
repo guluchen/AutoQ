@@ -1,0 +1,1494 @@
+[
+  {
+    "family": "LF-GHZ",
+    "variant": "n4-good",
+    "qubits": 4,
+    "classical_bits": 1,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0034,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n4-good",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 10,
+        "transitions": 10
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 10,
+        "transitions": 10
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 22,
+        "transitions": 22
+      }
+    }
+  },
+  {
+    "family": "LF-GHZ",
+    "variant": "n4-omit-X",
+    "qubits": 4,
+    "classical_bits": 1,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0029,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n4-omit-X",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 10,
+        "transitions": 10
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 10,
+        "transitions": 10
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 22,
+        "transitions": 22
+      }
+    }
+  },
+  {
+    "family": "LF-GHZ",
+    "variant": "n6-good",
+    "qubits": 6,
+    "classical_bits": 2,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0031,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n6-good",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 17,
+        "transitions": 17
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 17,
+        "transitions": 17
+      },
+      "before_inclusion": {
+        "states": 68,
+        "transitions": 68
+      }
+    }
+  },
+  {
+    "family": "LF-GHZ",
+    "variant": "n6-omit-X",
+    "qubits": 6,
+    "classical_bits": 2,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0031,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n6-omit-X",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 17,
+        "transitions": 17
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 17,
+        "transitions": 17
+      },
+      "before_inclusion": {
+        "states": 68,
+        "transitions": 68
+      }
+    }
+  },
+  {
+    "family": "LF-GHZ",
+    "variant": "n8-good",
+    "qubits": 8,
+    "classical_bits": 3,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0042,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n8-good",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post_file": {
+        "states": 23,
+        "transitions": 23
+      },
+      "pre": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post": {
+        "states": 23,
+        "transitions": 23
+      },
+      "before_inclusion": {
+        "states": 184,
+        "transitions": 184
+      }
+    }
+  },
+  {
+    "family": "LF-GHZ",
+    "variant": "n8-omit-X",
+    "qubits": 8,
+    "classical_bits": 3,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0044,
+    "exit_code": 0,
+    "path": "runs/LF-GHZ/n8-omit-X",
+    "note": "In-place XOR prefix updates, then quantum-only GHZ ray.",
+    "sizes": {
+      "pre_file": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post_file": {
+        "states": 23,
+        "transitions": 23
+      },
+      "pre": {
+        "states": 20,
+        "transitions": 20
+      },
+      "post": {
+        "states": 23,
+        "transitions": 23
+      },
+      "before_inclusion": {
+        "states": 184,
+        "transitions": 184
+      }
+    }
+  },
+  {
+    "family": "LF-REP",
+    "variant": "n3-good",
+    "qubits": 6,
+    "classical_bits": 9,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.109,
+    "exit_code": 0,
+    "path": "runs/LF-REP/n3-good",
+    "note": "Full syndrome extraction and native Boolean threshold decoder over all light errors.",
+    "sizes": {
+      "pre_file": {
+        "states": 57,
+        "transitions": 60
+      },
+      "post_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "pre": {
+        "states": 93,
+        "transitions": 96
+      },
+      "post": {
+        "states": 15,
+        "transitions": 15
+      },
+      "before_inclusion": {
+        "states": 144,
+        "transitions": 144
+      }
+    }
+  },
+  {
+    "family": "LF-REP",
+    "variant": "n3-threshold-plus-one",
+    "qubits": 6,
+    "classical_bits": 11,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0216,
+    "exit_code": 0,
+    "path": "runs/LF-REP/n3-threshold-plus-one",
+    "note": "Full syndrome extraction and native Boolean threshold decoder over all light errors.",
+    "sizes": {
+      "pre_file": {
+        "states": 65,
+        "transitions": 68
+      },
+      "post_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "pre": {
+        "states": 101,
+        "transitions": 104
+      },
+      "post": {
+        "states": 15,
+        "transitions": 15
+      },
+      "before_inclusion": {
+        "states": 144,
+        "transitions": 144
+      }
+    }
+  },
+  {
+    "family": "LF-REP",
+    "variant": "n5-good",
+    "qubits": 10,
+    "classical_bits": 15,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 1.8259,
+    "exit_code": 0,
+    "path": "runs/LF-REP/n5-good",
+    "note": "Full syndrome extraction and native Boolean threshold decoder over all light errors.",
+    "sizes": {
+      "pre_file": {
+        "states": 305,
+        "transitions": 320
+      },
+      "post_file": {
+        "states": 25,
+        "transitions": 25
+      },
+      "pre": {
+        "states": 625,
+        "transitions": 640
+      },
+      "post": {
+        "states": 25,
+        "transitions": 25
+      },
+      "before_inclusion": {
+        "states": 3040,
+        "transitions": 3040
+      }
+    }
+  },
+  {
+    "family": "LF-REP",
+    "variant": "n5-threshold-plus-one",
+    "qubits": 10,
+    "classical_bits": 17,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0842,
+    "exit_code": 0,
+    "path": "runs/LF-REP/n5-threshold-plus-one",
+    "note": "Full syndrome extraction and native Boolean threshold decoder over all light errors.",
+    "sizes": {
+      "pre_file": {
+        "states": 337,
+        "transitions": 352
+      },
+      "post_file": {
+        "states": 25,
+        "transitions": 25
+      },
+      "pre": {
+        "states": 657,
+        "transitions": 672
+      },
+      "post": {
+        "states": 25,
+        "transitions": 25
+      },
+      "before_inclusion": {
+        "states": 3040,
+        "transitions": 3040
+      }
+    }
+  },
+  {
+    "family": "LF-LRCX",
+    "variant": "good",
+    "qubits": 8,
+    "classical_bits": 4,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0059,
+    "exit_code": 0,
+    "path": "runs/LF-LRCX/good",
+    "note": "Two Bell links, one swap, remote CNOT Choi target.",
+    "sizes": {
+      "pre_file": {
+        "states": 22,
+        "transitions": 22
+      },
+      "post_file": {
+        "states": 19,
+        "transitions": 19
+      },
+      "pre": {
+        "states": 22,
+        "transitions": 22
+      },
+      "post": {
+        "states": 19,
+        "transitions": 19
+      },
+      "before_inclusion": {
+        "states": 304,
+        "transitions": 304
+      }
+    }
+  },
+  {
+    "family": "LF-LRCX",
+    "variant": "omit-phase-parity",
+    "qubits": 8,
+    "classical_bits": 4,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0053,
+    "exit_code": 0,
+    "path": "runs/LF-LRCX/omit-phase-parity",
+    "note": "Two Bell links, one swap, remote CNOT Choi target.",
+    "sizes": {
+      "pre_file": {
+        "states": 22,
+        "transitions": 22
+      },
+      "post_file": {
+        "states": 19,
+        "transitions": 19
+      },
+      "pre": {
+        "states": 22,
+        "transitions": 22
+      },
+      "post": {
+        "states": 19,
+        "transitions": 19
+      },
+      "before_inclusion": {
+        "states": 360,
+        "transitions": 360
+      }
+    }
+  },
+  {
+    "family": "LF-MBQC",
+    "variant": "good",
+    "qubits": 3,
+    "classical_bits": 8,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0048,
+    "exit_code": 0,
+    "path": "runs/LF-MBQC/good",
+    "note": "J(0) then J(pi/4), deferred Pauli frame, Choi target HTH.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 8,
+        "transitions": 8
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 8,
+        "transitions": 8
+      },
+      "before_inclusion": {
+        "states": 32,
+        "transitions": 32
+      }
+    }
+  },
+  {
+    "family": "LF-MBQC",
+    "variant": "constant-angle-sign",
+    "qubits": 3,
+    "classical_bits": 8,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0051,
+    "exit_code": 0,
+    "path": "runs/LF-MBQC/constant-angle-sign",
+    "note": "J(0) then J(pi/4), deferred Pauli frame, Choi target HTH.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 8,
+        "transitions": 8
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 8,
+        "transitions": 8
+      },
+      "before_inclusion": {
+        "states": 32,
+        "transitions": 32
+      }
+    }
+  },
+  {
+    "family": "LF-BOOL",
+    "variant": "k1-good",
+    "qubits": 3,
+    "classical_bits": 4,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0028,
+    "exit_code": 0,
+    "path": "runs/LF-BOOL/k1-good",
+    "note": "CCX oracle independent of nested-guard correction.",
+    "sizes": {
+      "pre_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "post_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "pre": {
+        "states": 11,
+        "transitions": 11
+      },
+      "post": {
+        "states": 7,
+        "transitions": 7
+      },
+      "before_inclusion": {
+        "states": 28,
+        "transitions": 28
+      }
+    }
+  },
+  {
+    "family": "LF-BOOL",
+    "variant": "k1-omit-term",
+    "qubits": 3,
+    "classical_bits": 4,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.003,
+    "exit_code": 0,
+    "path": "runs/LF-BOOL/k1-omit-term",
+    "note": "CCX oracle independent of nested-guard correction.",
+    "sizes": {
+      "pre_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "post_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "pre": {
+        "states": 11,
+        "transitions": 11
+      },
+      "post": {
+        "states": 7,
+        "transitions": 7
+      },
+      "before_inclusion": {
+        "states": 28,
+        "transitions": 28
+      }
+    }
+  },
+  {
+    "family": "LF-BOOL",
+    "variant": "k2-good",
+    "qubits": 5,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0036,
+    "exit_code": 0,
+    "path": "runs/LF-BOOL/k2-good",
+    "note": "CCX oracle independent of nested-guard correction.",
+    "sizes": {
+      "pre_file": {
+        "states": 18,
+        "transitions": 18
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 18,
+        "transitions": 18
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 176,
+        "transitions": 176
+      }
+    }
+  },
+  {
+    "family": "LF-BOOL",
+    "variant": "k2-omit-term",
+    "qubits": 5,
+    "classical_bits": 7,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0035,
+    "exit_code": 0,
+    "path": "runs/LF-BOOL/k2-omit-term",
+    "note": "CCX oracle independent of nested-guard correction.",
+    "sizes": {
+      "pre_file": {
+        "states": 18,
+        "transitions": 18
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 18,
+        "transitions": 18
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 176,
+        "transitions": 176
+      }
+    }
+  },
+  {
+    "family": "LF-INJECT",
+    "variant": "good",
+    "qubits": 3,
+    "classical_bits": 1,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0041,
+    "exit_code": 0,
+    "path": "runs/LF-INJECT/good",
+    "note": "Single T injection on half of a Bell pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 8,
+        "transitions": 8
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 8,
+        "transitions": 8
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 18,
+        "transitions": 18
+      }
+    }
+  },
+  {
+    "family": "LF-INJECT",
+    "variant": "omit-S",
+    "qubits": 3,
+    "classical_bits": 1,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0042,
+    "exit_code": 0,
+    "path": "runs/LF-INJECT/omit-S",
+    "note": "Single T injection on half of a Bell pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 8,
+        "transitions": 8
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 8,
+        "transitions": 8
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 18,
+        "transitions": 18
+      }
+    }
+  },
+  {
+    "family": "LF-SWAP",
+    "variant": "good",
+    "qubits": 4,
+    "classical_bits": 4,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0051,
+    "exit_code": 0,
+    "path": "runs/LF-SWAP/good",
+    "note": "Two fixed teleportation hops, frame corrections at exit.",
+    "sizes": {
+      "pre_file": {
+        "states": 13,
+        "transitions": 13
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 13,
+        "transitions": 13
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 144,
+        "transitions": 144
+      }
+    }
+  },
+  {
+    "family": "LF-SWAP",
+    "variant": "forget-first-X-byproduct",
+    "qubits": 4,
+    "classical_bits": 4,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0048,
+    "exit_code": 0,
+    "path": "runs/LF-SWAP/forget-first-X-byproduct",
+    "note": "Two fixed teleportation hops, frame corrections at exit.",
+    "sizes": {
+      "pre_file": {
+        "states": 13,
+        "transitions": 13
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 13,
+        "transitions": 13
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 144,
+        "transitions": 144
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "no-fault",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2878,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/no-fault",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-b-IZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2941,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-b-IZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-b-XZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2885,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-b-XZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-b-YZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2904,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-b-YZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-b-ZZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.288,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-b-ZZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-c-IZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2897,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-c-IZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-c-XZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2869,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-c-XZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-c-YZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.29,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-c-YZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "after-c-ZZ",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.2906,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/after-c-ZZ",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-FLAG",
+    "variant": "omit-hook-recovery",
+    "qubits": 9,
+    "classical_bits": 7,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.2895,
+    "exit_code": 0,
+    "path": "runs/LF-FLAG/omit-hook-recovery",
+    "note": "First XZZXI flagged extraction, Fig. 2(d) selected hook fault, ideal subsequent syndrome extraction, encoded Choi target. Restricted fault schedule. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post_file": {
+        "states": 38,
+        "transitions": 38
+      },
+      "pre": {
+        "states": 45,
+        "transitions": 45
+      },
+      "post": {
+        "states": 38,
+        "transitions": 38
+      },
+      "before_inclusion": {
+        "states": 368,
+        "transitions": 368
+      }
+    }
+  },
+  {
+    "family": "LF-QFT",
+    "variant": "n2-support",
+    "qubits": 3,
+    "classical_bits": 3,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0332,
+    "exit_code": 0,
+    "path": "runs/LF-QFT/n2-support",
+    "note": "One exact eigenphase, joint output support only; no distribution claim. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 7,
+        "transitions": 7
+      },
+      "before_inclusion": {
+        "states": 19,
+        "transitions": 19
+      }
+    }
+  },
+  {
+    "family": "LF-QFT",
+    "variant": "n2-omit-feedback",
+    "qubits": 3,
+    "classical_bits": 3,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0211,
+    "exit_code": 0,
+    "path": "runs/LF-QFT/n2-omit-feedback",
+    "note": "One exact eigenphase, joint output support only; no distribution claim. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "pre": {
+        "states": 15,
+        "transitions": 15
+      },
+      "post": {
+        "states": 7,
+        "transitions": 7
+      },
+      "before_inclusion": {
+        "states": 22,
+        "transitions": 22
+      }
+    }
+  },
+  {
+    "family": "LF-QFT",
+    "variant": "n3-support",
+    "qubits": 4,
+    "classical_bits": 4,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0619,
+    "exit_code": 0,
+    "path": "runs/LF-QFT/n3-support",
+    "note": "One exact eigenphase with Sdg and Tdg feedback, joint support only. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 28,
+        "transitions": 28
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 28,
+        "transitions": 28
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 44,
+        "transitions": 44
+      }
+    }
+  },
+  {
+    "family": "LF-QFT",
+    "variant": "n3-omit-Tdg-feedback",
+    "qubits": 4,
+    "classical_bits": 4,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0375,
+    "exit_code": 0,
+    "path": "runs/LF-QFT/n3-omit-Tdg-feedback",
+    "note": "One exact eigenphase with Sdg and Tdg feedback, joint support only. Additional clean witness qubit records any classical output mismatch.",
+    "sizes": {
+      "pre_file": {
+        "states": 28,
+        "transitions": 28
+      },
+      "post_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "pre": {
+        "states": 28,
+        "transitions": 28
+      },
+      "post": {
+        "states": 9,
+        "transitions": 9
+      },
+      "before_inclusion": {
+        "states": 48,
+        "transitions": 48
+      }
+    }
+  },
+  {
+    "family": "LF-W",
+    "variant": "seeded-parity",
+    "qubits": 9,
+    "classical_bits": 6,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.4475,
+    "exit_code": 0,
+    "path": "runs/LF-W/seeded-parity",
+    "note": "Seed supplied in precondition; no optional flag checks; ideal odd parity P=369/1250, W fidelity=81/82 by closed form. Witness qubit records the herald parity. Symbolic post enforces either exact parity/ray pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post_file": {
+        "states": 33,
+        "transitions": 33
+      },
+      "pre": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post": {
+        "states": 33,
+        "transitions": 33
+      },
+      "before_inclusion": {
+        "states": 896,
+        "transitions": 896
+      }
+    }
+  },
+  {
+    "family": "LF-W",
+    "variant": "omit-CZ",
+    "qubits": 9,
+    "classical_bits": 6,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0338,
+    "exit_code": 0,
+    "path": "runs/LF-W/omit-CZ",
+    "note": "Seed supplied in precondition; no optional flag checks; ideal odd parity P=369/1250, W fidelity=81/82 by closed form. Witness qubit records the herald parity. Symbolic post enforces either exact parity/ray pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post_file": {
+        "states": 33,
+        "transitions": 33
+      },
+      "pre": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post": {
+        "states": 33,
+        "transitions": 33
+      },
+      "before_inclusion": {
+        "states": 928,
+        "transitions": 928
+      }
+    }
+  },
+  {
+    "family": "LF-W",
+    "variant": "replace-odd-state-with-W",
+    "qubits": 9,
+    "classical_bits": 6,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0278,
+    "exit_code": 0,
+    "path": "runs/LF-W/replace-odd-state-with-W",
+    "note": "Seed supplied in precondition; no optional flag checks; ideal odd parity P=369/1250, W fidelity=81/82 by closed form. Witness qubit records the herald parity. Symbolic post enforces either exact parity/ray pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post_file": {
+        "states": 31,
+        "transitions": 31
+      },
+      "pre": {
+        "states": 39,
+        "transitions": 39
+      },
+      "post": {
+        "states": 31,
+        "transitions": 31
+      },
+      "before_inclusion": {
+        "states": 896,
+        "transitions": 896
+      }
+    }
+  },
+  {
+    "family": "LF-W",
+    "variant": "native-rotation-probe",
+    "qubits": 9,
+    "classical_bits": 6,
+    "verdict": "error",
+    "expected": "error",
+    "seconds": 0.0069,
+    "exit_code": 1,
+    "path": "runs/LF-W/native-rotation-probe",
+    "note": "Native Ry for delta=0.4 is outside the branch gate subset; post is unused by the rejected program. Witness qubit records the herald parity. Symbolic post enforces either exact parity/ray pair.",
+    "sizes": {
+      "pre_file": {
+        "states": 25,
+        "transitions": 25
+      },
+      "post_file": {
+        "states": 31,
+        "transitions": 31
+      },
+      "pre": {
+        "states": 25,
+        "transitions": 25
+      },
+      "post": {
+        "states": 31,
+        "transitions": 31
+      }
+    }
+  },
+  {
+    "family": "CTRL-UNITARY",
+    "variant": "good",
+    "qubits": 4,
+    "classical_bits": 0,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.003,
+    "exit_code": 0,
+    "path": "runs/CTRL-UNITARY/good",
+    "note": "Unitary GHZ; zero-length stem.",
+    "sizes": {
+      "pre_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 9,
+        "transitions": 9
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 11,
+        "transitions": 11
+      }
+    }
+  },
+  {
+    "family": "CTRL-UNITARY",
+    "variant": "relative-Z",
+    "qubits": 4,
+    "classical_bits": 0,
+    "verdict": "failed",
+    "expected": "failed",
+    "seconds": 0.0029,
+    "exit_code": 0,
+    "path": "runs/CTRL-UNITARY/relative-Z",
+    "note": "Unitary GHZ; zero-length stem.",
+    "sizes": {
+      "pre_file": {
+        "states": 9,
+        "transitions": 9
+      },
+      "post_file": {
+        "states": 11,
+        "transitions": 11
+      },
+      "pre": {
+        "states": 9,
+        "transitions": 9
+      },
+      "post": {
+        "states": 11,
+        "transitions": 11
+      },
+      "before_inclusion": {
+        "states": 12,
+        "transitions": 12
+      }
+    }
+  },
+  {
+    "family": "CTRL-READOUT",
+    "variant": "original",
+    "qubits": 2,
+    "classical_bits": 1,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0236,
+    "exit_code": 0,
+    "path": "runs/CTRL-READOUT/original",
+    "note": "Same input and CQ support; Born P(1)=4/5. Witness retains the measured bit, whose two basis rays are allowed.",
+    "sizes": {
+      "pre_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "post_file": {
+        "states": 6,
+        "transitions": 6
+      },
+      "pre": {
+        "states": 7,
+        "transitions": 7
+      },
+      "post": {
+        "states": 6,
+        "transitions": 6
+      },
+      "before_inclusion": {
+        "states": 10,
+        "transitions": 10
+      }
+    }
+  },
+  {
+    "family": "CTRL-READOUT",
+    "variant": "flip-before-readout",
+    "qubits": 2,
+    "classical_bits": 1,
+    "verdict": "OK",
+    "expected": "OK",
+    "seconds": 0.0236,
+    "exit_code": 0,
+    "path": "runs/CTRL-READOUT/flip-before-readout",
+    "note": "Same input and CQ support; Born P(1)=1/5. Witness retains the measured bit, whose two basis rays are allowed.",
+    "sizes": {
+      "pre_file": {
+        "states": 7,
+        "transitions": 7
+      },
+      "post_file": {
+        "states": 6,
+        "transitions": 6
+      },
+      "pre": {
+        "states": 7,
+        "transitions": 7
+      },
+      "post": {
+        "states": 6,
+        "transitions": 6
+      },
+      "before_inclusion": {
+        "states": 10,
+        "transitions": 10
+      }
+    }
+  }
+]

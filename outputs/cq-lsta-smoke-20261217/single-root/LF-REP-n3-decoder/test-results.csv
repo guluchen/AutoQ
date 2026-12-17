@@ -1,0 +1,8 @@
+omitted_instruction,verdict,output
+Original,OK,The quantum program has [6] qubits and [5] gates. The verification process [OK] in [0.0s] with [4MB] memory usage.
+SET,failed,The quantum program has [6] qubits and [5] gates. The verification process [failed] in [0.0s] with [4MB] memory usage.
+NOT,failed,The quantum program has [6] qubits and [5] gates. The verification process [failed] in [0.0s] with [4MB] memory usage.
+COPY,failed,The quantum program has [6] qubits and [5] gates. The verification process [failed] in [0.0s] with [4MB] memory usage.
+AND,failed,The quantum program has [6] qubits and [5] gates. The verification process [failed] in [0.0s] with [4MB] memory usage.
+OR,failed,The quantum program has [6] qubits and [5] gates. The verification process [failed] in [0.0s] with [4MB] memory usage.
+forget,shape mismatch,[ERROR] src/stemmed.cc:344: sLSTA inclusion requires the same classical and quantum dimensions.

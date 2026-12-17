@@ -11,6 +11,7 @@
 #include <boost/test/unit_test.hpp>
 
 #include <fstream>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -23,6 +24,7 @@
 #include "autoq/parsing/parser/timbuk_parser.hh"
 #include "autoq/serialization/timbuk_serializer.hh"
 #include "autoq/inclusion.hh"
+#include "autoq/stemmed.hh"
 #include "test_util.hh"
 
 using AUTOQ::Complex::Complex;
@@ -185,6 +187,128 @@ BOOST_AUTO_TEST_CASE(cli_subprocess_verification)
     BOOST_REQUIRE_MESSAGE(code == 0, "CLI did not exit 0 (status " + std::to_string(code) + "):\n" + output);
     BOOST_REQUIRE_MESSAGE(output.find("The verification process [OK]") != std::string::npos,
         "CLI verification did not report [OK]:\n" + output);
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_measurement_and_branch_merge_preserve_colors)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    using Parser = AUTOQ::Parsing::TimbukParser<Concrete>;
+    using Stemmed = AUTOQ::StemmedAutomaton<Concrete>;
+    const auto read = [&](const std::string& name) { return Parser::ReadAutomaton(dir + name, true, nullptr, true); };
+    const AUTOQ::QasmRegexes regexes;
+    Stemmed aut(read("pre.slsta"), 1, 1);
+    aut.apply_gate("h q[0];", regexes, {0});
+    aut.measure_into(0, 1);
+    aut.apply_gate("x q[0];", regexes, {0});
+    auto yes = aut.restrict_bit(0, true);
+    auto no = aut.restrict_bit(0, false);
+    yes.apply_gate("x q[0];", regexes, {0});
+    no.apply_gate("x q[0];", regexes, {0});
+    no.apply_gate("h q[0];", regexes, {0});
+    yes.join(std::move(no));
+    const Stemmed zero_outcome(read("post_missing_outcome.slsta"), 1, 1);
+    auto both = zero_outcome;
+    both.join(Stemmed(read("post_outcome_one.slsta"), 1, 1));
+    BOOST_CHECK(yes.included_in(both));
+    BOOST_CHECK(!yes.included_in(zero_outcome));
+    auto wrong_color = zero_outcome;
+    wrong_color.join(Stemmed(read("post_outcome_one_wrong_color.slsta"), 1, 1));
+    BOOST_CHECK(!yes.included_in(wrong_color));
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_program_verification_requires_single_root_specs)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    const auto ver = [&](const std::string& pre, const std::string& program, const std::string& post) {
+        return run_cli("ver " + f(pre) + " " + f(program) + " " + f(post));
+    };
+    auto temp = (fs::temp_directory_path() / "autoq-root-test-XXXXXX").string();
+    BOOST_REQUIRE(mkdtemp(temp.data()) != nullptr);
+    const auto malformed = fs::path(temp) / "multi.slsta";
+    {
+        std::ofstream fixture(malformed);
+        fixture << "Root States root1 root2\nTransitions\n[0,1](q) -> root1\n"
+                   "[1,1](q) -> root2\n[1,1](a,b) -> q\n[0,1] -> a\n[1,1] -> b\n";
+    }
+    const auto quoted = "\"" + malformed.string() + "\"";
+    const auto [pre_code, pre_out] = run_cli("ver " + quoted + " " + f("branch.qasm") + " " + f("branch_post.slsta"));
+    BOOST_CHECK_MESSAGE(pre_code == 1, pre_out);
+    BOOST_CHECK_MESSAGE(pre_out.find("precondition must have exactly one root") != std::string::npos, pre_out);
+    const auto [post_code, post_out] = run_cli("ver " + f("pre.slsta") + " " + f("feedback.qasm") + " " + quoted);
+    fs::remove(malformed);
+    fs::remove(temp);
+    BOOST_CHECK_MESSAGE(post_code == 1, post_out);
+    BOOST_CHECK_MESSAGE(post_out.find("postcondition must have exactly one root") != std::string::npos, post_out);
+    const auto [branch_code, branch_out] = ver("pre.slsta", "feedback.qasm", "post_missing_outcome.slsta");
+    BOOST_CHECK_MESSAGE(branch_code == 0, branch_out);
+    BOOST_CHECK_MESSAGE(branch_out.find("The verification process [failed]") != std::string::npos, branch_out);
+    const auto [while_code, while_out] = ver("pre.slsta", "while.qasm", "post_missing_outcome.slsta");
+    BOOST_CHECK_MESSAGE(while_code == 1, while_out);
+    BOOST_CHECK_MESSAGE(while_out.find("while is not supported for sLSTA") != std::string::npos, while_out);
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_verification_reports_automaton_sizes)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    const auto [code, output] = run_cli("ver --slsta-sizes " + f("branch_pre.slsta") + " " + f("branch.qasm") + " " + f("branch_post.slsta"));
+    BOOST_REQUIRE_MESSAGE(code == 0, output);
+    for (const std::string expected : {
+             "SLSTA_SIZE pre_file states=4 transitions=5", "SLSTA_SIZE post_file states=5 transitions=6",
+             "SLSTA_SIZE pre states=4 transitions=5", "SLSTA_SIZE post states=6 transitions=7",
+             "SLSTA_SIZE before_inclusion states=7 transitions=7", "The verification process [OK]"})
+        BOOST_CHECK_MESSAGE(output.find(expected) != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_downward_xor_preserves_the_source_and_colors)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    const auto [code, output] = run_cli("ver " + f("xor_pre.slsta") + " " + f("xor.qasm") + " " + f("xor_post.slsta"));
+    BOOST_REQUIRE_MESSAGE(code == 0, output);
+    BOOST_CHECK_MESSAGE(output.find("The verification process [OK]") != std::string::npos, output);
+
+    using Parser = AUTOQ::Parsing::TimbukParser<Concrete>;
+    const auto read = [&](const std::string& name) { return Parser::ReadAutomaton(dir + name, true, nullptr, true); };
+    AUTOQ::StemmedAutomaton<Concrete> aut(read("xor_pre.slsta"), 3, 1);
+    BOOST_CHECK_THROW(aut.xor_downward(2, 0), AutoQError);
+    aut.xor_downward(0, 2);
+    auto yes = aut.restrict_bit(2, true);
+    auto no = aut.restrict_bit(2, false);
+    yes.apply_gate("x q[0];", AUTOQ::QasmRegexes{}, {0});
+    yes.join(std::move(no));
+    yes.xor_downward(1, 2);
+    auto second_yes = yes.restrict_bit(2, true);
+    second_yes.apply_gate("x q[0];", AUTOQ::QasmRegexes{}, {0});
+    second_yes.join(yes.restrict_bit(2, false));
+    const AUTOQ::StemmedAutomaton<Concrete> post(read("xor_post.slsta"), 3, 1);
+    BOOST_CHECK(second_yes.included_in(post));
+    BOOST_CHECK(post.included_in(second_yes));
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_classical_operations_and_nary_xor)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    const auto [code, output] = run_cli("ver " + f("classical_pre.slsta") + " " + f("classical.qasm") + " " + f("classical_post.slsta"));
+    BOOST_REQUIRE_MESSAGE(code == 0, output);
+    BOOST_CHECK_MESSAGE(output.find("The verification process [OK]") != std::string::npos, output);
+}
+
+BOOST_AUTO_TEST_CASE(stemmed_forget_projects_the_store_and_keeps_quantum_colors)
+{
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/Stemmed/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    for (const auto& [post, verdict] : std::vector<std::pair<std::string, std::string>>{
+             {"forget_post.slsta", "[OK]"}, {"forget_wrong_color.slsta", "[failed]"}}) {
+        const auto [code, output] = run_cli("ver " + f("xor_pre.slsta") + " " + f("forget.qasm") + " " + f(post));
+        BOOST_CHECK_MESSAGE(code == 0, output);
+        BOOST_CHECK_MESSAGE(output.find("The verification process " + verdict) != std::string::npos, output);
+    }
+    const auto [code, output] = run_cli("ver " + f("xor_pre.slsta") + " " + f("forget_then_read.qasm") + " " + f("forget_post.slsta"));
+    BOOST_CHECK_MESSAGE(code == 1, output);
+    BOOST_CHECK_MESSAGE(output.find("Classical bits are unavailable after forget") != std::string::npos, output);
 }
 
 // Malformed input must be reported as "[ERROR] ..." with exit status 1, not

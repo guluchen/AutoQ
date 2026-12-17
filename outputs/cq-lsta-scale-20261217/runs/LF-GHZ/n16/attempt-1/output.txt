@@ -1,0 +1,6 @@
+SLSTA_SIZE pre_file states=40 transitions=40
+SLSTA_SIZE post_file states=943 transitions=943
+SLSTA_SIZE pre states=40 transitions=40
+SLSTA_SIZE post states=943 transitions=943
+SLSTA_SIZE before_inclusion states=6912 transitions=6912
+The quantum program has [16] qubits and [72] gates. The verification process [OK] in [0.1s] with [18MB] memory usage.

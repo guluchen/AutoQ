@@ -7,6 +7,7 @@
 #include "autoq/serialization/timbuk_serializer.hh"
 #include "autoq/aut_description.hh"
 #include "autoq/inclusion.hh"
+#include "autoq/stemmed.hh"
 #include "autoq/util/types.hh"
 #include "autoq/util/util.hh"
 #include "autoq/util/string.hh"
@@ -236,8 +237,28 @@ static void run_verification_impl(const std::string& pre, const std::string& pos
 }
 
 static void run_verification(const std::string& pre, const std::string& post, const std::string& circuit,
-                             const ParameterMap& params, bool latex,
+                             const ParameterMap& params, bool latex, bool slsta_sizes,
                              const chrono::steady_clock::time_point& start) {
+    if (pre.ends_with(".slsta") || post.ends_with(".slsta")) {
+        if (!pre.ends_with(".slsta") || !post.ends_with(".slsta"))
+            THROW_AUTOQ_ERROR("sLSTA verification requires both a .slsta precondition and a .slsta postcondition.");
+        AUTOQ::StemmedSizeReporter report;
+        if (slsta_sizes) {
+            report = [](std::string_view phase, AUTOQ::StemmedSize size) {
+                std::clog << "SLSTA_SIZE " << phase << " states=" << size.states
+                          << " transitions=" << size.transitions << '\n';
+            };
+        }
+        const auto result = AUTOQ::verify_stemmed_program(pre, circuit, post, report);
+        if (latex)
+            std::cout << result.qubits << " & " << result.quantum_statements << " & "
+                      << (result.included ? "OK" : "failed") << '\n';
+        else
+            print_verification_result(result.qubits, result.quantum_statements, result.included, start);
+        return;
+    }
+    if (slsta_sizes)
+        THROW_AUTOQ_ERROR("--slsta-sizes requires .slsta specifications.");
     auto spec1 = ReadAutomaton(post);
     auto pre1 = ReadAutomaton(pre);
     if (std::holds_alternative<AUTOQ::SymbolicAutomata>(spec1) || std::holds_alternative<AUTOQ::SymbolicAutomata>(pre1) || AUTOQ::SymbolicAutomata::check_the_invariants_types(circuit) == "Symbolic") {
@@ -277,12 +298,14 @@ try {
     });
 
     bool latex = false;
+    bool slsta_sizes = false;
     CLI::App* verification = app.add_subcommand("ver", "Verify the execution result against a given postcondition.");
     verification->add_option(kOptPreHsl, pre, kPreFileOpt)->required()->type_name("");
     verification->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
     verification->add_option(kOptPostHsl, post, kPostFileOpt)->required()->type_name("");
     verification->add_flag("--loopsum", summarize_loops, kLoopsumOpt);
     verification->add_flag("-l,--latex", latex, kLatexOpt);
+    verification->add_flag("--slsta-sizes", slsta_sizes, "Report state and transition counts for .slsta verification.");
     verification->callback([&]() {
         adjust_N_in_nTuple(circuit);
     });
@@ -322,7 +345,7 @@ try {
     if (execution->parsed()) {
         run_execution(pre, circuit, params);
     } else if (verification->parsed()) {
-        run_verification(pre, post, circuit, params, latex, start);
+        run_verification(pre, post, circuit, params, latex, slsta_sizes, start);
     } else if (equivalence_checking->parsed()) {
         run_equivalence(circuit1, circuit2, params, latex, start);
     } else if (print->parsed()) {

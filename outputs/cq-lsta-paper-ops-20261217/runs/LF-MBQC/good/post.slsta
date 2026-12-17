@@ -1,0 +1,13 @@
+Constants
+a0 := 1+eipi(1/4)
+a1 := 1-eipi(1/4)
+Root States q7
+Transitions
+[a0,1] -> q0
+[0,1] -> q1
+[3,1](q0,q1) -> q2
+[a1,1] -> q3
+[3,1](q3,q1) -> q4
+[2,1](q2,q4) -> q5
+[2,1](q4,q2) -> q6
+[1,1](q5,q6) -> q7
