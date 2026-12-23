@@ -127,6 +127,19 @@ void dispatch_qasm_gate(Target& target, int qubitNum, const std::string& line,
             auto pos = operands(2);
             target.CZ(pos[0], pos[1]);
         }},
+        {[&]{ return line.find("ch ") == 0; }, [&]{
+            const auto pos = operands(2);
+            if constexpr (std::is_same_v<Target, AUTOQ::WeightedAutomata>) {
+                target.CH(pos[0], pos[1]);
+            } else {
+                // H = A Z A^dagger, where A = S H T H S^dagger
+                // up to an irrelevant global phase. The two phases cancel.
+                const int t = pos[1];
+                target.Sdg(t); target.H(t); target.Tdg(t); target.H(t); target.S(t);
+                target.CZ(pos[0], t);
+                target.Sdg(t); target.H(t); target.T(t); target.H(t); target.S(t);
+            }
+        }},
         {[&]{ return line.find("ck ") == 0; }, [&]{
             auto pos = operands(2);
             target.CK(pos[0], pos[1]);
@@ -345,7 +358,7 @@ std::optional<std::vector<std::vector<int>>> AUTOQ::read_straight_line_interacti
             int arity = 0;
             if (gate == "ccx")
                 arity = 3;
-            else if (gate == "cx" || gate == "CX" || gate == "cz" || gate == "ck" || gate == "swap")
+            else if (gate == "cx" || gate == "CX" || gate == "cz" || gate == "ch" || gate == "ck" || gate == "swap")
                 arity = 2;
             if (arity) {
                 auto operands = qubit_operands(stmt, stmt, arity,

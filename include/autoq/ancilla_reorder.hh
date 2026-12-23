@@ -21,7 +21,12 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     const std::vector<bool>& pinned_levels = {});
 
 std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(
-    const std::vector<bool>& fixed_zero);
+    const std::vector<bool>& fixed_zero, const std::vector<bool>& preserve_basis = {});
+
+// The selector occupies the first level. Its input color selects the
+// computational-basis obligation (0) or the uniform-superposition obligation (1).
+std::pair<ConcreteAutomata, ConcreteAutomata> make_selector_ancilla_specifications(
+    const std::vector<bool>& fixed_zero, const std::vector<bool>& preserve_basis);
 
 // Allow arbitrary amplitudes except where both of these zero-based levels are one.
 ConcreteAutomata prohibit_joint_one(int width, int first, int second);

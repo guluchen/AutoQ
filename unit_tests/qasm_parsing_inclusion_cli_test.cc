@@ -264,6 +264,41 @@ BOOST_AUTO_TEST_CASE(ancilla_cli_classifies_a_register_from_one_execution)
     BOOST_CHECK_MESSAGE(output.find("\"circuit_executions\":1") != std::string::npos, output);
 }
 
+BOOST_AUTO_TEST_CASE(ancilla_cli_two_register_wide_checks)
+{
+    const auto fixtures = test_dir_from_file(__FILE__, "testcase/AncillaCli/");
+    const auto phase = test_dir_from_file(__FILE__, "testcase/SymbolicAngle/t.qasm");
+    auto check = [&](const std::string& arguments, bool basis, bool plus) {
+        for (const std::string backend : {"", " --no-reorder", " --lsta"}) {
+            const auto [code, output] = run_cli("ancilla " + arguments
+                + " --dirty-method two --stats-json" + backend);
+            BOOST_REQUIRE_MESSAGE(code == 0, output);
+            BOOST_CHECK_MESSAGE(output.find(basis ? "\"basis\":\"Z-all\",\"pass\":true"
+                                                  : "\"basis\":\"Z-all\",\"pass\":false") != std::string::npos, output);
+            BOOST_CHECK_MESSAGE(output.find(plus ? "\"basis\":\"X-all\",\"pass\":true"
+                                                 : "\"basis\":\"X-all\",\"pass\":false") != std::string::npos, output);
+            BOOST_CHECK_MESSAGE(output.find(basis && plus ? "verification process [OK]"
+                                                          : "verification process [failed]") != std::string::npos, output);
+            const auto [selector_code, selector_output] = run_cli("ancilla " + arguments
+                + " --dirty-method two-selector --stats-json" + backend);
+            BOOST_REQUIRE_MESSAGE(selector_code == 0, selector_output);
+            BOOST_CHECK_MESSAGE(selector_output.find(basis && plus ? "\"basis\":\"Z-X-selector\",\"pass\":true"
+                                                                   : "\"basis\":\"Z-X-selector\",\"pass\":false")
+                                != std::string::npos, selector_output);
+            const auto first_leg = selector_output.find("BENCH_LEG");
+            BOOST_REQUIRE_MESSAGE(first_leg != std::string::npos, selector_output);
+            BOOST_CHECK_MESSAGE(selector_output.find("BENCH_LEG", first_leg + 1) == std::string::npos, selector_output);
+        }
+    };
+    check("\"" + fixtures + "identity.qasm\" --dirty 2,0,1", true, true);
+    check("\"" + fixtures + "mixed.qasm\" --clean 0 --dirty 2,1", true, true);
+    check("\"" + fixtures + "mixed.qasm\" --dirty 0", true, false);
+    check("\"" + fixtures + "classify.qasm\" --dirty 'anc[2]'", false, true);
+    check("\"" + fixtures + "classify.qasm\" --dirty 'anc[0],anc[1]'", true, false);
+    check("\"" + phase + "\" --dirty 0", true, false);
+    check("\"" + fixtures + "noncontiguous_for.qasm\" --dirty 4,1,3 --clean 2", true, true);
+}
+
 BOOST_AUTO_TEST_CASE(ancilla_reordering_preserves_verdicts_and_colors)
 {
     const auto demo = test_dir_from_file(__FILE__, "../demo/");

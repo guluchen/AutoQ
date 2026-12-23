@@ -1133,6 +1133,12 @@ void WeightedAutomata::CZ(int control, int target) {
     impl_->apply(target, {{{1, 0}, {0, impl_->coefficient(-1)}}}, {control});
 }
 
+void WeightedAutomata::CH(int control, int target) {
+    const auto a = Complex::Complex::One().divide_by_the_square_root_of_two();
+    const auto p = impl_->coefficient(a);
+    impl_->apply(target, {{{p, p}, {p, impl_->coefficient(Complex::Complex::Zero() - a)}}}, {control});
+}
+
 void WeightedAutomata::CK(int control, int target) {
     if (control <= target)
         THROW_AUTOQ_ERROR("We require c > t here.");

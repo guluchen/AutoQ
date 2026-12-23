@@ -27,6 +27,8 @@ struct AncillaCheck {
     int original_width;
     std::vector<int> wire_to_level{};
     std::optional<AncillaShift> shift{};
+    std::vector<bool> preserve_basis{}; // Match the input color at these output levels.
+    std::optional<int> basis_selector{}; // Physical wire selecting the Z or X obligation.
 };
 
 struct AncillaRegisterCheck {
@@ -46,6 +48,16 @@ AncillaCheck make_ancilla_check(const std::string& filename,
 void for_each_dirty_check(const std::string& filename, const std::vector<std::string>& clean,
                           const std::vector<std::string>& dirty,
                           const std::function<void(AncillaCheck, const std::string&, bool)>& visit);
+
+// Check the entire dirty register in the computational basis and in |+...+>.
+std::pair<AncillaCheck, AncillaCheck> make_register_dirty_checks(
+    const std::string& filename, const std::vector<std::string>& clean,
+    const std::vector<std::string>& dirty);
+
+// Combine both register-wide checks with a selector qubit.
+AncillaCheck make_selector_dirty_check(const std::string& filename,
+                                       const std::vector<std::string>& clean,
+                                       const std::vector<std::string>& dirty);
 
 AncillaRegisterCheck make_ancilla_register_check(const std::string& filename,
                                                 const std::string& register_name);

@@ -88,9 +88,7 @@ std::optional<Layout> read_layout(const Automaton& aut, bool postcondition) {
             const auto& routes = states.at(state).routes;
             if (!palette(routes))
                 continue;
-            if (routes[0] || (level != width && (postcondition
-                    ? std::count_if(routes.begin() + 1, routes.end(), [](Tag tag) { return tag != 0; }) != 1
-                    : routes[both] != 0)))
+            if (routes[0] || (level != width && !postcondition && routes[both]))
                 return std::nullopt;
             if (palette(active) && active != routes)
                 return std::nullopt;
@@ -208,8 +206,11 @@ std::pair<std::uint64_t, int> score(const std::vector<std::vector<int>>& gates,
 
 } // namespace
 
-std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(const std::vector<bool>& fixed_zero) {
+std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(
+    const std::vector<bool>& fixed_zero, const std::vector<bool>& preserve_basis) {
     const int width = static_cast<int>(fixed_zero.size());
+    if (!preserve_basis.empty() && preserve_basis.size() != fixed_zero.size())
+        THROW_AUTOQ_ERROR("The ancilla basis mask needs one entry per qubit level.");
     Layout pre(width + 1), post(width + 1);
     for (int level = 0; level < width; ++level) {
         pre[level][left] = 1;
@@ -217,13 +218,74 @@ std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(const 
             post[level][left] = 1;
         } else {
             pre[level][right] = 2;
-            post[level][both] = 3;
+            if (!preserve_basis.empty() && preserve_basis[level]) {
+                post[level][left] = 1;
+                post[level][right] = 2;
+            } else {
+                post[level][both] = 3;
+            }
         }
     }
     pre.back()[both] = post.back()[both] = 1;
     std::vector<int> identity(width);
     std::iota(identity.begin(), identity.end(), 0);
     return {make_specification(pre, identity, false), make_specification(post, identity, true)};
+}
+
+std::pair<ConcreteAutomata, ConcreteAutomata> make_selector_ancilla_specifications(
+    const std::vector<bool>& fixed_zero, const std::vector<bool>& preserve_basis) {
+    if (fixed_zero.size() < 2 || preserve_basis.size() != fixed_zero.size())
+        THROW_AUTOQ_ERROR("The selector obligation requires one selector and matching qubit masks.");
+
+    // Both branches have the same data and clean-wire constraints. The Z
+    // branch preserves the selected computational-basis bits; the X branch
+    // starts and ends with those bits zero, around controlled Hadamards.
+    std::vector<bool> branch_fixed(fixed_zero.begin() + 1, fixed_zero.end());
+    const std::vector<bool> branch_preserve(preserve_basis.begin() + 1, preserve_basis.end());
+    auto [z_pre, z_post] = make_ancilla_specifications(branch_fixed, branch_preserve);
+    for (std::size_t i = 0; i < branch_fixed.size(); ++i)
+        branch_fixed[i] = branch_fixed[i] || branch_preserve[i];
+    auto [x_pre, x_post] = make_ancilla_specifications(branch_fixed);
+
+    auto combine = [](const Automaton& z, const Automaton& x) {
+        Automaton result;
+        result.qubitNum = z.qubitNum + 1;
+        result.finalStates = {0};
+        // The inactive selector branch is identically zero. It accepts both
+        // input colors at each remaining level, including the leaf color.
+        const State zero_root = 1;
+        result.stateNum = result.qubitNum + 1;
+        for (int level = 2; level <= result.qubitNum; ++level) {
+            const State state = level - 1;
+            result.transitions[{Symbol::Concrete(level), 3}][state].insert({state + 1, state + 1});
+        }
+        result.transitions[{Symbol::Concrete{}, 3}][result.qubitNum].insert(Automaton::StateVector{});
+
+        auto append_branch = [&](const Automaton& branch) {
+            const State offset = result.stateNum;
+            result.stateNum += branch.stateNum;
+            for (const auto& [label, parents] : branch.transitions) {
+                const auto& symbol = label.symbol();
+                const auto shifted = symbol.is_internal()
+                    ? Symbol::Concrete(symbol.qubit().convert_to<int>() + 1) : symbol;
+                auto& target = result.transitions[{shifted, label.tag()}];
+                for (const auto& [parent, tuples] : parents) {
+                    for (auto children : tuples) {
+                        for (auto& child : children)
+                            child += offset;
+                        target[parent + offset].insert(std::move(children));
+                    }
+                }
+            }
+            return branch.finalStates.front() + offset;
+        };
+        const auto z_root = append_branch(z);
+        const auto x_root = append_branch(x);
+        result.transitions[{Symbol::Concrete(1), 1}][0].insert({z_root, zero_root});
+        result.transitions[{Symbol::Concrete(1), 2}][0].insert({zero_root, x_root});
+        return result;
+    };
+    return {combine(z_pre, x_pre), combine(z_post, x_post)};
 }
 
 ConcreteAutomata prohibit_joint_one(int width, int first, int second) {
@@ -276,7 +338,7 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     if (!post_layout) {
         if (required)
             THROW_AUTOQ_ERROR("--reorder requires a product of computational-basis inputs "
-                              "and a wildcard postcondition restricted to fixed output bits, "
+                              "and a product wildcard postcondition, "
                               "with independent colors at each level.");
         return std::nullopt;
     }

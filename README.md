@@ -15,6 +15,10 @@ AutoQ builds the specifications in memory. A clean qubit starts in `|0⟩` and m
 
 `--dirty-method single` is the default. For dirty or mixed assignments, it uses two selector qubits to combine the checks in one entailment. The controlled gates borrow available wires and restore them, adding temporary wires if needed. Pass `--dirty-method 2m` to run two checks for each of the `m` dirty targets in the same process. Each target must restore `|0⟩` and `|+⟩`, with other dirty targets arbitrary and any declared clean targets still fixed to `|0⟩`. The combined verdict requires every check to pass.
 
+`--dirty-method two` checks the whole dirty register with two entailments. The first uses one input color per computational-basis bit and requires each dirty output bit to match its input color. The second fixes all dirty inputs to zero and places Hadamards on all dirty wires before and after the circuit. The dirty register must return to zero, which checks preservation of its uniform superposition. Clean targets remain fixed to zero in both checks. This method uses no additional verification qubits. Its statistics identify the two checks as `Z-all` and `X-all`.
+
+`--dirty-method two-selector` combines those two register-wide checks into one entailment with one extra selector qubit. Selector zero uses the computational-basis check; selector one uses controlled Hadamards before and after the original circuit to check uniform-superposition restoration. The precondition and postcondition use matching selector colors. Its statistics identify the combined check as `Z-X-selector`.
+
 ```bash
 ./build/cli/autoq ancilla unit_tests/testcase/AncillaCli/identity.qasm --dirty 0,1 --dirty-method 2m --stats-json
 ```
@@ -40,6 +44,8 @@ The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` r
 ## Ancilla safety benchmarks
 
 The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 21 multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
+
+The [parameterized ancilla safety suite](./benchmarks/popl2026-ancilla-safety/README.md) reuses the POPL 2026 circuit WTTs and checks all admissible sizes using AutoQ's general SWTA invariant checker. It supplies clean, computational-basis, and uniform-superposition specifications and exports the symbolic automata and color mappings in JSON.
 
 ### Reproduce the AutoQ Grover comparison
 

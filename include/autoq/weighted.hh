@@ -41,6 +41,7 @@ public:
     void Rz(const boost::rational<boost::multiprecision::cpp_int>& theta, int target);
     void CX(int control, int target);
     void CZ(int control, int target);
+    void CH(int control, int target);
     void CK(int control, int target);
     void CCX(int first, int second, int target);
     void Swap(int first, int second);

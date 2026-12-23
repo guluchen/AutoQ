@@ -1,0 +1,1478 @@
+{
+  "upstream": "https://github.com/QuantumFIT/AutoQ-Para",
+  "commit": "e3a4718166069086a4923b48dfda7ae2f944a72e",
+  "adapter_sha256": {
+    "qflow.py": "7f2c1e12a2a8b71b9af2460762bac79206ab3314dc0510f55103a3acd26630d2",
+    "benchmarks.py": "c581b507acb41e32ad1cc0423e54dd59fc5c0d1e141d7f1452300af92af17615",
+    "native/runner.cpp": "8aa6d1da8728cd18ee463dbcfb21c336f85ca912d34ab141e10dc139e847ca24",
+    "native/equivalence.hpp": "9e9123cdbc7ca27a0a867f9bdc87fa15c795571d5baebddce6fb5899ec83230e"
+  },
+  "runner_sha256": "2c322f03b6b507c36c92db18302f7bfb944ee751d2bfa352bc3af85f2445ef71",
+  "inclusion_sha256": "6d658664b84873179aaaa7f5f3fee2b12fb0c7aed4b959f47be13d1d0b5127b4",
+  "cases": [
+    {
+      "case": "bv",
+      "widths": "n >= 0 work qubits",
+      "targets": [
+        "ancilla"
+      ],
+      "note": "The artifact circuit starts after the preparation of the phase wire as |1>.",
+      "roles": [
+        "work",
+        "ancilla"
+      ],
+      "role_symbols": {
+        "work": "work",
+        "ancilla": "ancilla"
+      },
+      "layout_edges": [
+        {
+          "work": 0,
+          "ancilla": 1
+        },
+        {}
+      ],
+      "layout_accepting": [
+        1
+      ],
+      "color_map": {
+        "0": {
+          "role": "work",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "work",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "ancilla",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "ancilla",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "bv/clean/input.json",
+              "sha256": "539589e574163b7f0d4b2bfcb1c1833fc129fab31b6519ba4de4dbeaccc3df12"
+            },
+            "output.json": {
+              "path": "bv/clean/output.json",
+              "sha256": "539589e574163b7f0d4b2bfcb1c1833fc129fab31b6519ba4de4dbeaccc3df12"
+            },
+            "projection.json": {
+              "path": "bv/clean/projection.json",
+              "sha256": "539589e574163b7f0d4b2bfcb1c1833fc129fab31b6519ba4de4dbeaccc3df12"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "bv/basis/input.json",
+              "sha256": "e45fac5bee50a8b04b694bd1fd97eec52adcfcca2bd2dd02322625f743a402b6"
+            },
+            "output.json": {
+              "path": "bv/basis/output.json",
+              "sha256": "d1f667d0ef6b73a17ab7ca3ef3899a8096bb147a2534e14b693c30b5ccb55692"
+            },
+            "projection.json": {
+              "path": "bv/basis/projection.json",
+              "sha256": "d1f667d0ef6b73a17ab7ca3ef3899a8096bb147a2534e14b693c30b5ccb55692"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "bv/plus/input.json",
+              "sha256": "15e4cd070c91589c85f7731dc2f203887ba887bda76cceaa0779d06f745faf96"
+            },
+            "output.json": {
+              "path": "bv/plus/output.json",
+              "sha256": "6f2938e018c6a3d7de9dd5b3bd50e602438e7ee5a43acc1cf2f512e9e58245f0"
+            },
+            "projection.json": {
+              "path": "bv/plus/projection.json",
+              "sha256": "204b953429f214d074a8b032eb101f0753e52d1db347dc296e9eb8ea7939509a"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "grover-direct-workspace",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch"
+      ],
+      "note": "Select the intermediate scratch wires and leave the final phase wire as data.",
+      "roles": [
+        "work",
+        "scratch",
+        "last_work",
+        "phase"
+      ],
+      "role_symbols": {
+        "work": "work",
+        "scratch": "scratch",
+        "last_work": "last_work",
+        "phase": "scratch"
+      },
+      "layout_edges": [
+        {
+          "work": 1
+        },
+        {
+          "work": 2
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "work": 4,
+          "last_work": 5
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "phase": 6
+        },
+        {}
+      ],
+      "layout_accepting": [
+        6
+      ],
+      "color_map": {
+        "0": {
+          "role": "work",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "work",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "scratch",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "scratch",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "last_work",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "last_work",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "phase",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "phase",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": true,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-workspace/clean/input.json",
+              "sha256": "ff9206300bc0acfc9d7ff6f412e5db435c6158d096b048163fd4d30e1d5f141b"
+            },
+            "output.json": {
+              "path": "grover-direct-workspace/clean/output.json",
+              "sha256": "71c72b7a3973e0e2b167725b6ad0107cefcaee85822fec79114e223aeb81ddaf"
+            },
+            "projection.json": {
+              "path": "grover-direct-workspace/clean/projection.json",
+              "sha256": "71c72b7a3973e0e2b167725b6ad0107cefcaee85822fec79114e223aeb81ddaf"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-workspace/basis/input.json",
+              "sha256": "afa7fa96e349bccab1f3d73dd22b4ff7b1617df63c073c7d66d3254fa259a005"
+            },
+            "output.json": {
+              "path": "grover-direct-workspace/basis/output.json",
+              "sha256": "75982d0ea8896cb872028d8cfbe38e3ae3abafac281f64827bca5c0c2ed920cd"
+            },
+            "projection.json": {
+              "path": "grover-direct-workspace/basis/projection.json",
+              "sha256": "75982d0ea8896cb872028d8cfbe38e3ae3abafac281f64827bca5c0c2ed920cd"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-workspace/plus/input.json",
+              "sha256": "bd00d76ee4df5403eb07265875eece9ee718aabedac317d4e440d32676deb175"
+            },
+            "output.json": {
+              "path": "grover-direct-workspace/plus/output.json",
+              "sha256": "71c72b7a3973e0e2b167725b6ad0107cefcaee85822fec79114e223aeb81ddaf"
+            },
+            "projection.json": {
+              "path": "grover-direct-workspace/plus/projection.json",
+              "sha256": "71c72b7a3973e0e2b167725b6ad0107cefcaee85822fec79114e223aeb81ddaf"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "grover-ccx-workspace",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch"
+      ],
+      "note": "The CCX cascade restores clean scratch but its phase can depend on dirty scratch.",
+      "roles": [
+        "work",
+        "scratch",
+        "last_work",
+        "phase"
+      ],
+      "role_symbols": {
+        "work": "work",
+        "scratch": "scratch",
+        "last_work": "last_work",
+        "phase": "scratch"
+      },
+      "layout_edges": [
+        {
+          "work": 1
+        },
+        {
+          "work": 2
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "work": 4,
+          "last_work": 5
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "phase": 6
+        },
+        {}
+      ],
+      "layout_accepting": [
+        6
+      ],
+      "color_map": {
+        "0": {
+          "role": "work",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "work",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "scratch",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "scratch",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "last_work",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "last_work",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "phase",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "phase",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-workspace/clean/input.json",
+              "sha256": "ff9206300bc0acfc9d7ff6f412e5db435c6158d096b048163fd4d30e1d5f141b"
+            },
+            "output.json": {
+              "path": "grover-ccx-workspace/clean/output.json",
+              "sha256": "9ddf48f1a01479845bb26ecb5181390d23db8526f56a61bb35cca266342aec7d"
+            },
+            "projection.json": {
+              "path": "grover-ccx-workspace/clean/projection.json",
+              "sha256": "9ddf48f1a01479845bb26ecb5181390d23db8526f56a61bb35cca266342aec7d"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-workspace/basis/input.json",
+              "sha256": "afa7fa96e349bccab1f3d73dd22b4ff7b1617df63c073c7d66d3254fa259a005"
+            },
+            "output.json": {
+              "path": "grover-ccx-workspace/basis/output.json",
+              "sha256": "07e1bf856ff51a57594fa5196fd03d8e91f619b31a2ee0a1bd9b62e392588932"
+            },
+            "projection.json": {
+              "path": "grover-ccx-workspace/basis/projection.json",
+              "sha256": "07e1bf856ff51a57594fa5196fd03d8e91f619b31a2ee0a1bd9b62e392588932"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-workspace/plus/input.json",
+              "sha256": "bd00d76ee4df5403eb07265875eece9ee718aabedac317d4e440d32676deb175"
+            },
+            "output.json": {
+              "path": "grover-ccx-workspace/plus/output.json",
+              "sha256": "67c8658aba98604a32de66a871ac24c4e0f856d8b11a57e3363a7801277abb5e"
+            },
+            "projection.json": {
+              "path": "grover-ccx-workspace/plus/projection.json",
+              "sha256": "f27acf88a6260e92a9c429162bcc4b732e3d6cd26a82c48d35cbb794b10b03b7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "grover-direct-all",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch",
+        "phase"
+      ],
+      "note": "Also select the artifact's final phase wire.",
+      "roles": [
+        "work",
+        "scratch",
+        "last_work",
+        "phase"
+      ],
+      "role_symbols": {
+        "work": "work",
+        "scratch": "scratch",
+        "last_work": "last_work",
+        "phase": "scratch"
+      },
+      "layout_edges": [
+        {
+          "work": 1
+        },
+        {
+          "work": 2
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "work": 4,
+          "last_work": 5
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "phase": 6
+        },
+        {}
+      ],
+      "layout_accepting": [
+        6
+      ],
+      "color_map": {
+        "0": {
+          "role": "work",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "work",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "scratch",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "scratch",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "last_work",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "last_work",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "phase",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "phase",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-all/clean/input.json",
+              "sha256": "ca0dd51e8dd1ec01080697af9f3a8dbbc6a133fd2676be5b42347aec8d60582c"
+            },
+            "output.json": {
+              "path": "grover-direct-all/clean/output.json",
+              "sha256": "7b96b4eefb19ed8afed9423264dfb1f7f73380390f421b298e73d3c4c2622715"
+            },
+            "projection.json": {
+              "path": "grover-direct-all/clean/projection.json",
+              "sha256": "7b96b4eefb19ed8afed9423264dfb1f7f73380390f421b298e73d3c4c2622715"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-all/basis/input.json",
+              "sha256": "afa7fa96e349bccab1f3d73dd22b4ff7b1617df63c073c7d66d3254fa259a005"
+            },
+            "output.json": {
+              "path": "grover-direct-all/basis/output.json",
+              "sha256": "75982d0ea8896cb872028d8cfbe38e3ae3abafac281f64827bca5c0c2ed920cd"
+            },
+            "projection.json": {
+              "path": "grover-direct-all/basis/projection.json",
+              "sha256": "75982d0ea8896cb872028d8cfbe38e3ae3abafac281f64827bca5c0c2ed920cd"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "grover-direct-all/plus/input.json",
+              "sha256": "41f55e169e22e61578941865b6d80f4210a65bfc6a15a020e43f4b8722f00b7f"
+            },
+            "output.json": {
+              "path": "grover-direct-all/plus/output.json",
+              "sha256": "d2d2a13702287d9ea693bccd7f3f592e9f22085163daf88fcedbf83fc236f9ae"
+            },
+            "projection.json": {
+              "path": "grover-direct-all/plus/projection.json",
+              "sha256": "f81ddf282471abd206d5bd5ab00139d51b8f64f08516045c7066e00222e09175"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "grover-ccx-all",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch",
+        "phase"
+      ],
+      "note": "Select all scratch and phase wires in the artifact.",
+      "roles": [
+        "work",
+        "scratch",
+        "last_work",
+        "phase"
+      ],
+      "role_symbols": {
+        "work": "work",
+        "scratch": "scratch",
+        "last_work": "last_work",
+        "phase": "scratch"
+      },
+      "layout_edges": [
+        {
+          "work": 1
+        },
+        {
+          "work": 2
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "work": 4,
+          "last_work": 5
+        },
+        {
+          "scratch": 3
+        },
+        {
+          "phase": 6
+        },
+        {}
+      ],
+      "layout_accepting": [
+        6
+      ],
+      "color_map": {
+        "0": {
+          "role": "work",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "work",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "scratch",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "scratch",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "last_work",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "last_work",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "phase",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "phase",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-all/clean/input.json",
+              "sha256": "ca0dd51e8dd1ec01080697af9f3a8dbbc6a133fd2676be5b42347aec8d60582c"
+            },
+            "output.json": {
+              "path": "grover-ccx-all/clean/output.json",
+              "sha256": "d2a735c600b47ff0f70bc5a88928cf5106a7af7fc7b75a0e2204458626f2a0ed"
+            },
+            "projection.json": {
+              "path": "grover-ccx-all/clean/projection.json",
+              "sha256": "d2a735c600b47ff0f70bc5a88928cf5106a7af7fc7b75a0e2204458626f2a0ed"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-all/basis/input.json",
+              "sha256": "afa7fa96e349bccab1f3d73dd22b4ff7b1617df63c073c7d66d3254fa259a005"
+            },
+            "output.json": {
+              "path": "grover-ccx-all/basis/output.json",
+              "sha256": "07e1bf856ff51a57594fa5196fd03d8e91f619b31a2ee0a1bd9b62e392588932"
+            },
+            "projection.json": {
+              "path": "grover-ccx-all/basis/projection.json",
+              "sha256": "07e1bf856ff51a57594fa5196fd03d8e91f619b31a2ee0a1bd9b62e392588932"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "grover-ccx-all/plus/input.json",
+              "sha256": "41f55e169e22e61578941865b6d80f4210a65bfc6a15a020e43f4b8722f00b7f"
+            },
+            "output.json": {
+              "path": "grover-ccx-all/plus/output.json",
+              "sha256": "e2dba100ce6c364ecbb6c2cfcae0707691d21571428ae39654a06e8b3edd7d50"
+            },
+            "projection.json": {
+              "path": "grover-ccx-all/plus/projection.json",
+              "sha256": "d66d2e1a41d9d3b8a28c4ba78587f5ca9570dbdfebb3ce80d416cbd7dbb55307"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "adder-carry-in",
+      "widths": "n >= 1 bits per operand",
+      "targets": [
+        "carry_in"
+      ],
+      "note": "The initial carry is restored at zero but can affect the arithmetic result.",
+      "roles": [
+        "carry_in",
+        "b",
+        "a",
+        "last_b",
+        "last_a",
+        "carry_out"
+      ],
+      "role_symbols": {
+        "carry_in": "wire",
+        "b": "wire",
+        "a": "wire",
+        "last_b": "stop",
+        "last_a": "wire",
+        "carry_out": "wire"
+      },
+      "layout_edges": [
+        {
+          "carry_in": 1
+        },
+        {
+          "b": 2,
+          "last_b": 3
+        },
+        {
+          "a": 1
+        },
+        {
+          "last_a": 4
+        },
+        {
+          "carry_out": 5
+        },
+        {}
+      ],
+      "layout_accepting": [
+        5
+      ],
+      "color_map": {
+        "0": {
+          "role": "carry_in",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "carry_in",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "b",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "b",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "a",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "a",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "last_b",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "last_b",
+          "input_bit": 1
+        },
+        "8": {
+          "role": "last_a",
+          "input_bit": 0
+        },
+        "9": {
+          "role": "last_a",
+          "input_bit": 1
+        },
+        "10": {
+          "role": "carry_out",
+          "input_bit": 0
+        },
+        "11": {
+          "role": "carry_out",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-in/clean/input.json",
+              "sha256": "de18fd643bf652ccfc89964eb6be30f09a09cda00348021a7359964dd224e724"
+            },
+            "output.json": {
+              "path": "adder-carry-in/clean/output.json",
+              "sha256": "4d464a6ac472f91c3d8f90be671889fe1766b9507b584371ce54de02ce0887e0"
+            },
+            "projection.json": {
+              "path": "adder-carry-in/clean/projection.json",
+              "sha256": "afad4856f01160e4a5b36a3106388eadb7465721bd1460166574578f29f557aa"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-in/basis/input.json",
+              "sha256": "7c95b9a5fef21d24dc9092c26c27011a1aa3c81193f7122773ac9eee4b3e1c20"
+            },
+            "output.json": {
+              "path": "adder-carry-in/basis/output.json",
+              "sha256": "7079626ec0dab1a7cce0e863b5d29cc29b3f31abab69979647e4d4563861658f"
+            },
+            "projection.json": {
+              "path": "adder-carry-in/basis/projection.json",
+              "sha256": "666b63438dff571c4f4b51caaa3f1278d00ec78ece636ae96701c3985ae04960"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-in/plus/input.json",
+              "sha256": "ccae4d42068e8bd769cfc980acb38c3a02ed33e336a7c409d3752674901287e0"
+            },
+            "output.json": {
+              "path": "adder-carry-in/plus/output.json",
+              "sha256": "747e69a24a7a14f2b39efc8b41ecadb59cdc44ba5a6a2a1eb0da29c244c77757"
+            },
+            "projection.json": {
+              "path": "adder-carry-in/plus/projection.json",
+              "sha256": "471545438ed6a77701363418356e37dd985a6a5e50a44efc2facdf748c1f9265"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "adder-carry-out",
+      "widths": "n >= 1 bits per operand",
+      "targets": [
+        "carry_out"
+      ],
+      "note": "The carry-out wire is an intended output, included as a negative control.",
+      "roles": [
+        "carry_in",
+        "b",
+        "a",
+        "last_b",
+        "last_a",
+        "carry_out"
+      ],
+      "role_symbols": {
+        "carry_in": "wire",
+        "b": "wire",
+        "a": "wire",
+        "last_b": "stop",
+        "last_a": "wire",
+        "carry_out": "wire"
+      },
+      "layout_edges": [
+        {
+          "carry_in": 1
+        },
+        {
+          "b": 2,
+          "last_b": 3
+        },
+        {
+          "a": 1
+        },
+        {
+          "last_a": 4
+        },
+        {
+          "carry_out": 5
+        },
+        {}
+      ],
+      "layout_accepting": [
+        5
+      ],
+      "color_map": {
+        "0": {
+          "role": "carry_in",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "carry_in",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "b",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "b",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "a",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "a",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "last_b",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "last_b",
+          "input_bit": 1
+        },
+        "8": {
+          "role": "last_a",
+          "input_bit": 0
+        },
+        "9": {
+          "role": "last_a",
+          "input_bit": 1
+        },
+        "10": {
+          "role": "carry_out",
+          "input_bit": 0
+        },
+        "11": {
+          "role": "carry_out",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": false,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-out/clean/input.json",
+              "sha256": "9ec9b16abb4256b38aa89693d51456773d9e4faff25f625a01592ce2c75b1b2b"
+            },
+            "output.json": {
+              "path": "adder-carry-out/clean/output.json",
+              "sha256": "5e02012e36ad8ea99a5aebfbd6625baa31b37ded1199243926757d32a163002b"
+            },
+            "projection.json": {
+              "path": "adder-carry-out/clean/projection.json",
+              "sha256": "e0617a83cff9db14a7a25fd490452cba020f7ee60fab95cf7e439a8e46743eed"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-out/basis/input.json",
+              "sha256": "7c95b9a5fef21d24dc9092c26c27011a1aa3c81193f7122773ac9eee4b3e1c20"
+            },
+            "output.json": {
+              "path": "adder-carry-out/basis/output.json",
+              "sha256": "7079626ec0dab1a7cce0e863b5d29cc29b3f31abab69979647e4d4563861658f"
+            },
+            "projection.json": {
+              "path": "adder-carry-out/basis/projection.json",
+              "sha256": "c6b4ca1c47027d78318c5a6e339f5878930854b4aded876176190a8f52377795"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "adder-carry-out/plus/input.json",
+              "sha256": "3f640a77bca31b2b2beaa674b9c951f81a2062e257ca4cc6206ee9ae549a269b"
+            },
+            "output.json": {
+              "path": "adder-carry-out/plus/output.json",
+              "sha256": "bf79423a5d7e02a2fe4f97793a527ed62ba15b75e811d28499738943c3832917"
+            },
+            "projection.json": {
+              "path": "adder-carry-out/plus/projection.json",
+              "sha256": "bf79423a5d7e02a2fe4f97793a527ed62ba15b75e811d28499738943c3832917"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "qecc-syndromes",
+      "widths": "n >= 2 data qubits",
+      "targets": [
+        "syndrome",
+        "stop_syndrome"
+      ],
+      "note": "The syndrome register is an intended output, including the unused first wire.",
+      "roles": [
+        "data",
+        "syndrome",
+        "stop_syndrome"
+      ],
+      "role_symbols": {
+        "data": "wire",
+        "syndrome": "wire",
+        "stop_syndrome": "stop"
+      },
+      "layout_edges": [
+        {
+          "data": 1
+        },
+        {
+          "syndrome": 2,
+          "stop_syndrome": 3
+        },
+        {
+          "data": 1
+        },
+        {
+          "data": 4
+        },
+        {
+          "syndrome": 5
+        },
+        {}
+      ],
+      "layout_accepting": [
+        5
+      ],
+      "color_map": {
+        "0": {
+          "role": "data",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "data",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "syndrome",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "syndrome",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "stop_syndrome",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "stop_syndrome",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": false,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "qecc-syndromes/clean/input.json",
+              "sha256": "57deda29d128d7dfcf5f44eeef7048b451ffcc38f3cabdcd0127c8e898338147"
+            },
+            "output.json": {
+              "path": "qecc-syndromes/clean/output.json",
+              "sha256": "d78b64ccb14432518b2c937e3e2ed00009813d0f3e5881855eb0852b281df7ef"
+            },
+            "projection.json": {
+              "path": "qecc-syndromes/clean/projection.json",
+              "sha256": "7473ad280cb1179fa7fe99c18655d24e1f0e732e5ab569d3bbeb4c3d10c5b8db"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "qecc-syndromes/basis/input.json",
+              "sha256": "e6f6653a3f24a954b36423ee902383bfb00b80ca5e42cfb50526e7dd7aaebb0b"
+            },
+            "output.json": {
+              "path": "qecc-syndromes/basis/output.json",
+              "sha256": "6121fad2560b79ea181a2dcd1bc0d911458aa8efe93ea5d7ae1a88e5c44bf660"
+            },
+            "projection.json": {
+              "path": "qecc-syndromes/basis/projection.json",
+              "sha256": "486cdd5be3160e133a419a3b179a44ac718525096d10e8a217cb760a1f7e8ad6"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "qecc-syndromes/plus/input.json",
+              "sha256": "1727e745d9fe4d27c8018ab70461f5499d8ec09b34df1ec5326c7c0686005511"
+            },
+            "output.json": {
+              "path": "qecc-syndromes/plus/output.json",
+              "sha256": "4248e988d7232f31bb423668731e3981f84d6af27d679c7d68a92d9162ac5646"
+            },
+            "projection.json": {
+              "path": "qecc-syndromes/plus/projection.json",
+              "sha256": "4248e988d7232f31bb423668731e3981f84d6af27d679c7d68a92d9162ac5646"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "qecc-idle",
+      "widths": "n >= 2 data qubits",
+      "targets": [
+        "idle",
+        "idle_stop"
+      ],
+      "note": "Select only the first syndrome wire, which is never acted on.",
+      "roles": [
+        "data",
+        "idle",
+        "idle_stop",
+        "syndrome",
+        "stop_syndrome"
+      ],
+      "role_symbols": {
+        "data": "wire",
+        "syndrome": "wire",
+        "stop_syndrome": "stop",
+        "idle": "wire",
+        "idle_stop": "stop"
+      },
+      "layout_edges": [
+        {
+          "data": 1
+        },
+        {
+          "idle": 2,
+          "idle_stop": 4
+        },
+        {
+          "data": 3
+        },
+        {
+          "syndrome": 2,
+          "stop_syndrome": 4
+        },
+        {
+          "data": 5
+        },
+        {
+          "syndrome": 6
+        },
+        {}
+      ],
+      "layout_accepting": [
+        6
+      ],
+      "color_map": {
+        "0": {
+          "role": "data",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "data",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "idle",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "idle",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "idle_stop",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "idle_stop",
+          "input_bit": 1
+        },
+        "6": {
+          "role": "syndrome",
+          "input_bit": 0
+        },
+        "7": {
+          "role": "syndrome",
+          "input_bit": 1
+        },
+        "8": {
+          "role": "stop_syndrome",
+          "input_bit": 0
+        },
+        "9": {
+          "role": "stop_syndrome",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": true,
+      "expected_dirty": true,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "qecc-idle/clean/input.json",
+              "sha256": "8d688b77d8659ab77607d91ecb04a9fe47b68d7ad33a8e9561c3fe446e61e3f6"
+            },
+            "output.json": {
+              "path": "qecc-idle/clean/output.json",
+              "sha256": "2c398a239a33b1aa3d8e5906da14b8897dec3024c2c8e4354174f6c8b3569ef7"
+            },
+            "projection.json": {
+              "path": "qecc-idle/clean/projection.json",
+              "sha256": "2c398a239a33b1aa3d8e5906da14b8897dec3024c2c8e4354174f6c8b3569ef7"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "qecc-idle/basis/input.json",
+              "sha256": "a06fba20ef59921d999be7d1f90048d1abd7bca22b570b8ae11014dbb8f0b009"
+            },
+            "output.json": {
+              "path": "qecc-idle/basis/output.json",
+              "sha256": "d0eda0333ac59b7d24ec81e4fc10aa8b30db2e2cc2aed9247ce1a0739820f3de"
+            },
+            "projection.json": {
+              "path": "qecc-idle/basis/projection.json",
+              "sha256": "d0eda0333ac59b7d24ec81e4fc10aa8b30db2e2cc2aed9247ce1a0739820f3de"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": true,
+          "files": {
+            "input.json": {
+              "path": "qecc-idle/plus/input.json",
+              "sha256": "c8d2c7778e5e5e58ede8f7fd2c4774574581fd9e8683bce0dd5e81752c541f6f"
+            },
+            "output.json": {
+              "path": "qecc-idle/plus/output.json",
+              "sha256": "2c398a239a33b1aa3d8e5906da14b8897dec3024c2c8e4354174f6c8b3569ef7"
+            },
+            "projection.json": {
+              "path": "qecc-idle/plus/projection.json",
+              "sha256": "2c398a239a33b1aa3d8e5906da14b8897dec3024c2c8e4354174f6c8b3569ef7"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "heisenberg-sweeps",
+      "widths": "n >= 2 spins",
+      "targets": [
+        "endpoint"
+      ],
+      "note": "One artifact Trotter round. No workspace is declared, so the endpoint is a negative control.",
+      "roles": [
+        "spin",
+        "stop",
+        "endpoint"
+      ],
+      "role_symbols": {
+        "spin": "wire",
+        "stop": "stop",
+        "endpoint": "wire"
+      },
+      "layout_edges": [
+        {
+          "spin": 0,
+          "stop": 1
+        },
+        {
+          "endpoint": 2
+        },
+        {}
+      ],
+      "layout_accepting": [
+        2
+      ],
+      "color_map": {
+        "0": {
+          "role": "spin",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "spin",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "stop",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "stop",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "endpoint",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "endpoint",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": false,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-sweeps/clean/input.json",
+              "sha256": "fe4c07ec961fceadf706663e6b1e1e28b0ebae8830560e3ffd91b590cd143d52"
+            },
+            "output.json": {
+              "path": "heisenberg-sweeps/clean/output.json",
+              "sha256": "48205de1b67666a45ef1c7e1320fefbe6328cb1abc271f325fad3c010024f5fd"
+            },
+            "projection.json": {
+              "path": "heisenberg-sweeps/clean/projection.json",
+              "sha256": "62c100ab9de769ef08ced9f0f2dd139e15b82479bb8a92e4209bd6c485188310"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-sweeps/basis/input.json",
+              "sha256": "31f552a18644b84ec58ef8e0f17204fc2a907afe3d26823903575d7c6f51de84"
+            },
+            "output.json": {
+              "path": "heisenberg-sweeps/basis/output.json",
+              "sha256": "4cf5ee5684275e8370bbf5c8fa5aae6ac61ab9ff52047baa38574a48a5e45068"
+            },
+            "projection.json": {
+              "path": "heisenberg-sweeps/basis/projection.json",
+              "sha256": "ccbdc61af0ca2e7b96d31ad852654953534809e8b6ba57eca792de83cc9f2280"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-sweeps/plus/input.json",
+              "sha256": "f9f7526f11ad15b69a5ca011e4631e5ae6444ad2ef1afdecc905478cafe0f5bd"
+            },
+            "output.json": {
+              "path": "heisenberg-sweeps/plus/output.json",
+              "sha256": "7422932719bd262d4ee92f139295b779f3ec0e0fb7a484abac2f28106173f9dd"
+            },
+            "projection.json": {
+              "path": "heisenberg-sweeps/plus/projection.json",
+              "sha256": "0330f859e9e3f6759d7a807141c41b785cd0e3537dc7cde6a897c75bd2dc9a22"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "case": "heisenberg-rewritten",
+      "widths": "n >= 2 spins",
+      "targets": [
+        "endpoint"
+      ],
+      "note": "The optimized artifact circuit has the same candidate endpoint.",
+      "roles": [
+        "spin",
+        "stop",
+        "endpoint"
+      ],
+      "role_symbols": {
+        "spin": "wire",
+        "stop": "stop",
+        "endpoint": "wire"
+      },
+      "layout_edges": [
+        {
+          "spin": 0,
+          "stop": 1
+        },
+        {
+          "endpoint": 2
+        },
+        {}
+      ],
+      "layout_accepting": [
+        2
+      ],
+      "color_map": {
+        "0": {
+          "role": "spin",
+          "input_bit": 0
+        },
+        "1": {
+          "role": "spin",
+          "input_bit": 1
+        },
+        "2": {
+          "role": "stop",
+          "input_bit": 0
+        },
+        "3": {
+          "role": "stop",
+          "input_bit": 1
+        },
+        "4": {
+          "role": "endpoint",
+          "input_bit": 0
+        },
+        "5": {
+          "role": "endpoint",
+          "input_bit": 1
+        }
+      },
+      "expected_clean": false,
+      "expected_dirty": false,
+      "checks": [
+        {
+          "mode": "clean",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-rewritten/clean/input.json",
+              "sha256": "fe4c07ec961fceadf706663e6b1e1e28b0ebae8830560e3ffd91b590cd143d52"
+            },
+            "output.json": {
+              "path": "heisenberg-rewritten/clean/output.json",
+              "sha256": "48205de1b67666a45ef1c7e1320fefbe6328cb1abc271f325fad3c010024f5fd"
+            },
+            "projection.json": {
+              "path": "heisenberg-rewritten/clean/projection.json",
+              "sha256": "62c100ab9de769ef08ced9f0f2dd139e15b82479bb8a92e4209bd6c485188310"
+            }
+          }
+        },
+        {
+          "mode": "basis",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-rewritten/basis/input.json",
+              "sha256": "31f552a18644b84ec58ef8e0f17204fc2a907afe3d26823903575d7c6f51de84"
+            },
+            "output.json": {
+              "path": "heisenberg-rewritten/basis/output.json",
+              "sha256": "4cf5ee5684275e8370bbf5c8fa5aae6ac61ab9ff52047baa38574a48a5e45068"
+            },
+            "projection.json": {
+              "path": "heisenberg-rewritten/basis/projection.json",
+              "sha256": "ccbdc61af0ca2e7b96d31ad852654953534809e8b6ba57eca792de83cc9f2280"
+            }
+          }
+        },
+        {
+          "mode": "plus",
+          "holds": false,
+          "files": {
+            "input.json": {
+              "path": "heisenberg-rewritten/plus/input.json",
+              "sha256": "f9f7526f11ad15b69a5ca011e4631e5ae6444ad2ef1afdecc905478cafe0f5bd"
+            },
+            "output.json": {
+              "path": "heisenberg-rewritten/plus/output.json",
+              "sha256": "7422932719bd262d4ee92f139295b779f3ec0e0fb7a484abac2f28106173f9dd"
+            },
+            "projection.json": {
+              "path": "heisenberg-rewritten/plus/projection.json",
+              "sha256": "0330f859e9e3f6759d7a807141c41b785cd0e3537dc7cde6a897c75bd2dc9a22"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

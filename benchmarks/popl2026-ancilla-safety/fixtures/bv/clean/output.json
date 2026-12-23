@@ -1,0 +1,1 @@
+{"states": 2, "root": 0, "leaves": [1], "transitions": [{"state": 0, "symbol": "ancilla", "color": 2, "left": [[1, 1]], "right": [[1, 0]]}, {"state": 0, "symbol": "work", "color": 0, "left": [[0, 1]], "right": [[0, 0]]}, {"state": 0, "symbol": "work", "color": 1, "left": [[0, 0]], "right": [[0, 1]]}]}

@@ -27,6 +27,8 @@ AUTOQ_OPTIONS = {
     "autoq-clean": (),
     "autoq-single": ("--dirty-method", "single", "--decompose-dirty-shift"),
     "autoq-single-p": ("--dirty-method", "single"),
+    "autoq-two": ("--dirty-method", "two"),
+    "autoq-two-selector": ("--dirty-method", "two-selector"),
     "autoq-2m": ("--dirty-method", "2m"),
 }
 MODES = {"dirty": (*SINGLE_DIRTY, "autoq-2m", "qcec", "quokka"),
@@ -257,7 +259,8 @@ def command_for(args, case, property_name, method):
             command.extend(("--clean", ",".join(f"q[{wire}]" for wire in case["clean"])))
         return command
     return [sys.executable, str(SUITE / "baseline.py"), method, case["path"],
-            json.dumps(case["targets"]), property_name, str(args.gpmc), str(args.timeout)]
+            json.dumps(case["targets"]), property_name, str(args.gpmc), str(args.timeout),
+            json.dumps(case.get("clean", []))]
 
 
 def measure(args, case, property_name, method, repetition, logs):
@@ -267,11 +270,19 @@ def measure(args, case, property_name, method, repetition, logs):
     wall, code, state = timed_process(command, args, stdout, stderr)
     phase, legs = parse_events(stdout)
     error = stderr.read_text(errors="replace")[-2200:]
-    expected_legs = 1 if method in SINGLE_DIRTY or property_name == "clean" else 2 * len(case["targets"])
+    if method in (*SINGLE_DIRTY, "autoq-two-selector") or property_name == "clean":
+        expected_legs = 1
+    elif method == "autoq-two":
+        expected_legs = 2
+    else:
+        expected_legs = 2 * len(case["targets"])
+    if method == "qcec" and case.get("clean"):
+        expected_legs += 1
     checks = [leg["pass"] for leg in legs]
     complete = len(checks) == expected_legs and None not in checks
     binary = "unsafe" if False in checks else "safe" if complete else None
-    diagnosis = DIAGNOSIS[tuple(checks)] if complete and len(checks) == 2 and property_name == "dirty" else None
+    diagnosis = (DIAGNOSIS[tuple(checks)] if complete and len(checks) == 2
+                 and property_name == "dirty" and method != "autoq-two" else None)
     status = state["cap"]
     if status is None:
         if code:

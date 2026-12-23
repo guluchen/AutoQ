@@ -306,6 +306,60 @@ void for_each_dirty_check(const std::string& filename, const std::vector<std::st
     }
 }
 
+std::pair<AncillaCheck, AncillaCheck> make_register_dirty_checks(
+    const std::string& filename, const std::vector<std::string>& clean,
+    const std::vector<std::string>& dirty) {
+    if (dirty.empty())
+        THROW_AUTOQ_ERROR("--dirty-method two requires at least one --dirty qubit.");
+    const auto circuit = read_circuit(filename);
+    auto [fixed_zero, dirty_wires] = read_selections(circuit, clean, dirty);
+    const auto header = "OPENQASM 2.0;\nqreg q[" + std::to_string(circuit.width) + "];\n";
+    AncillaCheck basis{header + circuit.body, fixed_zero, circuit.width};
+    basis.preserve_basis.resize(circuit.width);
+    std::string hadamards;
+    for (int wire : dirty_wires) {
+        basis.preserve_basis[wire] = true;
+        fixed_zero[wire] = true;
+        hadamards += gate("h", {wire});
+    }
+    AncillaCheck plus{header + hadamards + circuit.body + hadamards,
+                      std::move(fixed_zero), circuit.width};
+    return {std::move(basis), std::move(plus)};
+}
+
+AncillaCheck make_selector_dirty_check(const std::string& filename,
+                                       const std::vector<std::string>& clean,
+                                       const std::vector<std::string>& dirty) {
+    if (dirty.empty())
+        THROW_AUTOQ_ERROR("--dirty-method two-selector requires at least one --dirty qubit.");
+    const auto circuit = read_circuit(filename);
+    auto [fixed_zero, dirty_wires] = read_selections(circuit, clean, dirty);
+    if (circuit.width == std::numeric_limits<int>::max())
+        THROW_AUTOQ_ERROR("The ancilla check circuit is too wide.");
+
+    const int selector = circuit.width;
+    const int width = circuit.width + 1;
+    AncillaCheck check{"", std::vector<bool>(width), circuit.width};
+    check.basis_selector = selector;
+    check.wire_to_level.resize(width);
+    check.wire_to_level[selector] = 0;
+    check.fixed_zero[0] = true; // Temporary product specification for reordering.
+    check.preserve_basis.resize(width);
+    for (int wire = 0; wire < circuit.width; ++wire) {
+        check.wire_to_level[wire] = wire + 1;
+        check.fixed_zero[wire + 1] = fixed_zero[wire];
+    }
+
+    std::string hadamards;
+    for (int wire : dirty_wires) {
+        check.preserve_basis[wire + 1] = true;
+        hadamards += gate("ch", {selector, wire});
+    }
+    check.circuit = "OPENQASM 2.0;\nqreg q[" + std::to_string(width) + "];\n"
+        + hadamards + circuit.body + hadamards;
+    return check;
+}
+
 AncillaRegisterCheck make_ancilla_register_check(const std::string& filename,
                                                 const std::string& register_name) {
     const auto circuit = read_circuit(filename);

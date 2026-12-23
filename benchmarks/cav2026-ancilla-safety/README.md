@@ -1,5 +1,28 @@
 # CAV 2026 ancilla safety benchmarks
 
+## Single-target and full-register comparison
+
+`compare_full_register.py` runs RQ1 on the 57 distinct circuits (using the
+same nine rotation-adjusted variants where applicable) and RQ2 on every one
+of the 51 circuits with a dedicated `anc` register. RQ2 checks the entire
+register. It compares AutoQ Single, Two, Two-Selector and 2m against serial
+QCEC and Quokka#, including clean checks for RQ1. The default budget is 600
+seconds and 12 GiB per attempt, with one measurement per configuration.
+For RQ2, larger instances are marked NR after the first resource limit for
+each method and family. The driver generates CSV, Markdown and LaTeX tables
+from the new measurements.
+
+```sh
+python3 benchmarks/cav2026-ancilla-safety/compare_full_register.py \
+  --autoq build/cli/autoq --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc" \
+  --output-dir build/full-register-comparison --timeout 600
+```
+
+Use `--suite rq1` or `--suite rq2` for an individual experiment, `--smoke`
+for a quick check, and `--resume` with the same inputs and tool versions to
+continue an interrupted run.
+
 The suite contains 57 byte-identical original OpenQASM 2.0 circuits from *Formal Verification of Quantum Ancilla Safety*. It uses all 51 Appendix Table 3 cases and six Bridge error cases from Table 1. The manifest preserves the original case IDs, aliases, targets, gate and qubit counts, expected verdicts, and Git blob and SHA-256 hashes. [Case manifest](manifest.json) · [Paper](https://doi.org/10.1007/978-3-032-32537-2_16)
 
 ## Suites
@@ -48,6 +71,19 @@ The MCX checks above should pass. The two `single` commands use one entailment a
 The cross-tool evaluation used a 180-second wall-clock budget and a sampled 12 GiB process-tree memory cap per case and method. The original artifact's limits remain recorded in the original case metadata.
 
 ## Rerun the evaluation and generate the tables
+
+### Compare the three AutoQ dirty-check strategies
+
+Build AutoQ, then run the AutoQ-only comparison from the repository root:
+
+```bash
+python3 -B benchmarks/cav2026-ancilla-safety/compare_dirty_methods.py \
+  --output-dir build/dirty-method-comparison
+```
+
+This reruns the direct-shift single-entailment method, the new two register-wide entailments (`--dirty-method two`), and the per-wire `2m` method. It includes all CAV originals, rotation variants, multi-target configurations, synthetic large-dirty cases and repaired AutoQ `Grover/04` through `Grover/17`. The defaults are 180 seconds for CAV and synthetic cases, 600 seconds for the AutoQ Grover series and 12 GiB of sampled process-tree RSS per attempt. Use `--suite multi` for only the CAV and synthetic cases with two or more dirty targets, `--suite cav` or `--suite grover` for one part, `--grover-range 4 12` for a smaller Grover range, or `--smoke` for a quick check. Use `--resume` with matching options and executable to continue an interrupted run.
+
+The output directory contains `REPORT.md`, `measurements.csv`, `attempts.jsonl`, `summary.json`, metadata and per-attempt logs. The logs and JSONL record the two new obligations separately as `Z-all` and `X-all`.
 
 ### Set up the tools
 
@@ -117,6 +153,38 @@ GPMC is Quokka#'s solver, not QCEC. The runner can find an installed Quokka# pac
 The synthetic cases come from the [dirty-shift benchmark driver](../../tools/benchmark_dirty_shift.py). They add 30 first-sweep attempts beyond the 633 cross-tool attempts when all tools are installed. They compare just the two AutoQ single-check variants on the same qubit order. Both MCX variants include a separate clean target; the phase-leak circuits are expected to fail the joint check.
 
 The output directory contains `ancilla-benchmark-tables.tex`, `multi-target-ancilla-table.tex` (including the separate larger-set table), the newly measured `attempts.jsonl`, `grover-round-profile.json`, the tool and input metadata, and per-attempt logs. Add `--pdf` to compile both PDFs with Tectonic. Use `--smoke` with a separate output directory to test the entire pipeline on a small subset. Use `--resume` with the same scripts, inputs, options, and output directory to skip recorded attempts. Use a fresh directory for an independent run or when upgrading from an earlier benchmark suite.
+
+### Compare the one-, two-, and 2m-entailment methods with external baselines
+
+Use `compare_dirty_methods.py` to measure the three AutoQ variants and
+`compare_external_baselines.py` to measure QCEC and Quokka# on the same
+33 multi-target configurations (21 CAV circuits and 12 synthetic cases).
+Run each command from the AutoQ repository root after the dependency setup above.
+
+```bash
+python3 benchmarks/cav2026-ancilla-safety/compare_dirty_methods.py \
+  --suite multi --output-dir build/dirty-method-multi-comparison
+python3 benchmarks/cav2026-ancilla-safety/compare_external_baselines.py \
+  --suite multi --output-dir build/dirty-method-multi-baselines \
+  --quokka "$artifact/quokka_sharp" \
+  --gpmc "$artifact/third_party/GPMC/bin/gpmc"
+```
+
+Both runners use a 180-second shared deadline and 12 GiB RSS cap by default.
+To reproduce the 14-size AutoQ Grover comparison, use `--suite grover`,
+`--repetitions 1`, and a fresh output directory for each runner. For the
+external baseline runner, also add `--timeout 600`. The mixed clean/dirty
+synthetic cases constrain the clean wires to zero in Quokka#'s pre- and
+postconditions. QCEC checks preservation of the clean-zero subspace and
+conjugates by each dirty Pauli conditioned on that subspace.
+The external Grover scaling runner stops each method at its first resource
+limit. Larger sizes are not run for that method. Pass `--keep-going` to
+measure every size even after a resource limit.
+
+Both runners save the raw attempts, including the target lists, circuit
+hashes, resource limits, completed obligations and wall times. The external
+baseline runner optionally accepts `--method qcec` or `--method quokka`
+to run each tool separately.
 
 ## Provenance
 
