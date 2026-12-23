@@ -13,7 +13,6 @@ DIRTY_METHODS = ('autoq-single-p', 'autoq-two', 'autoq-two-selector', 'autoq-2m'
 RQ1_COLUMNS = (('clean', 'autoq-clean'), *(('dirty', m) for m in DIRTY_METHODS[:4]),
                ('clean', 'qcec'), ('dirty', 'qcec'), ('clean', 'quokka'), ('dirty', 'quokka'))
 RQ2_COLUMNS = tuple(('dirty', method) for method in DIRTY_METHODS)
-LIMITS = {'timeout', 'memory_limit'}
 LABELS = {'autoq-clean': 'AutoQ clean', 'autoq-single-p': 'Single', 'autoq-two': 'Two',
           'autoq-two-selector': 'Two-Sel.', 'autoq-2m': '2m', 'qcec': 'QCEC', 'quokka': 'Quokka#'}
 
@@ -147,25 +146,16 @@ def main():
         for line in history.read_text().splitlines():
             r = json.loads(line)
             records[r['case'], r['property'], r['method']] = r
-    stopped = set()
     report(out, selected, records)
     with history.open('a', buffering=1) as stream:
         for c in selected:
             for prop, method in RQ1_COLUMNS if c['suite'] == 'rq1' else RQ2_COLUMNS:
                 key = c['id'], prop, method
-                family_method = c['family'], method
                 if key in records:
-                    if c['suite'] == 'rq2' and records[key]['status'] in LIMITS:
-                        stopped.add(family_method)
                     continue
-                if c['suite'] == 'rq2' and family_method in stopped:
-                    r = dict(case=c['id'], property=prop, method=method, status='not_run')
-                else:
-                    print('START', *key, flush=True)
-                    r = measure(args, c, prop, method, 1, logs)
-                    print('END', *key, r['status'], f"{r['wall_s']:.6f}", flush=True)
-                    if c['suite'] == 'rq2' and r['status'] in LIMITS:
-                        stopped.add(family_method)
+                print('START', *key, flush=True)
+                r = measure(args, c, prop, method, 1, logs)
+                print('END', *key, r['status'], f"{r['wall_s']:.6f}", flush=True)
                 records[key] = r
                 stream.write(json.dumps(r) + '\n')
                 report(out, selected, records)

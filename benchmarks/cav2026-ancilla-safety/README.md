@@ -8,8 +8,8 @@ of the 51 circuits with a dedicated `anc` register. RQ2 checks the entire
 register. It compares AutoQ Single, Two, Two-Selector and 2m against serial
 QCEC and Quokka#, including clean checks for RQ1. The default budget is 600
 seconds and 12 GiB per attempt, with one measurement per configuration.
-For RQ2, larger instances are marked NR after the first resource limit for
-each method and family. The driver generates CSV, Markdown and LaTeX tables
+Every selected circuit is attempted by every applicable method, even after
+a smaller instance reaches a resource limit. The driver generates CSV, Markdown and LaTeX tables
 from the new measurements.
 
 ```sh
