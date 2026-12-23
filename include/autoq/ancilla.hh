@@ -2,6 +2,7 @@
 #define AUTOQ_ANCILLA_HH
 
 #include <functional>
+#include <iosfwd>
 #include <optional>
 #include <string>
 #include <utility>
@@ -48,6 +49,12 @@ AncillaCheck make_ancilla_check(const std::string& filename,
 void for_each_dirty_check(const std::string& filename, const std::vector<std::string>& clean,
                           const std::vector<std::string>& dirty,
                           const std::function<void(AncillaCheck, const std::string&, bool)>& visit);
+
+// Losslessly compact product pre/post graphs for all 2m checks. Each target's
+// Z and X checks share the same specifications and wire ordering.
+void write_2m_specification_pack(std::ostream& output, const std::string& filename,
+                                 const std::vector<std::string>& clean,
+                                 const std::vector<std::string>& dirty, bool no_reorder);
 
 // Check the entire dirty register in the computational basis and in |+...+>.
 std::pair<AncillaCheck, AncillaCheck> make_register_dirty_checks(

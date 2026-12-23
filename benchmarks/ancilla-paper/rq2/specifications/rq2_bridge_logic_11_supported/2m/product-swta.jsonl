@@ -1,0 +1,6 @@
+{"format":"autoq-product-swta-pack-v1","qubits":11,"check_count":10,"basis":["Z","X"],"root":0}
+{"target":"anc[0]","target_wire":0,"checks":[1,2],"fixed_zero_levels":[1],"wire_to_level_runs":[[1,2,5],[0,2,6]]}
+{"target":"anc[1]","target_wire":1,"checks":[3,4],"fixed_zero_levels":[3],"wire_to_level_runs":[[1,2,5],[0,2,6]]}
+{"target":"anc[2]","target_wire":2,"checks":[5,6],"fixed_zero_levels":[5],"wire_to_level_runs":[[1,2,5],[0,2,6]]}
+{"target":"anc[3]","target_wire":3,"checks":[7,8],"fixed_zero_levels":[7],"wire_to_level_runs":[[1,2,5],[0,2,6]]}
+{"target":"anc[4]","target_wire":4,"checks":[9,10],"fixed_zero_levels":[9],"wire_to_level_runs":[[1,2,5],[0,2,6]]}

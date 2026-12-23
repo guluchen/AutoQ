@@ -1,0 +1,77 @@
+{
+  "suite": "rq1",
+  "selection": "smallest total qubit count per family",
+  "autoq_binary_sha256": "34410fd4f7341847556163af726c5fc711f0ebadc4644b0700496f63c3302005",
+  "cases": [
+    {
+      "case": "rq1_appendix_identity_5_supported",
+      "family": "Identity Random Circuit",
+      "total_qubits": 5,
+      "index": "rq1_appendix_identity_5_supported/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_grover_7",
+      "family": "Grover",
+      "total_qubits": 7,
+      "index": "rq1_appendix_grover_7/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_reqomp_11",
+      "family": "Reqomp-MCX",
+      "total_qubits": 11,
+      "index": "rq1_appendix_reqomp_11/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_bridge_logic_11_supported",
+      "family": "Bridge Logic Error",
+      "total_qubits": 11,
+      "index": "rq1_bridge_logic_11_supported/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_bridge_phase_11_supported",
+      "family": "Bridge Phase Error",
+      "total_qubits": 11,
+      "index": "rq1_bridge_phase_11_supported/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_adder_13",
+      "family": "Adder",
+      "total_qubits": 13,
+      "index": "rq1_appendix_adder_13/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_random_30",
+      "family": "Random Circuit",
+      "total_qubits": 30,
+      "index": "rq1_appendix_random_30/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "total_qubits": 99,
+      "index": "rq1_appendix_grover_r1_99/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_mcx_199",
+      "family": "MCX",
+      "total_qubits": 199,
+      "index": "rq1_appendix_mcx_199/index.json",
+      "checks": 7
+    },
+    {
+      "case": "rq1_appendix_bridge_1399",
+      "family": "Bridge GHZ",
+      "total_qubits": 1399,
+      "index": "rq1_appendix_bridge_1399/index.json",
+      "checks": 7
+    }
+  ]
+}

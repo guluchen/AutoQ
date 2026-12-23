@@ -372,7 +372,22 @@ static void run_verification(const std::string& pre, const std::string& post, co
 static void run_ancilla_verification(const std::string& circuit, const std::vector<std::string>& clean,
                                      const std::vector<std::string>& dirty, bool lsta, bool no_reorder,
                                      const std::string& dirty_method, bool decompose_shift, bool json_stats,
+                                     bool dump_only, bool compact_2m,
                                      const ParameterMap& params, const chrono::steady_clock::time_point& start) {
+    if (compact_2m) {
+        if (dirty_method != "2m") THROW_AUTOQ_ERROR("--compact-2m requires --dirty-method 2m.");
+        const std::filesystem::path directory(params.at(kDumpSwtaOption));
+        std::filesystem::create_directories(directory);
+        const auto path = directory / "product-swta.jsonl";
+        if (std::filesystem::exists(path))
+            THROW_AUTOQ_ERROR("SWTA specification pack already exists: " + path.string());
+        std::ofstream output(path);
+        AUTOQ::write_2m_specification_pack(output, circuit, clean, dirty, no_reorder);
+        output.close();
+        if (!output) THROW_AUTOQ_ERROR("Failed to finish writing the compact 2m specification pack.");
+        std::cout << "Exported " << 2 * dirty.size() << " SWTA specifications.\n";
+        return;
+    }
     auto seconds = [](auto duration) { return chrono::duration<double>(duration).count(); };
     auto phase = [&](const char* name, const char* basis, const std::string& target) {
         if (json_stats)
@@ -428,6 +443,7 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
         if (const auto dump = params.find(kDumpSwtaOption); dump != params.end())
             dump_swta_specifications(dump->second, ++check_index, pre, post, wire_to_level,
                                      check.original_width, basis, target);
+        if (dump_only) return;
         std::unique_ptr<AUTOQ::WeightedAutomata> weighted;
         if (!lsta)
             weighted = std::make_unique<AUTOQ::WeightedAutomata>(pre);
@@ -494,7 +510,10 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
                   dirty.size() == 1 ? dirty.front() : clean.size() == 1 && dirty.empty() ? clean.front() : "",
                   dirty.empty() ? "Z" : "joint");
     }
-    print_verification_result(qubits, gates, holds, start);
+    if (dump_only)
+        std::cout << "Exported " << check_index << " SWTA specifications.\n";
+    else
+        print_verification_result(qubits, gates, holds, start);
 }
 
 static void classify_ancilla_register(const std::string& circuit, const std::string& register_name,
@@ -616,6 +635,7 @@ try {
     std::string register_name;
     bool decompose_shift = false;
     bool ancilla_stats = false;
+    bool dump_only = false, compact_2m = false;
     CLI::App* ancilla = app.add_subcommand("ancilla", "Check clean and dirty ancilla restoration.");
     ancilla->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
     auto* clean_option = ancilla->add_option("--clean", clean, "Comma-separated clean qubits. Use zero-based indices or register references.")
@@ -632,6 +652,10 @@ try {
     auto* ancilla_dump_option = ancilla->add_option("--dump-swta", dump_swta,
         "Write each entailment's precondition and postcondition SWTA JSON files to a separate check directory.")
         ->excludes(ancilla_lsta_option);
+    auto* dump_only_option = ancilla->add_flag("--dump-swta-only", dump_only,
+        "Generate all specifications without executing the circuit.")->needs(ancilla_dump_option);
+    ancilla->add_flag("--compact-2m", compact_2m,
+        "Write an exact compact 2m product SWTA specification pack.")->needs(dump_only_option);
     ancilla->add_option("--classify-register", register_name, "Classify every qubit in this QASM quantum register with SWTA.")
         ->excludes(clean_option)->excludes(dirty_option)->excludes(dirty_method_option)
         ->excludes(ancilla_lsta_option)->excludes(decompose_shift_option)->excludes(ancilla_dump_option);
@@ -691,7 +715,7 @@ try {
     } else if (ancilla->parsed()) {
         if (register_name.empty())
             run_ancilla_verification(circuit, clean, dirty, lsta, no_reorder, dirty_method,
-                                     decompose_shift, ancilla_stats, params, start);
+                                     decompose_shift, ancilla_stats, dump_only, compact_2m, params, start);
         else
             classify_ancilla_register(circuit, register_name, params, ancilla_stats);
     } else if (equivalence_checking->parsed()) {

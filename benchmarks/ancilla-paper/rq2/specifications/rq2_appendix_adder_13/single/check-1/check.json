@@ -1,0 +1,6 @@
+{
+  "basis": "joint",
+  "target": "",
+  "original_qubits": 13,
+  "wire_to_level": [7, 6, 5, 4, 3, 2, 12, 11, 10, 9, 8, 14, 13, 0, 1]
+}

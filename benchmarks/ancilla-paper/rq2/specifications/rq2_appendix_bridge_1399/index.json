@@ -1,0 +1,30 @@
+{
+  "case": "rq2_appendix_bridge_1399",
+  "family": "Bridge GHZ",
+  "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n700_total1399.qasm",
+  "sha256": "ffce9d0301fcdf4da5f61295ea0f647fce225f155a8e63bb6511b55d7a58d13d",
+  "total_qubits": 1399,
+  "methods": {
+    "single": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "two": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    },
+    "two-selector": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "2m": {
+      "checks": 1398,
+      "format": "autoq-product-swta-pack-v1",
+      "file": "product-swta.jsonl",
+      "sha256": "03deeb9c0143aec317a266560dedac2357f52b09305a2889ba2e89de885588d7"
+    }
+  }
+}

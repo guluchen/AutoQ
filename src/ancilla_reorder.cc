@@ -204,6 +204,24 @@ std::pair<std::uint64_t, int> score(const std::vector<std::vector<int>>& gates,
     return {sum, widest};
 }
 
+void consider_orders(const std::vector<std::vector<int>>& gates, const std::vector<bool>& pinned,
+                     std::vector<int>& best, std::pair<std::uint64_t, int>& best_score) {
+    auto movable = cuthill_mckee(gates, pinned);
+    for (bool reverse : {false, true}) {
+        if (reverse) std::reverse(movable.begin(), movable.end());
+        std::vector<int> candidate(pinned.size());
+        std::iota(candidate.begin(), candidate.end(), 0);
+        auto next = movable.begin();
+        for (std::size_t level = 0; level < pinned.size(); ++level)
+            if (!pinned[level]) candidate[level] = *next++;
+        const auto candidate_score = score(gates, inverse(candidate));
+        if (candidate_score < best_score) {
+            best_score = candidate_score;
+            best = std::move(candidate);
+        }
+    }
+}
+
 } // namespace
 
 std::pair<ConcreteAutomata, ConcreteAutomata> make_ancilla_specifications(
@@ -366,23 +384,8 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
     for (int level = 0; level < width; ++level)
         fixed[level] = fixed[level] || ((!(*pre_layout)[level][left] || !(*pre_layout)[level][right])
             && !(*post_layout)[level][both]);
-    for (const auto& pinned : {required_pins, fixed}) {
-        auto movable = cuthill_mckee(*gates, pinned);
-        for (bool reverse : {false, true}) {
-            if (reverse)
-                std::reverse(movable.begin(), movable.end());
-            auto candidate = identity;
-            auto next = movable.begin();
-            for (int level = 0; level < width; ++level)
-                if (!pinned[level])
-                    candidate[level] = *next++;
-            const auto candidate_score = score(*gates, inverse(candidate));
-            if (candidate_score < best_score) {
-                best_score = candidate_score;
-                best = std::move(candidate);
-            }
-        }
-    }
+    for (const auto& pinned : {required_pins, fixed})
+        consider_orders(*gates, pinned, best, best_score);
     if (best != identity) {
         const auto old_to_new = inverse(best);
         if (wire_to_level.empty())
@@ -393,6 +396,26 @@ std::optional<std::pair<std::uint64_t, std::uint64_t>> reorder_ancilla_check(
         post = make_specification(*post_layout, best, true);
     }
     return std::pair{original.first, best_score.first};
+}
+
+void for_each_2m_order(std::istream& circuit, const std::vector<bool>& clean,
+                       const std::vector<int>& dirty, bool no_reorder,
+                       const std::function<void(std::size_t, const std::vector<int>&)>& visit) {
+    std::vector<int> identity(clean.size());
+    std::iota(identity.begin(), identity.end(), 0);
+    const auto gates = no_reorder ? std::nullopt : read_straight_line_interactions(circuit, identity);
+    auto base = identity;
+    auto base_score = gates ? score(*gates, identity) : std::pair<std::uint64_t, int>{};
+    if (gates) consider_orders(*gates, std::vector<bool>(clean.size()), base, base_score);
+    auto fixed = clean;
+    for (std::size_t i = 0; i < dirty.size(); ++i) {
+        auto best = base;
+        auto best_score = base_score;
+        fixed[dirty[i]] = true;
+        if (gates) consider_orders(*gates, fixed, best, best_score);
+        fixed[dirty[i]] = false;
+        visit(i, best == identity ? std::vector<int>{} : inverse(best));
+    }
 }
 
 } // namespace AUTOQ

@@ -1,0 +1,30 @@
+{
+  "case": "rq2_appendix_reqomp_11",
+  "family": "Reqomp-MCX",
+  "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+  "sha256": "58d3df429b5bbae473040804dda7705fe1408273a4b1cc5b6b5f043908901435",
+  "total_qubits": 11,
+  "methods": {
+    "single": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "two": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    },
+    "two-selector": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "2m": {
+      "checks": 8,
+      "format": "autoq-product-swta-pack-v1",
+      "file": "product-swta.jsonl",
+      "sha256": "c2a1af20965de36d48af98387702524e802d8417f423f277d77bf9a11607a849"
+    }
+  }
+}

@@ -124,6 +124,14 @@ each run. In `check.json`, `wire_to_level` maps original and wrapper wire indice
 to zero-based automaton levels, with an empty mapping denoting the identity.
 The export is available for the concrete SWTA backend.
 
+For `autoq ancilla`, add `--dump-swta-only` to generate all the specifications
+without circuit execution or entailment. This also produces the obligations
+that would otherwise have followed a timed-out check. For a large `2m` check,
+add `--compact-2m` to represent its product specifications losslessly in one
+`product-swta.jsonl` file. The [paper export guide](benchmarks/ancilla-paper/README.md#inspect-the-fixed-width-specifications)
+shows how to generate and materialize individual pre/post SWTA pairs from a
+benchmark case ID.
+
 The `autoq-bounded-swta-v1` JSON format records a fixed-width SWTA's state count,
 unit-weight root states, qubit count, and transitions. State IDs are zero-based;
 `level` is one-based, with `qubits + 1` denoting colored leaf transitions.

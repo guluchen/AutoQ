@@ -1,0 +1,34 @@
+{
+  "case": "rq1_appendix_mcx_199",
+  "family": "MCX",
+  "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n100_total199.qasm",
+  "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43",
+  "total_qubits": 199,
+  "methods": {
+    "clean": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "single": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "two": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    },
+    "two-selector": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "2m": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    }
+  }
+}

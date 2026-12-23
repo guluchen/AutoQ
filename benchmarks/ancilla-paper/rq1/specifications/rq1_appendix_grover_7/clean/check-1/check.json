@@ -1,0 +1,6 @@
+{
+  "basis": "Z",
+  "target": "anc[0]",
+  "original_qubits": 7,
+  "wire_to_level": [2, 4, 0, 1, 3, 5, 6]
+}

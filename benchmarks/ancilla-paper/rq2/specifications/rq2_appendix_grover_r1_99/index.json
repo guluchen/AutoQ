@@ -1,0 +1,30 @@
+{
+  "case": "rq2_appendix_grover_r1_99",
+  "family": "Grover_r1",
+  "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+  "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026",
+  "total_qubits": 99,
+  "methods": {
+    "single": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "two": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    },
+    "two-selector": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "2m": {
+      "checks": 96,
+      "format": "autoq-product-swta-pack-v1",
+      "file": "product-swta.jsonl",
+      "sha256": "d8adb0f20f6f7e5ec76269f7e816d23ae34790b93803d963f1d76d1c0626624c"
+    }
+  }
+}

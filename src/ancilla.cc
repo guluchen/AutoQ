@@ -1,4 +1,5 @@
 #include "autoq/ancilla.hh"
+#include "autoq/ancilla_reorder.hh"
 #include "autoq/error.hh"
 #include "autoq/util/string.hh"
 #include "autoq/weighted.hh"
@@ -6,6 +7,7 @@
 #include <algorithm>
 #include <charconv>
 #include <fstream>
+#include <iomanip>
 #include <initializer_list>
 #include <iterator>
 #include <limits>
@@ -304,6 +306,44 @@ void for_each_dirty_check(const std::string& filename, const std::vector<std::st
         visit({header + h + circuit.body + h, fixed_zero, circuit.width}, dirty[i], true);
         fixed_zero[wire] = false;
     }
+}
+
+void write_2m_specification_pack(std::ostream& output, const std::string& filename,
+                                 const std::vector<std::string>& clean,
+                                 const std::vector<std::string>& dirty, bool no_reorder) {
+    if (dirty.empty()) THROW_AUTOQ_ERROR("The 2m specification pack requires at least one dirty qubit.");
+    const auto circuit = read_circuit(filename);
+    const auto [fixed_zero, dirty_wires] = read_selections(circuit, clean, dirty);
+    std::vector<int> clean_wires;
+    for (int wire = 0; wire < circuit.width; ++wire)
+        if (fixed_zero[wire]) clean_wires.push_back(wire);
+    std::istringstream qasm("OPENQASM 2.0;\nqreg q[" + std::to_string(circuit.width) + "];\n" + circuit.body);
+    output << "{\"format\":\"autoq-product-swta-pack-v1\",\"qubits\":" << circuit.width
+           << ",\"check_count\":" << 2 * dirty_wires.size() << ",\"basis\":[\"Z\",\"X\"],\"root\":0}\n";
+    for_each_2m_order(qasm, fixed_zero, dirty_wires, no_reorder,
+        [&](std::size_t index, const std::vector<int>& mapping) {
+            auto level = [&](int wire) { return mapping.empty() ? wire : mapping[wire]; };
+            auto fixed = clean_wires;
+            fixed.push_back(dirty_wires[index]);
+            for (auto& wire : fixed) wire = level(wire);
+            std::sort(fixed.begin(), fixed.end());
+            output << "{\"target\":" << std::quoted(dirty[index]) << ",\"target_wire\":" << dirty_wires[index]
+                   << ",\"checks\":[" << 2 * index + 1 << ',' << 2 * index + 2 << "],\"fixed_zero_levels\":[";
+            for (std::size_t i = 0; i < fixed.size(); ++i) {
+                if (i) output << ',';
+                output << fixed[i];
+            }
+            output << "],\"wire_to_level_runs\":[";
+            for (std::size_t i = 0; i < mapping.size();) {
+                const auto first = i;
+                const int step = i + 1 < mapping.size() ? mapping[i + 1] - mapping[i] : 0;
+                while (++i < mapping.size() && mapping[i] - mapping[i - 1] == step) {}
+                if (first) output << ',';
+                output << '[' << mapping[first] << ',' << step << ',' << i - first << ']';
+            }
+            output << "]}\n";
+        });
+    if (!output) THROW_AUTOQ_ERROR("Failed to write the compact 2m SWTA specification pack.");
 }
 
 std::pair<AncillaCheck, AncillaCheck> make_register_dirty_checks(

@@ -1,0 +1,6 @@
+{
+  "basis": "Z-X-selector",
+  "target": "",
+  "original_qubits": 7,
+  "wire_to_level": [3, 5, 1, 2, 4, 6, 7, 0]
+}

@@ -218,6 +218,15 @@ BOOST_AUTO_TEST_CASE(cli_exports_each_swta_specification)
     BOOST_CHECK_MESSAGE(code == 0, result);
     BOOST_CHECK(fs::exists(root / "ver/check-1/pre.swta.json"));
     BOOST_CHECK(fs::exists(root / "ver/check-1/post.swta.json"));
+    const auto [pack_code, pack_result] = run_cli("ancilla \"" + fixture
+        + "\" --dirty 0,1 --dirty-method 2m --stats-json --dump-swta-only --compact-2m --dump-swta \""
+        + (root / "compact").string() + "\"");
+    BOOST_CHECK_MESSAGE(pack_code == 0, pack_result);
+    BOOST_CHECK(pack_result.find("Exported 4 SWTA specifications") != std::string::npos);
+    BOOST_CHECK(pack_result.find("BENCH_LEG") == std::string::npos);
+    const auto pack = read(root / "compact/product-swta.jsonl");
+    BOOST_CHECK(pack.find("\"checks\":[1,2]") != std::string::npos);
+    BOOST_CHECK(pack.find("\"checks\":[3,4]") != std::string::npos);
     fs::remove_all(root);
 }
 

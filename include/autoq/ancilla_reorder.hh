@@ -3,6 +3,7 @@
 
 #include "autoq/aut_description.hh"
 #include <cstdint>
+#include <functional>
 #include <optional>
 
 namespace AUTOQ {
@@ -34,6 +35,12 @@ ConcreteAutomata prohibit_joint_one(int width, int first, int second);
 // Reads interactions using the same QASM operands and level mapping as execution.
 std::optional<std::vector<std::vector<int>>> read_straight_line_interactions(
     std::istream& circuit, const std::vector<int>& wire_to_level);
+
+// The 2m checks differ only by the fixed target and single-qubit Hadamards.
+// Reuse their shared interaction graph and unpinned ordering candidates.
+void for_each_2m_order(std::istream& circuit, const std::vector<bool>& clean,
+                       const std::vector<int>& dirty, bool no_reorder,
+                       const std::function<void(std::size_t, const std::vector<int>&)>& visit);
 
 } // namespace AUTOQ
 

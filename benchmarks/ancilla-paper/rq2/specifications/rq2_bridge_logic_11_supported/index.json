@@ -1,0 +1,30 @@
+{
+  "case": "rq2_bridge_logic_11_supported",
+  "family": "Bridge Logic Error",
+  "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+  "sha256": "f4265c307103f469ddf292a7211b270cb19897dcc7e62ed11660531ba86b3340",
+  "total_qubits": 11,
+  "methods": {
+    "single": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "two": {
+      "checks": 2,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-2"
+    },
+    "two-selector": {
+      "checks": 1,
+      "format": "autoq-bounded-swta-v1",
+      "directories": "check-1 through check-1"
+    },
+    "2m": {
+      "checks": 10,
+      "format": "autoq-product-swta-pack-v1",
+      "file": "product-swta.jsonl",
+      "sha256": "3207ad82f21468be04fdc1a98d6d78f6f94236c0942ba2f3cf4d9e4fffa3021b"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "suite": "rq2",
+  "selection": "smallest total qubit count per family",
+  "autoq_binary_sha256": "34410fd4f7341847556163af726c5fc711f0ebadc4644b0700496f63c3302005",
+  "cases": [
+    {
+      "case": "rq2_appendix_grover_7",
+      "family": "Grover",
+      "total_qubits": 7,
+      "index": "rq2_appendix_grover_7/index.json",
+      "checks": 8
+    },
+    {
+      "case": "rq2_appendix_reqomp_11",
+      "family": "Reqomp-MCX",
+      "total_qubits": 11,
+      "index": "rq2_appendix_reqomp_11/index.json",
+      "checks": 12
+    },
+    {
+      "case": "rq2_bridge_logic_11_supported",
+      "family": "Bridge Logic Error",
+      "total_qubits": 11,
+      "index": "rq2_bridge_logic_11_supported/index.json",
+      "checks": 14
+    },
+    {
+      "case": "rq2_bridge_phase_11_supported",
+      "family": "Bridge Phase Error",
+      "total_qubits": 11,
+      "index": "rq2_bridge_phase_11_supported/index.json",
+      "checks": 14
+    },
+    {
+      "case": "rq2_appendix_adder_13",
+      "family": "Adder",
+      "total_qubits": 13,
+      "index": "rq2_appendix_adder_13/index.json",
+      "checks": 16
+    },
+    {
+      "case": "rq2_appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "total_qubits": 99,
+      "index": "rq2_appendix_grover_r1_99/index.json",
+      "checks": 100
+    },
+    {
+      "case": "rq2_appendix_mcx_199",
+      "family": "MCX",
+      "total_qubits": 199,
+      "index": "rq2_appendix_mcx_199/index.json",
+      "checks": 200
+    },
+    {
+      "case": "rq2_appendix_bridge_1399",
+      "family": "Bridge GHZ",
+      "total_qubits": 1399,
+      "index": "rq2_appendix_bridge_1399/index.json",
+      "checks": 1402
+    }
+  ]
+}

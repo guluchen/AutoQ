@@ -8,6 +8,8 @@ The evaluation in *Checking Clean and Dirty Ancillas with Synchronized Weighted 
 | RQ2 — Multiple dirty ancillas, 51 circuits, 306 measurements | [RQ2 manifest](rq2/manifest.json) | [CSV](rq2/results-yfclab2.csv), [per-attempt records](rq2/measurements-yfclab2.jsonl.gz), [table](rq2/table-yfclab2.md), [LaTeX](rq2/table-yfclab2.tex) |
 | RQ3 — Parameterized safety, 11 configurations, 33 entailments | [RQ3 manifest](rq3/manifest.json) | [per-check JSON](rq3/results-yfclab2.json), [summary LaTeX](rq3/parameterized-summary.tex), [per-entailment LaTeX](rq3/parameterized-phases.tex) |
 
+The [RQ1 specification samples](rq1/specifications/index.json) contain the smallest circuit of each of the ten families (70 pre/post pairs). The [RQ2 specification samples](rq2/specifications/index.json) contain the smallest circuit of each of the eight families (1,766 pairs, with `2m` product specifications stored compactly). The [RQ3 specification index](rq3/specifications/index.json) links all 33 symbolic obligations. Other fixed-width specifications can be generated on demand from the inventories.
+
 RQ1 uses all 57 distinct CAV 2026 main and appendix circuits, verifying the designated single target in the artifact. Nine circuits use supported-angle variants. RQ2 uses every one of the 51 circuits that declares a dedicated ancilla register and checks all of its ancillas as dirty. RQ3 uses the five POPL 2026 parameterized circuit families, with eleven candidate ancilla-role configurations and no finite-width enumeration. The original data and modified variants are retained in the [CAV source suite](../cav2026-ancilla-safety/manifest.json); the RQ3 proof fixtures and their hashes are in the [symbolic source suite](../popl2026-ancilla-safety/fixtures/manifest.json).
 
 The compressed JSONL records retain the per-entailment verdicts, execution and inclusion times, and automaton sizes. Machine-specific command paths and stderr tails were removed from the distributed copies.
@@ -83,14 +85,39 @@ The runner saves `timings.json`, `summary.json`, `parameterized-table.tex`, `par
 
 ## Inspect the fixed-width specifications
 
-For RQ1 or RQ2, `--dump-swta DIR` writes the exact generated specifications after qubit ordering and before execution. Select ancilla wires explicitly as in the inventories. The example checks the complete ancilla register of the seven-qubit Grover circuit with the two combined obligations.
+The `generate_specifications.py` script reads the RQ1 or RQ2 inventory, checks the QASM hash, and exports the selected method's obligations after qubit ordering. It uses `--dump-swta-only` so it does not perform gate execution or entailment. The example generates the selector-combined specification for the largest MCX circuit and separately generates the two individual checks of `anc[123]` in that circuit.
+
+```bash
+python -B benchmarks/ancilla-paper/generate_specifications.py \
+  --case rq2_appendix_mcx_9999 --method two-selector --output-dir build/inspect-mcx
+python -B benchmarks/ancilla-paper/generate_specifications.py \
+  --case rq2_appendix_mcx_9999 --method 2m --target 'anc[123]' --output-dir build/inspect-mcx
+```
+
+Omit `--method` to export every AutoQ method for that case. The script writes under `OUTPUT/rq1/specifications/CASE/METHOD` or `OUTPUT/rq2/specifications/CASE/METHOD`. To regenerate the published sample collections, specify `--suite rq1 --smallest-per-family` or `--suite rq2 --smallest-per-family` instead of `--case`, and choose a fresh output directory.
+
+For direct CLI use, `--dump-swta DIR` writes the exact generated specifications after qubit ordering and before execution. Select ancilla wires explicitly as in the inventories. The example generates the two register-wide obligations of the complete ancilla register of the seven-qubit Grover circuit.
 
 ```bash
 build/cli/autoq ancilla \
   benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n4_total7.qasm \
-  --dirty 'anc[0],anc[1]' --dirty-method two --dump-swta build/inspect-grover --stats-json
+  --dirty 'anc[0],anc[1]' --dirty-method two --dump-swta build/inspect-grover --dump-swta-only
 ```
 
 Each entailment has its own `check-1`, `check-2`, etc. directory with `pre.swta.json`, `post.swta.json`, and `check.json`. A `Two` verification therefore writes two directories, `2m` writes two per dirty target, and `Single` and `Two-Sel.` each write one. The third file identifies the target, check basis, original circuit width and the zero-based mapping from original or wrapper-wire indices to SWTA levels (empty means identity). The format preserves exact rational cyclotomic coefficients, color masks, and wildcard leaves. See the [export format](../../README.md#export-swta-specifications). Use a fresh directory for each run. The reference campaign ran without the export flag, so its timings exclude file-writing overhead.
+
+### Materialize a compact RQ2 2m specification
+
+The shared product graph and exact per-target ordering are stored in `2m/product-swta.jsonl` by default for a full RQ2 `2m` export. Every row identifies two obligations (Z then X) sharing the same pre/post product graph. The fixed-zero levels and the arithmetic runs of the original-wire-to-level permutation are stored exactly. To obtain ordinary standalone SWTA JSON for one obligation, use the materializer:
+
+```bash
+python -B benchmarks/ancilla-paper/materialize_2m.py \
+  benchmarks/ancilla-paper/rq2/specifications/rq2_appendix_mcx_199/2m/product-swta.jsonl \
+  --check 3 --output-dir build/inspect-mcx-check3
+```
+
+This produces the corresponding `check-3/pre.swta.json`, `post.swta.json`, and `check.json`. Use `--all` to expand every obligation in the pack, or `--expanded-2m` when initially generating a case to write the full files directly. Because full-register `2m` can involve thousands of large pairs, selecting an individual target or check avoids writing many redundant transitions.
+
+For parameterized specifications, use the [RQ3 specification index](rq3/specifications/index.json): `input.json` is the precondition, `projection.json` is the postcondition, and `output.json` is the SWTA after WTT execution. To regenerate, select an individual configuration with `verify_with_limits.py --case CASE` as described in the RQ3 section.
 
 Regenerate the three inventory files from the checked-in source suites with `python3 -B benchmarks/ancilla-paper/prepare_manifests.py`.
