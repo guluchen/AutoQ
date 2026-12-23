@@ -2,10 +2,13 @@
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import csv
 import json
 from pathlib import Path
 import re
+import sys
+from time import monotonic
 
 from benchmark_runner import MANIFEST, REPOSITORY, digest, measure, metadata, write_json
 
@@ -111,10 +114,14 @@ def main():
     parser.add_argument('--suite', choices=('rq1', 'rq2', 'all'), default='all')
     parser.add_argument('--timeout', type=float, default=600)
     parser.add_argument('--memory-gib', type=float, default=12)
+    parser.add_argument('--workers', type=int, default=1,
+                        help='Independent jobs, one per physical core on Linux (default: serial).')
+    parser.add_argument('--priorities', type=Path,
+                        help='JSON mapping case|property|method to predicted wall time for job ordering.')
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--smoke', action='store_true', help='One smallest circuit per selected suite.')
     args = parser.parse_args()
-    if args.timeout <= 0 or args.memory_gib <= 0:
+    if args.timeout <= 0 or args.memory_gib <= 0 or args.workers <= 0:
         parser.error('Resource limits must be positive.')
     args.autoq = args.autoq.resolve()
     args.quokka = args.quokka.resolve() if args.quokka else None
@@ -122,9 +129,22 @@ def main():
     args.memory_kib = int(args.memory_gib * 1024**2)
     args.repetitions = 1
     args.multi_target_only = args.suite == 'rq2'
+    cpus = []
+    if args.workers > 1:
+        if sys.platform != 'linux':
+            parser.error('Physical-core parallel measurements require Linux; use --workers 1 on other platforms.')
+        from parallel_runner import ResourceMonitor, physical_cpus
+        cpus = physical_cpus()[:args.workers]
+        if len(cpus) != args.workers:
+            parser.error(f'Only {len(cpus)} permitted physical cores are available.')
+        available = int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines()
+                             if line.startswith('MemAvailable:')))
+        if args.workers * args.memory_kib > available:
+            parser.error('The combined worker memory limits exceed currently available RAM; reduce --workers.')
     rq1, rq2 = cases()
-    rq1.sort(key=lambda c: c['total_qubits'])
-    rq2.sort(key=lambda c: (len(c['targets']), c['family']))
+    if args.workers == 1:
+        rq1.sort(key=lambda c: c['total_qubits'])
+        rq2.sort(key=lambda c: (len(c['targets']), c['family']))
     selected = []
     for suite, subset in [('rq1', rq1), ('rq2', rq2)]:
         if args.suite in (suite, 'all'):
@@ -133,6 +153,8 @@ def main():
     if config['skipped_methods']:
         parser.error(str(config['skipped_methods']))
     config.update(suite=args.suite, case_ids=[c['id'] for c in selected], driver_sha256=digest(Path(__file__)))
+    config.update(workers=args.workers, cpus=cpus,
+                  priorities_sha256=digest(args.priorities) if args.priorities else None)
     out = args.output_dir.resolve()
     logs = out / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
@@ -147,18 +169,43 @@ def main():
             r = json.loads(line)
             records[r['case'], r['property'], r['method']] = r
     report(out, selected, records)
+    tasks = [(c, prop, method) for c in selected
+             for prop, method in (RQ1_COLUMNS if c['suite'] == 'rq1' else RQ2_COLUMNS)
+             if (c['id'], prop, method) not in records]
+    if args.priorities:
+        priorities = json.loads(args.priorities.read_text())
+        tasks.sort(key=lambda task: priorities.get('|'.join((task[0]['id'], *task[1:])), args.timeout),
+                   reverse=True)
+    print(f'{len(tasks)} remaining measurements; {args.workers} worker(s)', flush=True)
+    started = monotonic()
     with history.open('a', buffering=1) as stream:
-        for c in selected:
-            for prop, method in RQ1_COLUMNS if c['suite'] == 'rq1' else RQ2_COLUMNS:
-                key = c['id'], prop, method
-                if key in records:
-                    continue
-                print('START', *key, flush=True)
-                r = measure(args, c, prop, method, 1, logs)
-                print('END', *key, r['status'], f"{r['wall_s']:.6f}", flush=True)
-                records[key] = r
-                stream.write(json.dumps(r) + '\n')
+        def save(record):
+            key = record['case'], record['property'], record['method']
+            print('END', *key, record['status'], f"{record['wall_s']:.6f}", flush=True)
+            records[key] = record
+            stream.write(json.dumps(record) + '\n')
+
+        if args.workers == 1:
+            for c, prop, method in tasks:
+                print('START', c['id'], prop, method, flush=True)
+                save(measure(args, c, prop, method, 1, logs))
                 report(out, selected, records)
+        else:
+            with ResourceMonitor(cpus) as monitor, ThreadPoolExecutor(max_workers=args.workers) as pool:
+                futures = {pool.submit(measure, args, c, prop, method, 1, logs, timing=monitor.timed_process):
+                           (c['id'], prop, method) for c, prop, method in tasks}
+                for index, future in enumerate(as_completed(futures), 1):
+                    try:
+                        save(future.result())
+                    except Exception as error:
+                        print('ERROR', *futures[future], str(error), file=sys.stderr, flush=True)
+                    if index % 10 == 0 or index == len(tasks):
+                        report(out, selected, records)
+    total = sum(len(RQ1_COLUMNS if c['suite'] == 'rq1' else RQ2_COLUMNS) for c in selected)
+    write_json(out / 'campaign-summary.json', {'elapsed_s': monotonic() - started,
+                                              'attempted': len(records), 'total': total})
+    if len(records) != total:
+        raise SystemExit('Some measurements were interrupted by runner errors; use --resume to retry.')
 
 
 if __name__ == '__main__':

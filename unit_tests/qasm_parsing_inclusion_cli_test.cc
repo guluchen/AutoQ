@@ -11,6 +11,8 @@
 #include <boost/test/unit_test.hpp>
 
 #include <fstream>
+#include <filesystem>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -176,6 +178,47 @@ static std::pair<int, std::string> run_cli(const std::string& args)
         output += buffer;
     int status = pclose(pipe);
     return {WIFEXITED(status) ? WEXITSTATUS(status) : -1, output};
+}
+
+BOOST_AUTO_TEST_CASE(cli_exports_each_swta_specification)
+{
+    namespace fs = std::filesystem;
+    char directory[] = "/tmp/autoq-swta-export-XXXXXX";
+    BOOST_REQUIRE(mkdtemp(directory) != nullptr);
+    const fs::path root(directory);
+    const auto fixture = test_dir_from_file(__FILE__, "testcase/AncillaCli/identity.qasm");
+    auto read = [](const fs::path& path) {
+        std::ifstream stream(path);
+        BOOST_REQUIRE_MESSAGE(stream.good(), path.string());
+        return std::string(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
+    };
+    for (const auto& [method, count] : std::vector<std::pair<std::string, int>>{
+             {"single", 1}, {"two", 2}, {"two-selector", 1}, {"2m", 4}}) {
+        const auto output = root / method;
+        const auto [code, result] = run_cli("ancilla \"" + fixture + "\" --dirty 0,1 --dirty-method "
+            + method + " --dump-swta \"" + output.string() + "\" --stats-json");
+        BOOST_REQUIRE_MESSAGE(code == 0, result);
+        for (int check = 1; check <= count; ++check) {
+            const auto folder = output / ("check-" + std::to_string(check));
+            const auto pre = read(folder / "pre.swta.json");
+            const auto post = read(folder / "post.swta.json");
+            const auto meta = read(folder / "check.json");
+            BOOST_CHECK(pre.find("autoq-bounded-swta-v1") != std::string::npos);
+            BOOST_CHECK(pre.find("\"leaf\": [\"1/1\"") != std::string::npos);
+            BOOST_CHECK(pre.find("\"leaf\": \"*\"") == std::string::npos);
+            BOOST_CHECK(post.find("\"leaf\": \"*\"") != std::string::npos);
+            BOOST_CHECK(post.find("\"color_mask\"") != std::string::npos);
+            BOOST_CHECK(meta.find("\"wire_to_level\"") != std::string::npos);
+        }
+        BOOST_CHECK(!fs::exists(output / ("check-" + std::to_string(count + 1))));
+    }
+    const auto demo = test_dir_from_file(__FILE__, "../demo/ancilla-q1/");
+    const auto [code, result] = run_cli("ver \"" + demo + "pre.lsta\" \"" + demo + "circuit.qasm\" \""
+        + demo + "post.lsta\" --dump-swta \"" + (root / "ver").string() + "\"");
+    BOOST_CHECK_MESSAGE(code == 0, result);
+    BOOST_CHECK(fs::exists(root / "ver/check-1/pre.swta.json"));
+    BOOST_CHECK(fs::exists(root / "ver/check-1/post.swta.json"));
+    fs::remove_all(root);
 }
 
 // ver exits 0 for both [OK] and [failed], so the exit code alone cannot tell

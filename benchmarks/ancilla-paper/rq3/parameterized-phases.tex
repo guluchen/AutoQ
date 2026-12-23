@@ -1,0 +1,59 @@
+\begingroup\small
+\begin{longtable}{@{}lccrrrr@{}}
+\caption{Per-entailment SWTA sizes (states/transitions) and times (ms).}\label{tab:parameterized-phases}\\
+\toprule
+Circuit and targets & Check & Result & Input & Output & Exec. & Ent. \\
+\midrule
+\endfirsthead
+\toprule
+Circuit and targets & Check & Result & Input & Output & Exec. & Ent. \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+BV (phase wire) & C & Y & 2/3 & 2/3 & 6.487 & 0.185 \\*
+ & Z & Y & 2/4 & 5/16 & 6.815 & 0.489 \\*
+ & X & N & 2/3 & 5/12 & 5.316 & 0.240 \\
+\addlinespace[2pt]
+Grover direct (scratch) & C & Y & 7/12 & 16/34 & 13.004 & 1.037 \\*
+ & Z & Y & 7/14 & 16/38 & 12.114 & 1.049 \\*
+ & X & Y & 7/12 & 16/34 & 11.905 & 1.708 \\
+\addlinespace[2pt]
+Grover CCX (scratch) & C & Y & 7/12 & 8/17 & 8.790 & 0.296 \\*
+ & Z & Y & 7/14 & 8/18 & 9.336 & 0.256 \\*
+ & X & N & 7/12 & 8/17 & 8.590 & 0.569 \\
+\addlinespace[2pt]
+Grover direct (all) & C & Y & 7/11 & 9/17 & 8.791 & 0.706 \\*
+ & Z & Y & 7/14 & 16/38 & 12.881 & 1.015 \\*
+ & X & N & 7/11 & 16/32 & 11.852 & 1.582 \\
+\addlinespace[2pt]
+Grover CCX (all) & C & Y & 7/11 & 7/14 & 9.652 & 0.349 \\*
+ & Z & Y & 7/14 & 8/18 & 8.398 & 0.248 \\*
+ & X & N & 7/11 & 8/15 & 7.946 & 0.301 \\
+\addlinespace[2pt]
+Adder (carry-in) & C & Y & 6/11 & 26/65 & 11.991 & 0.788 \\*
+ & Z & Y & 6/12 & 26/66 & 11.237 & 0.566 \\*
+ & X & N & 6/11 & 26/65 & 10.961 & 8.632 \\
+\addlinespace[2pt]
+Adder (carry-out) & C & N & 6/11 & 26/64 & 11.451 & 0.865 \\*
+ & Z & N & 6/12 & 26/66 & 11.259 & 0.690 \\*
+ & X & Y & 6/11 & 22/57 & 10.834 & 1.081 \\
+\addlinespace[2pt]
+QECC (syndromes) & C & N & 6/9 & 12/20 & 7.331 & 0.401 \\*
+ & Z & N & 6/12 & 12/30 & 6.987 & 0.437 \\*
+ & X & Y & 6/9 & 5/7 & 6.280 & 0.217 \\
+\addlinespace[2pt]
+QECC (unused first) & C & Y & 7/14 & 14/34 & 6.932 & 0.497 \\*
+ & Z & Y & 7/16 & 14/38 & 7.107 & 0.444 \\*
+ & X & Y & 7/14 & 14/34 & 6.432 & 0.398 \\
+\addlinespace[2pt]
+Heisenberg (sweeps) & C & N & 3/5 & 18/44 & 10.383 & 50.963 \\*
+ & Z & N & 3/6 & 18/52 & 10.318 & 51.854 \\*
+ & X & N & 3/5 & 18/44 & 9.855 & 50.471 \\
+\addlinespace[2pt]
+Heisenberg (rewritten) & C & N & 3/5 & 18/44 & 13.446 & 49.785 \\*
+ & Z & N & 3/6 & 18/52 & 12.140 & 51.469 \\*
+ & X & N & 3/5 & 18/44 & 12.153 & 50.571 \\
+\addlinespace[2pt]
+\end{longtable}
+\endgroup

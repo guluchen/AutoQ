@@ -1,4 +1,5 @@
 #include <fstream>
+#include <filesystem>
 #include <sstream>
 #include <iostream>
 #include "autoq/error.hh"
@@ -90,6 +91,7 @@ constexpr size_t kAutVecEraseCount = 2;
 constexpr const char* kWeightedOption = "swta";
 constexpr const char* kWeightedInclusionOption = "swta-inclusion";
 constexpr const char* kReorderAncillaOption = "reorder";
+constexpr const char* kDumpSwtaOption = "dump-swta";
 
 namespace EM = AUTOQ::ErrorMessages;
 
@@ -225,6 +227,38 @@ static void run_equivalence(const std::string& circuit1, const std::string& circ
     }
 }
 
+// Use one directory per entailment, so a multi-check verification never
+// overwrites another obligation's specifications.
+static void dump_swta_specifications(const std::string& directory, std::size_t check_index,
+                                     const AUTOQ::ConcreteAutomata& pre, const AUTOQ::ConcreteAutomata& post,
+                                     const std::vector<int>& wire_to_level, int original_width,
+                                     const std::string& basis, const std::string& target) {
+    namespace fs = std::filesystem;
+    const fs::path root(directory);
+    fs::create_directories(root);
+    const auto folder = root / ("check-" + std::to_string(check_index));
+    if (!fs::create_directory(folder))
+        THROW_AUTOQ_ERROR("SWTA dump directory already exists: " + folder.string());
+    std::ofstream pre_file(folder / "pre.swta.json");
+    std::ofstream post_file(folder / "post.swta.json");
+    AUTOQ::WeightedAutomata::write_specification(pre_file, pre, false);
+    AUTOQ::WeightedAutomata::write_specification(post_file, post, true);
+    pre_file.close();
+    post_file.close();
+    if (!pre_file || !post_file)
+        THROW_AUTOQ_ERROR("Failed to finish writing the SWTA specifications in " + folder.string());
+    std::ofstream meta(folder / "check.json");
+    meta << "{\n  \"basis\": " << std::quoted(basis) << ",\n  \"target\": " << std::quoted(target)
+         << ",\n  \"original_qubits\": " << original_width << ",\n  \"wire_to_level\": [";
+    for (std::size_t i = 0; i < wire_to_level.size(); ++i) {
+        if (i) meta << ", ";
+        meta << wire_to_level[i];
+    }
+    meta << "]\n}\n";
+    meta.close();
+    if (!meta) THROW_AUTOQ_ERROR("Failed to write SWTA check metadata in " + folder.string());
+}
+
 template<typename Symbol>
 static void run_verification_impl(const std::string& pre, const std::string& post, const std::string& circuit,
                                   const ParameterMap& params, bool latex, InclusionMode mode,
@@ -259,6 +293,8 @@ static void run_verification_impl(const std::string& pre, const std::string& pos
         if (require_swta || (weighted_option != params.end() && autVec.empty()
                             && AUTOQ::weighted_circuit_supported(circuit)
                             && AUTOQ::WeightedAutomata::supports(aut, spec, require_single_color_word))) {
+            if (const auto dump = params.find(kDumpSwtaOption); dump != params.end())
+                dump_swta_specifications(dump->second, 1, aut, spec, qp, aut.qubitNum, "", "");
             AUTOQ::WeightedAutomata weighted(aut);
             auto [initial_states, initial_rules] = weighted.size();
             bool verify = aut.execute(circuit, qp, autVec, params, &weighted);
@@ -294,6 +330,8 @@ static void run_verification_impl(const std::string& pre, const std::string& pos
     } else if (require_swta) {
         THROW_AUTOQ_ERROR("The SWTA backend currently requires concrete preconditions and postconditions.");
     }
+    if (params.contains(kDumpSwtaOption))
+        THROW_AUTOQ_ERROR("--dump-swta requires the concrete SWTA backend.");
     bool verify = aut.execute(circuit, qp, autVec, params);
     if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
         if (auto option = params.find(AUTOQ::color_packing_parameter);
@@ -344,6 +382,7 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
     bool holds = true;
     int gates = 0;
     int qubits = 0;
+    std::size_t check_index = 0;
     auto run_check = [&](AUTOQ::AncillaCheck check, const std::string& target, const char* basis) {
         phase("setup", basis, target);
         const auto setup = chrono::steady_clock::now();
@@ -386,6 +425,9 @@ static void run_ancilla_verification(const std::string& circuit, const std::vect
         if (pre.qubitNum > check.original_width)
             std::clog << "Single-entailment ancilla check adds " << pre.qubitNum - check.original_width
                       << " verification qubits.\n";
+        if (const auto dump = params.find(kDumpSwtaOption); dump != params.end())
+            dump_swta_specifications(dump->second, ++check_index, pre, post, wire_to_level,
+                                     check.original_width, basis, target);
         std::unique_ptr<AUTOQ::WeightedAutomata> weighted;
         if (!lsta)
             weighted = std::make_unique<AUTOQ::WeightedAutomata>(pre);
@@ -538,6 +580,7 @@ try {
     bool no_reorder = false;
     std::string swta_inclusion;
     std::string color_packing;
+    std::string dump_swta;
     CLI::App* verification = app.add_subcommand("ver", "Verify the execution result against a given postcondition.");
     verification->add_option(kOptPreHsl, pre, kPreFileOpt)->required()->type_name("");
     verification->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
@@ -551,8 +594,10 @@ try {
     auto* swta_inclusion_option = verification->add_option("--swta-inclusion", swta_inclusion,
         "Require SWTA with the selected inclusion algorithm. Single-root postconditions use Karr by default.")
         ->check(CLI::IsMember(std::vector<std::string>{"product", "karr", "automatic"}));
+    auto* dump_option = verification->add_option("--dump-swta", dump_swta,
+        "Write the precondition and postcondition SWTA JSON files to a fresh check directory.");
     verification->add_flag("--lsta", lsta, "Use the original LSTA execution and inclusion backend.")
-        ->excludes(swta_option)->excludes(exact_option)->excludes(swta_inclusion_option);
+        ->excludes(swta_option)->excludes(exact_option)->excludes(swta_inclusion_option)->excludes(dump_option);
     auto* packing_option = verification->add_option("--pack-colors", color_packing,
         "Recode colors after a gate using gate:source-widths:target-bit-groups, for example 1:11:-/1+2.");
     auto* reorder_option = verification->add_flag("--reorder", reorder,
@@ -584,9 +629,12 @@ try {
         "Use the gate decomposition on the same qubit order as the direct SWTA shift.");
     ancilla->add_flag("--stats-json", ancilla_stats, "Print JSON records for the checks or classifications.");
     auto* ancilla_lsta_option = ancilla->add_flag("--lsta", lsta, "Use LSTA with same-color inclusion.");
+    auto* ancilla_dump_option = ancilla->add_option("--dump-swta", dump_swta,
+        "Write each entailment's precondition and postcondition SWTA JSON files to a separate check directory.")
+        ->excludes(ancilla_lsta_option);
     ancilla->add_option("--classify-register", register_name, "Classify every qubit in this QASM quantum register with SWTA.")
         ->excludes(clean_option)->excludes(dirty_option)->excludes(dirty_method_option)
-        ->excludes(ancilla_lsta_option)->excludes(decompose_shift_option);
+        ->excludes(ancilla_lsta_option)->excludes(decompose_shift_option)->excludes(ancilla_dump_option);
     ancilla->add_flag("--no-reorder", no_reorder, "Keep the original qubit order.");
     ancilla->callback([&]() {
         adjust_N_in_nTuple(circuit);
@@ -624,6 +672,7 @@ try {
     if (summarize_loops) {
         params[kParamLoop] = kLoopSymbolic;
     }
+    if (!dump_swta.empty()) params[kDumpSwtaOption] = dump_swta;
     if (execution->parsed()) {
         run_execution(pre, circuit, params);
     } else if (verification->parsed()) {

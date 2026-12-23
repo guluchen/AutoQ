@@ -1,0 +1,125 @@
+{
+  "suite": "rq3",
+  "source": {
+    "repository": "https://github.com/QuantumFIT/AutoQ-Para",
+    "commit": "e3a4718166069086a4923b48dfda7ae2f944a72e",
+    "manifest": "benchmarks/popl2026-ancilla-safety/fixtures/manifest.json"
+  },
+  "case_count": 11,
+  "cases": [
+    {
+      "id": "bv",
+      "widths": "n >= 0 work qubits",
+      "targets": [
+        "ancilla"
+      ],
+      "expected_clean": true,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/bv"
+    },
+    {
+      "id": "grover-direct-workspace",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch"
+      ],
+      "expected_clean": true,
+      "expected_dirty": true,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/grover-direct-workspace"
+    },
+    {
+      "id": "grover-ccx-workspace",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch"
+      ],
+      "expected_clean": true,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/grover-ccx-workspace"
+    },
+    {
+      "id": "grover-direct-all",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch",
+        "phase"
+      ],
+      "expected_clean": true,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/grover-direct-all"
+    },
+    {
+      "id": "grover-ccx-all",
+      "widths": "n >= 3 search qubits",
+      "targets": [
+        "scratch",
+        "phase"
+      ],
+      "expected_clean": true,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/grover-ccx-all"
+    },
+    {
+      "id": "adder-carry-in",
+      "widths": "n >= 1 bits per operand",
+      "targets": [
+        "carry_in"
+      ],
+      "expected_clean": true,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/adder-carry-in"
+    },
+    {
+      "id": "adder-carry-out",
+      "widths": "n >= 1 bits per operand",
+      "targets": [
+        "carry_out"
+      ],
+      "expected_clean": false,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/adder-carry-out"
+    },
+    {
+      "id": "qecc-syndromes",
+      "widths": "n >= 2 data qubits",
+      "targets": [
+        "syndrome",
+        "stop_syndrome"
+      ],
+      "expected_clean": false,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/qecc-syndromes"
+    },
+    {
+      "id": "qecc-idle",
+      "widths": "n >= 2 data qubits",
+      "targets": [
+        "idle",
+        "idle_stop"
+      ],
+      "expected_clean": true,
+      "expected_dirty": true,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/qecc-idle"
+    },
+    {
+      "id": "heisenberg-sweeps",
+      "widths": "n >= 2 spins",
+      "targets": [
+        "endpoint"
+      ],
+      "expected_clean": false,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/heisenberg-sweeps"
+    },
+    {
+      "id": "heisenberg-rewritten",
+      "widths": "n >= 2 spins",
+      "targets": [
+        "endpoint"
+      ],
+      "expected_clean": false,
+      "expected_dirty": false,
+      "fixtures": "benchmarks/popl2026-ancilla-safety/fixtures/heisenberg-rewritten"
+    }
+  ]
+}

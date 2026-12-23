@@ -1,0 +1,24 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6f073eb99..fce11b1be 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -170,9 +170,8 @@ else()
+   # Boost
+   set(Boost_USE_MULTITHREADED OFF)
+   find_package(Boost 1.71.0...1.89.0 CONFIG COMPONENTS # 1.89.0 is for macOS on GitHub CI
+-    filesystem
++    headers
+   #   system
+-    unit_test_framework
+     REQUIRED)
+   # IMPORTANT CHANGE: https://github.com/facebook/folly/issues/2489
+   # Boost.System has been header-only since 1.69.
+@@ -199,7 +198,7 @@ endif()
+ # Process subdirectories
+ add_subdirectory(src)
+ add_subdirectory(cli)
+-if (NOT EMSCRIPTEN)
++if (NOT EMSCRIPTEN AND BUILD_TESTING)
+   add_subdirectory(unit_tests)
+ endif()
+ # add_subdirectory(parametric)

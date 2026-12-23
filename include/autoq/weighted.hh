@@ -2,6 +2,7 @@
 #define AUTOQ_WEIGHTED_HH
 
 #include "autoq/aut_description.hh"
+#include <iosfwd>
 #include <span>
 
 namespace AUTOQ {
@@ -21,6 +22,10 @@ class WeightedAutomata {
 public:
     static bool supports(const ConcreteAutomata& pre, const ConcreteAutomata& post,
                          bool require_single_color_word);
+    // Export the exact layered SWTA specification, including colored wildcard
+    // leaves in a postcondition. Internal weights of the translated input are 1.
+    static void write_specification(std::ostream& output, const ConcreteAutomata& specification,
+                                    bool postcondition);
     explicit WeightedAutomata(const ConcreteAutomata& input);
     ~WeightedAutomata();
 

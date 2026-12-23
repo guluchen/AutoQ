@@ -22,6 +22,10 @@ benchmark*/**/*.json
 !/benchmarks/cav2026-ancilla-safety/ae/manifest.json
 !/benchmarks/autoq-grover-dirty/manifest.json
 !/benchmarks/autoq-grover-dirty/results/scaling-600s/configuration.json
+!/benchmarks/ancilla-paper/rq*/manifest.json
+!/benchmarks/ancilla-paper/rq3/results-yfclab2.json
+!/benchmarks/ancilla-paper/yfclab2-priorities.json
+!/benchmarks/ancilla-paper/yfclab2-provenance.json
 POPL24/TABLES/Algorithms/*.pdf
 POPL24/TABLES/Algorithms/*.tex
 POPL24/TABLES/Algorithms/*.log

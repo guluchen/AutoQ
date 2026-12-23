@@ -1,0 +1,24 @@
+\begin{table}[tb]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\caption{Parameterized verification of the POPL circuit families. Here $n$ is the number of work, data, or spin qubits (operand width for Adder). Y denotes safety for all admitted widths, and N denotes a violated obligation. WTT and entailment times are in milliseconds for the two dirty checks combined.}
+\label{tab:parameterized}
+\begin{tabular}{llccccrr}
+\toprule
+Circuit and targets & $m$ & Clean & Z & X & Dirty & WTT & Incl. \\
+\midrule
+BV (phase wire) & 1 & Y & Y & N & N & 12.131 & 0.729 \\
+Grover direct (scratch) & $n-2$ & Y & Y & Y & Y & 24.019 & 2.757 \\
+Grover CCX (scratch) & $n-2$ & Y & Y & N & N & 17.926 & 0.825 \\
+Grover direct (all) & $n-1$ & Y & Y & N & N & 24.733 & 2.597 \\
+Grover CCX (all) & $n-1$ & Y & Y & N & N & 16.344 & 0.549 \\
+Adder (carry-in) & 1 & Y & Y & N & N & 22.198 & 9.198 \\
+Adder (carry-out) & 1 & N & N & Y & N & 22.093 & 1.771 \\
+QECC (syndromes) & $n$ & N & N & Y & N & 13.267 & 0.654 \\
+QECC (unused first) & 1 & Y & Y & Y & Y & 13.539 & 0.842 \\
+Heisenberg (sweeps) & 1 & N & N & N & N & 20.173 & 102.325 \\
+Heisenberg (rewritten) & 1 & N & N & N & N & 24.293 & 102.040 \\
+\bottomrule
+\end{tabular}
+\end{table}

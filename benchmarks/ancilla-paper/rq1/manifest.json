@@ -1,0 +1,904 @@
+{
+  "suite": "rq1",
+  "source": {
+    "repository": "https://github.com/veriq-toolkit/Ancilla-Safety",
+    "commit": "dfbc52645fe7381be66392661740e2be3425a4a9",
+    "manifest": "benchmarks/cav2026-ancilla-safety/manifest.json"
+  },
+  "case_count": 57,
+  "cases": [
+    {
+      "id": "rq1_appendix_grover_7",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n4_total7.qasm",
+      "sha256": "b640efab215f6b2798da66beb68a9a1293e5722995399f5a12d132afe83a41b2",
+      "total_qubits": 7,
+      "gate_count": 120,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_9",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n5_total9.qasm",
+      "sha256": "c6c9ec5121bd9a39831f007d98c7f59423a8158bc737a758ea805938baec0cc5",
+      "total_qubits": 9,
+      "gate_count": 215,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_11",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n6_total11.qasm",
+      "sha256": "61454e2f2058b40740090a5b83eb404c5047e345c9f6309ca6bf84e9f1d7b814",
+      "total_qubits": 11,
+      "gate_count": 404,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_19",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n10_total19.qasm",
+      "sha256": "00c8fc7c22c5a4831044a32fa12a0464809ed4e4de225a53d0b23c32bee2e15d",
+      "total_qubits": 19,
+      "gate_count": 3062,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_29",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n15_total29.qasm",
+      "sha256": "cac76fd387d9c95f9cb8550258b043f3074df5d391e45611bfe08358a1a28561",
+      "total_qubits": 29,
+      "gate_count": 27281,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_35",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n18_total35.qasm",
+      "sha256": "fdb1d6cbf4bb1dff100300d970329dc3708cba93a8cf3441fe1d4c2f8b45d530",
+      "total_qubits": 35,
+      "gate_count": 94088,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_39",
+      "family": "Grover",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_n20_total39.qasm",
+      "sha256": "ec9b409125ca6f9ccf42c55d7a3d553109ade48109cfab1770b2193acb859d91",
+      "total_qubits": 39,
+      "gate_count": 210670,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_99",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n50_r1.qasm",
+      "sha256": "b4f940a7ca372d79f68a13b64c5e1bf4b36f4e3a81fd8c79ba224a3210dd1026",
+      "total_qubits": 99,
+      "gate_count": 734,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_179",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n90_r1.qasm",
+      "sha256": "4d4fe2943167237a85f3243c4daf91e36fa17f38c9242fd9bb8f37b9766d29b6",
+      "total_qubits": 179,
+      "gate_count": 1334,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_239",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n120_r1.qasm",
+      "sha256": "e26e2b728e5be510ae3d2d3caf57bd3d9f79cb10455c609421d9a036e22ea824",
+      "total_qubits": 239,
+      "gate_count": 1784,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_319",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n160_r1.qasm",
+      "sha256": "148d03b65e63f1848fb3bb6b74262055bce145508488d2cd2897a997d12f226e",
+      "total_qubits": 319,
+      "gate_count": 2384,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_399",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n200_r1.qasm",
+      "sha256": "1554bee905ec8ab37f6be2373f486d31dd267dafe17b3937b2daed8dcc550b5a",
+      "total_qubits": 399,
+      "gate_count": 2984,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_479",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n240_r1.qasm",
+      "sha256": "7b314176d59073fb56d815eea62ab5ac8aaa641caab448ad36e16593bec76d18",
+      "total_qubits": 479,
+      "gate_count": 3584,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_559",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n280_r1.qasm",
+      "sha256": "4f45761203dfbaaf04a3c0ed32838524ac633f208c021e176b1fcb5fa944d1c2",
+      "total_qubits": 559,
+      "gate_count": 4184,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_grover_r1_699",
+      "family": "Grover_r1",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/grover_dirty_n350_r1.qasm",
+      "sha256": "7dc117f45134123cc2d4811b86d3bfc9de96e2219eebab8a79fc92106995b38c",
+      "total_qubits": 699,
+      "gate_count": 5234,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_199",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n100_total199.qasm",
+      "sha256": "747958666024af8313fff3687cdd287ccaf79e0d1e5c3bfd2675b88c4d770d43",
+      "total_qubits": 199,
+      "gate_count": 392,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_599",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n300_total599.qasm",
+      "sha256": "535a986f7c4d24292eb03101ed8b306b0fa6bc5583fc97270bccb4a2ab1281fd",
+      "total_qubits": 599,
+      "gate_count": 1192,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n500_total999.qasm",
+      "sha256": "1387414231d449aa25e113e68f32c5ef2411a872262caa5c62180aeaa8dd3376",
+      "total_qubits": 999,
+      "gate_count": 1992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_1399",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n700_total1399.qasm",
+      "sha256": "b27317096abd1ba5ed172a8ce82365b2788d2e977b26bd4bfafad37df842c13e",
+      "total_qubits": 1399,
+      "gate_count": 2792,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_1599",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n800_total1599.qasm",
+      "sha256": "6d9b95ea127b8aba6829d9806abf6e3802729539258d30bf89cf1e85b5222b7e",
+      "total_qubits": 1599,
+      "gate_count": 3192,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_1799",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n900_total1799.qasm",
+      "sha256": "d22c3bf00554412fcbc069fec58486b3604e95c0c3cdfb1b61a6d57d8911073a",
+      "total_qubits": 1799,
+      "gate_count": 3592,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_1999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n1000_total1999.qasm",
+      "sha256": "83b362e1221208c51ef57c5f0a4836bbca2764cb473520ffc557889091b1df84",
+      "total_qubits": 1999,
+      "gate_count": 3992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_3999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n2000_total3999.qasm",
+      "sha256": "d278675fa156cc107800c2d620de972c5298dbc22eb14725749d0b960dd68610",
+      "total_qubits": 3999,
+      "gate_count": 7992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_5999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n3000_total5999.qasm",
+      "sha256": "6cf63dfb44da4fc0dc0c04f51ec6477f3d521dd9ee89a070c2ca53389e410fb4",
+      "total_qubits": 5999,
+      "gate_count": 11992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_7999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n4000_total7999.qasm",
+      "sha256": "8d6081877555b815d0cc402de65abfc51cd64e62ed5e5fdbfc5946d9e4aca49e",
+      "total_qubits": 7999,
+      "gate_count": 15992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_mcx_9999",
+      "family": "MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/MCX_n5000_total9999.qasm",
+      "sha256": "fc7640f502a6697b8a36e69a854a651a45a250c95aba95fca7ee85c12f3c0f8c",
+      "total_qubits": 9999,
+      "gate_count": 19992,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_13",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n7_total13_dirty.qasm",
+      "sha256": "bcfaa5c8d4c7467cbea3899af6560b558c43d5143abaaf8cdebf1de6166e9c21",
+      "total_qubits": 13,
+      "gate_count": 45,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_599",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n300_total599_dirty.qasm",
+      "sha256": "bf5db131100ba9834274cfbd544af478998faed538b16d63c9b5ab394ca9c60b",
+      "total_qubits": 599,
+      "gate_count": 2389,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n500_total999_dirty.qasm",
+      "sha256": "abd0ac1487f920f245a7debc85017cf4d2208b394e568ca1e9e0d226c5961a65",
+      "total_qubits": 999,
+      "gate_count": 3989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_1499",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n750_total1499_dirty.qasm",
+      "sha256": "15875077a2152b3df7d65f718514e6b2d576a65655068db175e43c02d8303942",
+      "total_qubits": 1499,
+      "gate_count": 5989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_1999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n1000_total1999_dirty.qasm",
+      "sha256": "8f5e7e671d1eb8e45698de9a7dcc84d1d29b40e4bd70f3f4953b2423000e30f0",
+      "total_qubits": 1999,
+      "gate_count": 7989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_2999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n1500_total2999_dirty.qasm",
+      "sha256": "29f097a79140bbe863984360b13424202151c0bacb36c4c96f2ed8367c557866",
+      "total_qubits": 2999,
+      "gate_count": 11989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_3999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n2000_total3999_dirty.qasm",
+      "sha256": "e1142b5a3c24f86dca73eec6fb03a1351840ba7f2a7674b7c13a8c6176323bec",
+      "total_qubits": 3999,
+      "gate_count": 15989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_4999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n2500_total4999_dirty.qasm",
+      "sha256": "e3dfea2005fba51cb851eedd5bccb7c58bf50185bb552751ce2350f395068b0a",
+      "total_qubits": 4999,
+      "gate_count": 19989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_adder_5999",
+      "family": "Adder",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/adder_n3000_total5999_dirty.qasm",
+      "sha256": "18707da56427b518c9d742c07183a85d3d8e783cada77ff2d1e9808a1a44048f",
+      "total_qubits": 5999,
+      "gate_count": 23989,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_1399",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n700_total1399.qasm",
+      "sha256": "ffce9d0301fcdf4da5f61295ea0f647fce225f155a8e63bb6511b55d7a58d13d",
+      "total_qubits": 1399,
+      "gate_count": 2797,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_1799",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n900_total1799.qasm",
+      "sha256": "5726e61c8b61e67842933d8887b1efb72cfc60ae85ef645d1de5a5c9fa33ed9f",
+      "total_qubits": 1799,
+      "gate_count": 3597,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_1999",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n1000_total1999.qasm",
+      "sha256": "7ba65a250bd9a7e0467c63a13106a2a25eda5ef9a19387b8930e03449a8a6c41",
+      "total_qubits": 1999,
+      "gate_count": 3997,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_2399",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n1200_total2399.qasm",
+      "sha256": "ea4462ff0b11b1f200b3eab3e384e06b5a205140330b54c8d0e5c153a2f53441",
+      "total_qubits": 2399,
+      "gate_count": 4797,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_3599",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n1800_total3599.qasm",
+      "sha256": "1b31af2c0fea5427d82d25485c7c7cc11c32ed31eeec59eab74be0936d713b77",
+      "total_qubits": 3599,
+      "gate_count": 7197,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_4399",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n2200_total4399.qasm",
+      "sha256": "8da18f254bd5487570be4dafa50338c879b5cc261f8b85e72d09af9d343b5e86",
+      "total_qubits": 4399,
+      "gate_count": 8797,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_bridge_4799",
+      "family": "Bridge GHZ",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/ghz_dirty_bridge_n2400_total4799.qasm",
+      "sha256": "8fdf92a632b51896b222fc55c2c65138602c79989bbe5c34d68bbd22c2d7f625",
+      "total_qubits": 4799,
+      "gate_count": 9597,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_bridge_phase_11_supported",
+      "family": "Bridge Phase Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n6_total11.qasm",
+      "sha256": "b52b97a5ab7cbe35617c1cfa11179353228b34ae250e2b30136ab062e2d94d1d",
+      "total_qubits": 11,
+      "gate_count": 22,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_bridge_phase_13_supported",
+      "family": "Bridge Phase Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n7_total13.qasm",
+      "sha256": "738d47d9095936c1c5ec1e1aef5e847b95a8b5f8204ed5ac877cf44b8c2bcfa7",
+      "total_qubits": 13,
+      "gate_count": 26,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_bridge_phase_15_supported",
+      "family": "Bridge Phase Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_phase_bridge_n8_total15.qasm",
+      "sha256": "ed30d09505f74c62813edbe556dfa12355fbed4ae54f4fa4bbc79229e8a4d73f",
+      "total_qubits": 15,
+      "gate_count": 30,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_bridge_logic_11_supported",
+      "family": "Bridge Logic Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n6_total11.qasm",
+      "sha256": "f4265c307103f469ddf292a7211b270cb19897dcc7e62ed11660531ba86b3340",
+      "total_qubits": 11,
+      "gate_count": 24,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError"
+    },
+    {
+      "id": "rq1_bridge_logic_13_supported",
+      "family": "Bridge Logic Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n7_total13.qasm",
+      "sha256": "ce06468f6b68741ff8abec72234e67f7e07ccebec5fd6521d450d62aa35a0529",
+      "total_qubits": 13,
+      "gate_count": 29,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError"
+    },
+    {
+      "id": "rq1_bridge_logic_15_supported",
+      "family": "Bridge Logic Error",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table1/ghz_logic_bridge_n8_total15.qasm",
+      "sha256": "3b534014fff9389f7e9fa4665b63205eb42c605027766ae60d88f95e7d60baed",
+      "total_qubits": 15,
+      "gate_count": 32,
+      "modified": true,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "LogicError"
+    },
+    {
+      "id": "rq1_appendix_reqomp_11",
+      "family": "Reqomp-MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/reqomp_mcx_n6_total11.qasm",
+      "sha256": "58d3df429b5bbae473040804dda7705fe1408273a4b1cc5b6b5f043908901435",
+      "total_qubits": 11,
+      "gate_count": 9,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_appendix_reqomp_13",
+      "family": "Reqomp-MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/reqomp_mcx_n7_total13.qasm",
+      "sha256": "8b5473261bcceda26a5bbc804701e62f7d8bdd0bac79661d0f48ded26cd52b6e",
+      "total_qubits": 13,
+      "gate_count": 11,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_appendix_reqomp_15",
+      "family": "Reqomp-MCX",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/reqomp_mcx_n8_total15.qasm",
+      "sha256": "7d21d8c00079873f0f679774fdd9d7d88d91d59a4fc768aa83e7e970cff571e2",
+      "total_qubits": 15,
+      "gate_count": 13,
+      "modified": false,
+      "target": {
+        "qubit": "anc[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "PhaseError"
+    },
+    {
+      "id": "rq1_appendix_identity_5_supported",
+      "family": "Identity Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table3/identity_q5_g50_s1.qasm",
+      "sha256": "90063d0ff983830c0f4f64ee2d649a6ffc7ef8fd324b53c034bba57b575e8a5d",
+      "total_qubits": 5,
+      "gate_count": 121,
+      "modified": true,
+      "target": {
+        "qubit": "q[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_identity_6_supported",
+      "family": "Identity Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table3/identity_q6_g60_s1.qasm",
+      "sha256": "e90b2b144762dd28c9c83efc77c0106530bf057efd96af56be7dfd86fc9d6d5d",
+      "total_qubits": 6,
+      "gate_count": 143,
+      "modified": true,
+      "target": {
+        "qubit": "q[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_identity_7_supported",
+      "family": "Identity Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/rotation-variants/benchmark_for_tables/table3/identity_q7_g70_s1.qasm",
+      "sha256": "9570c13e9988d27012fde20f956e734c5faee7bc3e3945f0e90746862507e98e",
+      "total_qubits": 7,
+      "gate_count": 160,
+      "modified": true,
+      "target": {
+        "qubit": "q[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "SAFE",
+      "expected_dirty": "SAFE"
+    },
+    {
+      "id": "rq1_appendix_random_30",
+      "family": "Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/random_q30_g60_s0.qasm",
+      "sha256": "c04e98c2869b0fc8a058fd449458484d5a226f0fae56f11cb7e427da60133ce1",
+      "total_qubits": 30,
+      "gate_count": 60,
+      "modified": false,
+      "target": {
+        "qubit": "q[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError"
+    },
+    {
+      "id": "rq1_appendix_random_50",
+      "family": "Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/random_q50_g100_s0.qasm",
+      "sha256": "9f27e4ac3336a5ef543f60f085a31a6ea2b9419ede42a2566a85f8b251fa70ec",
+      "total_qubits": 50,
+      "gate_count": 100,
+      "modified": false,
+      "target": {
+        "qubit": "q[0]",
+        "flat_index": 0
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError"
+    },
+    {
+      "id": "rq1_appendix_random_70",
+      "family": "Random Circuit",
+      "qasm": "benchmarks/cav2026-ancilla-safety/benchmark_for_tables/table3/random_q70_g70_s0.qasm",
+      "sha256": "b999711c840e6a6e91bf06b1eabde2e929f1c2d8309fa38134223c90ab427444",
+      "total_qubits": 70,
+      "gate_count": 70,
+      "modified": false,
+      "target": {
+        "qubit": "q[2]",
+        "flat_index": 2
+      },
+      "expected_clean": "UNSAFE",
+      "expected_dirty": "BothError"
+    }
+  ],
+  "measurements_per_case": [
+    {
+      "property": "clean",
+      "method": "autoq-clean"
+    },
+    {
+      "property": "dirty",
+      "method": "autoq-single-p"
+    },
+    {
+      "property": "dirty",
+      "method": "autoq-two"
+    },
+    {
+      "property": "dirty",
+      "method": "autoq-two-selector"
+    },
+    {
+      "property": "dirty",
+      "method": "autoq-2m"
+    },
+    {
+      "property": "clean",
+      "method": "qcec"
+    },
+    {
+      "property": "dirty",
+      "method": "qcec"
+    },
+    {
+      "property": "clean",
+      "method": "quokka"
+    },
+    {
+      "property": "dirty",
+      "method": "quokka"
+    }
+  ]
+}

@@ -1,0 +1,743 @@
+[
+  {
+    "case": "bv",
+    "widths": "n >= 0 work qubits",
+    "targets": [
+      "ancilla"
+    ],
+    "expected_clean": true,
+    "expected_dirty": false,
+    "clean": true,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          2,
+          3,
+          6
+        ],
+        "output_size": [
+          2,
+          3,
+          6
+        ],
+        "execute_s": 0.0064872220100369304,
+        "entailment_s": 0.000185103,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          2,
+          4,
+          8
+        ],
+        "output_size": [
+          5,
+          16,
+          40
+        ],
+        "execute_s": 0.006814545995439403,
+        "entailment_s": 0.000489298,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          2,
+          3,
+          6
+        ],
+        "output_size": [
+          5,
+          12,
+          32
+        ],
+        "execute_s": 0.005316063005011529,
+        "entailment_s": 0.000239554,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "grover-direct-workspace",
+    "widths": "n >= 3 search qubits",
+    "targets": [
+      "scratch"
+    ],
+    "expected_clean": true,
+    "expected_dirty": true,
+    "clean": true,
+    "dirty": true,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          12,
+          24
+        ],
+        "output_size": [
+          16,
+          34,
+          128
+        ],
+        "execute_s": 0.013004414009628817,
+        "entailment_s": 0.001037057,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          16,
+          38,
+          136
+        ],
+        "execute_s": 0.012114277997170575,
+        "entailment_s": 0.001049196,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          12,
+          24
+        ],
+        "output_size": [
+          16,
+          34,
+          128
+        ],
+        "execute_s": 0.011904846003744751,
+        "entailment_s": 0.001708087,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "grover-ccx-workspace",
+    "widths": "n >= 3 search qubits",
+    "targets": [
+      "scratch"
+    ],
+    "expected_clean": true,
+    "expected_dirty": false,
+    "clean": true,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          12,
+          24
+        ],
+        "output_size": [
+          8,
+          17,
+          38
+        ],
+        "execute_s": 0.0087898670026334,
+        "entailment_s": 0.000296034,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          8,
+          18,
+          40
+        ],
+        "execute_s": 0.009336055998574011,
+        "entailment_s": 0.000256074,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          12,
+          24
+        ],
+        "output_size": [
+          8,
+          17,
+          40
+        ],
+        "execute_s": 0.0085897740063956,
+        "entailment_s": 0.000569398,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "grover-direct-all",
+    "widths": "n >= 3 search qubits",
+    "targets": [
+      "scratch",
+      "phase"
+    ],
+    "expected_clean": true,
+    "expected_dirty": false,
+    "clean": true,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          11,
+          22
+        ],
+        "output_size": [
+          9,
+          17,
+          46
+        ],
+        "execute_s": 0.008791236992692575,
+        "entailment_s": 0.000705571,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          16,
+          38,
+          136
+        ],
+        "execute_s": 0.012881391012342647,
+        "entailment_s": 0.001014886,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          11,
+          22
+        ],
+        "output_size": [
+          16,
+          32,
+          124
+        ],
+        "execute_s": 0.011851805000333115,
+        "entailment_s": 0.001582365,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "grover-ccx-all",
+    "widths": "n >= 3 search qubits",
+    "targets": [
+      "scratch",
+      "phase"
+    ],
+    "expected_clean": true,
+    "expected_dirty": false,
+    "clean": true,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          11,
+          22
+        ],
+        "output_size": [
+          7,
+          14,
+          28
+        ],
+        "execute_s": 0.00965151100535877,
+        "entailment_s": 0.000348656,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          8,
+          18,
+          40
+        ],
+        "execute_s": 0.00839757100038696,
+        "entailment_s": 0.000247764,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          11,
+          22
+        ],
+        "output_size": [
+          8,
+          15,
+          36
+        ],
+        "execute_s": 0.00794604400289245,
+        "entailment_s": 0.000301395,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "adder-carry-in",
+    "widths": "n >= 1 bits per operand",
+    "targets": [
+      "carry_in"
+    ],
+    "expected_clean": true,
+    "expected_dirty": false,
+    "clean": true,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          11,
+          22
+        ],
+        "output_size": [
+          26,
+          65,
+          232
+        ],
+        "execute_s": 0.011990988001343794,
+        "entailment_s": 0.000788302,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          12,
+          24
+        ],
+        "output_size": [
+          26,
+          66,
+          240
+        ],
+        "execute_s": 0.011237145998165943,
+        "entailment_s": 0.000565699,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          11,
+          22
+        ],
+        "output_size": [
+          26,
+          65,
+          240
+        ],
+        "execute_s": 0.010960890998831019,
+        "entailment_s": 0.008631845,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "adder-carry-out",
+    "widths": "n >= 1 bits per operand",
+    "targets": [
+      "carry_out"
+    ],
+    "expected_clean": false,
+    "expected_dirty": false,
+    "clean": false,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          11,
+          22
+        ],
+        "output_size": [
+          26,
+          64,
+          236
+        ],
+        "execute_s": 0.011451288999523968,
+        "entailment_s": 0.000865414,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          12,
+          24
+        ],
+        "output_size": [
+          26,
+          66,
+          240
+        ],
+        "execute_s": 0.011259304999839514,
+        "entailment_s": 0.000690181,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          11,
+          22
+        ],
+        "output_size": [
+          22,
+          57,
+          222
+        ],
+        "execute_s": 0.010834009008249268,
+        "entailment_s": 0.001080977,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "qecc-syndromes",
+    "widths": "n >= 2 data qubits",
+    "targets": [
+      "syndrome",
+      "stop_syndrome"
+    ],
+    "expected_clean": false,
+    "expected_dirty": false,
+    "clean": false,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          9,
+          18
+        ],
+        "output_size": [
+          12,
+          20,
+          40
+        ],
+        "execute_s": 0.007331004002480768,
+        "entailment_s": 0.000401006,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          12,
+          24
+        ],
+        "output_size": [
+          12,
+          30,
+          60
+        ],
+        "execute_s": 0.006986790001974441,
+        "entailment_s": 0.000436936,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          6,
+          9,
+          18
+        ],
+        "output_size": [
+          5,
+          7,
+          14
+        ],
+        "execute_s": 0.00627990800421685,
+        "entailment_s": 0.000217474,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "qecc-idle",
+    "widths": "n >= 2 data qubits",
+    "targets": [
+      "idle",
+      "idle_stop"
+    ],
+    "expected_clean": true,
+    "expected_dirty": true,
+    "clean": true,
+    "dirty": true,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          14,
+          34,
+          68
+        ],
+        "execute_s": 0.0069317080051405355,
+        "entailment_s": 0.000497388,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          16,
+          32
+        ],
+        "output_size": [
+          14,
+          38,
+          76
+        ],
+        "execute_s": 0.007106931007001549,
+        "entailment_s": 0.000443677,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": true,
+        "strategy": "worklist",
+        "input_size": [
+          7,
+          14,
+          28
+        ],
+        "output_size": [
+          14,
+          34,
+          68
+        ],
+        "execute_s": 0.006431869987864047,
+        "entailment_s": 0.000398227,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "heisenberg-sweeps",
+    "widths": "n >= 2 spins",
+    "targets": [
+      "endpoint"
+    ],
+    "expected_clean": false,
+    "expected_dirty": false,
+    "clean": false,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          5,
+          10
+        ],
+        "output_size": [
+          18,
+          44,
+          304
+        ],
+        "execute_s": 0.010382502994616516,
+        "entailment_s": 0.050962585,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          6,
+          12
+        ],
+        "output_size": [
+          18,
+          52,
+          320
+        ],
+        "execute_s": 0.010317911001038738,
+        "entailment_s": 0.051854,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          5,
+          10
+        ],
+        "output_size": [
+          18,
+          44,
+          304
+        ],
+        "execute_s": 0.009855003998382017,
+        "entailment_s": 0.050471278,
+        "native_agrees": true
+      }
+    ]
+  },
+  {
+    "case": "heisenberg-rewritten",
+    "widths": "n >= 2 spins",
+    "targets": [
+      "endpoint"
+    ],
+    "expected_clean": false,
+    "expected_dirty": false,
+    "clean": false,
+    "dirty": false,
+    "checks": [
+      {
+        "mode": "clean",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          5,
+          10
+        ],
+        "output_size": [
+          18,
+          44,
+          304
+        ],
+        "execute_s": 0.013446059994748794,
+        "entailment_s": 0.049785207,
+        "native_agrees": true
+      },
+      {
+        "mode": "basis",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          6,
+          12
+        ],
+        "output_size": [
+          18,
+          52,
+          320
+        ],
+        "execute_s": 0.012139648999436758,
+        "entailment_s": 0.051469083,
+        "native_agrees": true
+      },
+      {
+        "mode": "plus",
+        "holds": false,
+        "strategy": "worklist",
+        "input_size": [
+          3,
+          5,
+          10
+        ],
+        "output_size": [
+          18,
+          44,
+          304
+        ],
+        "execute_s": 0.012152909999713302,
+        "entailment_s": 0.05057125,
+        "native_agrees": true
+      }
+    ]
+  }
+]

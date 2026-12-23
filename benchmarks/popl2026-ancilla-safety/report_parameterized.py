@@ -25,6 +25,40 @@ def yes(value):
     return "Y" if value else "N"
 
 
+def paper_tables(output, runs):
+    """Generate the paper's summary and per-entailment tables from fresh runs."""
+    summary = [r"\begin{table}[tb]", r"\centering\small",
+               r"\caption{Expected and observed clean and dirty safety and profiling. Times are in milliseconds.}",
+               r"\label{tab:parameterized-summary}", r"\begin{tabular}{@{}lcccrrrr@{}}", r"\toprule",
+               r"& & & & \multicolumn{2}{c}{Clean} & \multicolumn{2}{c}{Dirty} \\",
+               r"\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+               r"Circuit and targets & $m$ & Exp. & Obs. & Exec. & Ent. & Exec. & Ent. \\", r"\midrule"]
+    header = [r"\toprule", r"Circuit and targets & Check & Result & Input & Output & Exec. & Ent. \\", r"\midrule"]
+    phases = [r"\begingroup\small", r"\begin{longtable}{@{}lccrrrr@{}}",
+              r"\caption{Per-entailment SWTA sizes (states/transitions) and times (ms).}\label{tab:parameterized-phases}\\",
+              *header, r"\endfirsthead", *header, r"\endhead", r"\bottomrule", r"\endlastfoot"]
+    for configs in zip(*runs):
+        first = configs[0]
+        name, m = LABELS[first['case']]
+        expected = f"{yes(first['expected_clean'])}/{yes(first['expected_dirty'])}"
+        observed = f"{yes(first['clean'])}/{yes(first['dirty'])}"
+        def duration(indices, field):
+            return f"{1000 * median(sum(c['checks'][i][field] for i in indices) for c in configs):.3f}"
+        summary.append(' & '.join([name, m, expected, observed, duration((0,), 'execute_s'),
+                                    duration((0,), 'entailment_s'), duration((1, 2), 'execute_s'),
+                                    duration((1, 2), 'entailment_s')]) + r" \\")
+        for i, (check, label) in enumerate(zip(first['checks'], ('C', 'Z', 'X'))):
+            size = lambda entry: '/'.join(map(str, entry[:2]))
+            phases.append(' & '.join([name if i == 0 else '', label, yes(check['holds']),
+                                       size(check['input_size']), size(check['output_size']),
+                                       duration((i,), 'execute_s'), duration((i,), 'entailment_s')]) + (r" \\*" if i < 2 else r" \\") )
+        phases.append(r"\addlinespace[2pt]")
+    summary.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}"])
+    phases.extend([r"\end{longtable}", r"\endgroup"])
+    (output / 'parameterized-summary.tex').write_text('\n'.join(summary) + '\n')
+    (output / 'parameterized-phases.tex').write_text('\n'.join(phases) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", type=Path)
@@ -68,6 +102,7 @@ def main():
     (output / "REPORT.md").write_text("\n".join(markdown) + "\n")
     (output / "parameterized-table.tex").write_text("\n".join(latex) + "\n")
     (output / "comparison.json").write_text(json.dumps(aggregate, indent=2) + "\n")
+    paper_tables(output, runs)
 
 
 if __name__ == "__main__":

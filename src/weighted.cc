@@ -8,6 +8,7 @@
 #include <limits>
 #include <numeric>
 #include <optional>
+#include <ostream>
 #include <unordered_map>
 
 namespace AUTOQ {
@@ -1063,6 +1064,44 @@ WeightedAutomata::WeightedAutomata(const ConcreteAutomata& input)
     : impl_(std::make_unique<Impl>(input)) {}
 
 WeightedAutomata::~WeightedAutomata() = default;
+
+void WeightedAutomata::write_specification(std::ostream& output, const ConcreteAutomata& specification,
+                                           bool postcondition) {
+    const InputGraph graph(specification, postcondition);
+    output << "{\n  \"format\": \"autoq-bounded-swta-v1\",\n  \"qubits\": " << graph.width
+           << ",\n  \"states\": " << graph.nodes.size() << ",\n  \"roots\": [";
+    for (std::size_t i = 0; i < graph.roots.size(); ++i) {
+        if (i) output << ", ";
+        output << graph.roots[i];
+    }
+    output << "],\n  \"transitions\": [\n";
+    bool first = true;
+    for (std::size_t state = 0; state < graph.nodes.size(); ++state) {
+        const auto& node = graph.nodes[state];
+        for (const auto& rule : node.rules) {
+            if (!first) output << ",\n";
+            first = false;
+            output << "    {\"state\": " << state << ", \"level\": " << node.depth + 1
+                   << ", \"color_mask\": \"" << rule.colors << '"';
+            if (node.depth != graph.width) {
+                output << ", \"left\": [[" << rule.children[0] << ", 1]], \"right\": [["
+                       << rule.children[1] << ", 1]]";
+            } else if (rule.wildcard) {
+                output << ", \"leaf\": \"*\"";
+            } else {
+                output << ", \"leaf\": [";
+                for (std::size_t i = 0; i < rule.amplitude.coefficients.size(); ++i) {
+                    if (i) output << ", ";
+                    output << '"' << rule.amplitude.coefficients[i] << '/' << rule.amplitude.denominator << '"';
+                }
+                output << ']';
+            }
+            output << '}';
+        }
+    }
+    output << "\n  ]\n}\n";
+    if (!output) THROW_AUTOQ_ERROR("Failed to write the SWTA specification.");
+}
 
 bool WeightedAutomata::color_included_in(const ConcreteAutomata& post, bool exact,
                                          WeightedInclusion algorithm) const {

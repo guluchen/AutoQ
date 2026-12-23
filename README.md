@@ -43,7 +43,9 @@ The example has one wire in each category. `--stats-json` adds `ANCILLA_CLASS` r
 
 ## Ancilla safety benchmarks
 
-The CAV 2026 evaluation suite includes 57 original circuits, nine supported-gate variants, and 21 multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
+The [ancilla-safety paper evaluation](./benchmarks/ancilla-paper/README.md) organizes the complete RQ1–RQ3 benchmarks, published measurements and instructions for reproducing fresh results. RQ1 covers 57 single-target circuits, RQ2 covers 51 full-register circuits, and RQ3 covers eleven parameterized configurations. The fixed-width runner supports serial or Linux physical-core parallel execution.
+
+The CAV 2026 source suite also includes the original 57 circuits, nine supported-gate variants, and 21 preliminary multi-target configurations for MCX, Adder, and Grover. The reproduction script reruns AutoQ, QCEC, and Quokka# and generates LaTeX tables from the new timings. Use `--multi-target-only` to regenerate the preliminary multi-target report. [Setup and multi-target command](./benchmarks/cav2026-ancilla-safety/README.md#reproduce-only-the-multi-target-table) · [Benchmark manifest](./benchmarks/cav2026-ancilla-safety/manifest.json)
 
 The [parameterized ancilla safety suite](./benchmarks/popl2026-ancilla-safety/README.md) reuses the POPL 2026 circuit WTTs and checks all admissible sizes using AutoQ's general SWTA invariant checker. It supplies clean, computational-basis, and uniform-superposition specifications and exports the symbolic automata and color mappings in JSON.
 
@@ -103,6 +105,48 @@ At each level, the verifier takes the bitwise AND of the masks of the transition
 `autoq ver` uses SWTA by default for unitary circuits with concrete, finite-depth specifications that are deterministic for each color. It supports finite unrolled `for` loops. AutoQ uses LSTA for symbolic specifications, measurements, measured control flow, `--loopsum`, `--pack-colors`, and circuits that use `PRINT_AUT` or `PRINT_LANG`. Use `--swta` to require SWTA or `--lsta` to select the original backend. The LSTA backend uses independent-color inclusion unless you pass `--color-inclusion`.
 
 AutoQ translates compatible `.lsta` inputs on the automata graph. It keeps the roots, levels, color masks, and successors in the input graph, with unit weights on internal edges and numeric amplitudes at the leaves. The SWTA may then share equal normalized subtrees during execution. Postcondition wildcards retain their declared color masks.
+
+### Export SWTA specifications
+
+Use `--dump-swta DIR` with `autoq ancilla` or `autoq ver` to export the exact
+precondition and postcondition specifications of each entailment after any
+qubit reordering, before execution. This also includes selector wires introduced
+by the chosen ancilla verification method.
+
+```bash
+build/cli/autoq ancilla demo/ancilla-q1/circuit.qasm --clean 1 --dump-swta build/clean-specs
+build/cli/autoq ancilla demo/ancilla-q1/circuit.qasm --dirty 1 --dirty-method two --dump-swta build/dirty-specs
+```
+
+Each entailment writes `check-1/pre.swta.json`, `check-1/post.swta.json`, and
+`check-1/check.json` (then `check-2`, etc.). Use a separate output directory for
+each run. In `check.json`, `wire_to_level` maps original and wrapper wire indices
+to zero-based automaton levels, with an empty mapping denoting the identity.
+The export is available for the concrete SWTA backend.
+
+The `autoq-bounded-swta-v1` JSON format records a fixed-width SWTA's state count,
+unit-weight root states, qubit count, and transitions. State IDs are zero-based;
+`level` is one-based, with `qubits + 1` denoting colored leaf transitions.
+`color_mask` is the original bit mask as a decimal string, so even 64-bit masks
+can be read exactly. Internal branches list `[successor, weight]` pairs. Numeric
+leaf coefficients are arrays of four exact rational strings in the basis
+`1, z, z², z³`, where `z = exp(iπ/4)`. A postcondition wildcard leaf has the
+literal string `"*"` and retains its color mask. For example:
+
+```json
+{
+  "format": "autoq-bounded-swta-v1", "qubits": 1, "states": 2, "roots": [0],
+  "transitions": [
+    {"state": 0, "level": 1, "color_mask": "3", "left": [[1, 1]], "right": [[1, 1]]},
+    {"state": 1, "level": 2, "color_mask": "1", "leaf": ["1/1", "0/1", "0/1", "0/1"]},
+    {"state": 1, "level": 2, "color_mask": "2", "leaf": "*"}
+  ]
+}
+```
+
+This format retains colored wildcard leaves in a postcondition. The general
+functional SWTA JSON format described below represents concrete weighted
+functions without wildcard leaves.
 
 HSL specifications describe sets of states and their internal colors are generated independently. AutoQ keeps independent-color inclusion for HSL pairs with differing color sequences, multiple color sequences, or a zero input state. Use `--color-inclusion` or `--swta` to request same-color matching explicitly.
 

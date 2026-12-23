@@ -263,11 +263,11 @@ def command_for(args, case, property_name, method):
             json.dumps(case.get("clean", []))]
 
 
-def measure(args, case, property_name, method, repetition, logs):
+def measure(args, case, property_name, method, repetition, logs, *, timing=None):
     command = command_for(args, case, property_name, method)
     label = f"{case['id']}__{property_name}__{method}__{repetition}"
     stdout, stderr = logs / (label + ".out"), logs / (label + ".err")
-    wall, code, state = timed_process(command, args, stdout, stderr)
+    wall, code, state = (timing or timed_process)(command, args, stdout, stderr)
     phase, legs = parse_events(stdout)
     error = stderr.read_text(errors="replace")[-2200:]
     if method in (*SINGLE_DIRTY, "autoq-two-selector") or property_name == "clean":

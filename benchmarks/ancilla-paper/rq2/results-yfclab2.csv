@@ -1,0 +1,307 @@
+suite,family,case,qubits,gates,targets,property,method,expected,status,binary,matches_expected,wall_s,gate_execution_s,inclusion_s,sampled_peak_rss_kib
+rq2,Grover,appendix_grover_7,7,120,2,dirty,autoq-single-p,SAFE,completed,safe,True,0.12734250799985602,0.011314182,0.000166783,0
+rq2,Grover,appendix_grover_7,7,120,2,dirty,autoq-two,SAFE,completed,safe,True,0.1093042339925887,0.015046094,0.000365787,0
+rq2,Grover,appendix_grover_7,7,120,2,dirty,autoq-two-selector,SAFE,completed,safe,True,0.12350613200396765,0.01121608,0.000318916,0
+rq2,Grover,appendix_grover_7,7,120,2,dirty,autoq-2m,SAFE,completed,safe,True,0.19409240699314978,0.046753996,0.00143434,0
+rq2,Grover,appendix_grover_7,7,120,2,dirty,qcec,SAFE,completed,safe,True,3.466670843990869,,,73364
+rq2,Grover,appendix_grover_7,7,120,2,dirty,quokka,SAFE,completed,safe,True,17.238312025991036,,,197940
+rq2,Grover,appendix_grover_9,9,215,3,dirty,autoq-single-p,SAFE,completed,safe,True,0.14067777901072986,0.038269761,0.000164933,0
+rq2,Grover,appendix_grover_9,9,215,3,dirty,autoq-two,SAFE,completed,safe,True,0.19616540700371843,0.045959001,0.002823815,0
+rq2,Grover,appendix_grover_9,9,215,3,dirty,autoq-two-selector,SAFE,completed,safe,True,0.1429207830078667,0.029119582,0.000810956,0
+rq2,Grover,appendix_grover_9,9,215,3,dirty,autoq-2m,SAFE,completed,safe,True,0.2515017529949546,0.135537888,0.005952917,0
+rq2,Grover,appendix_grover_9,9,215,3,dirty,qcec,SAFE,completed,safe,True,4.7334676399914315,,,74604
+rq2,Grover,appendix_grover_9,9,215,3,dirty,quokka,SAFE,timeout,,,600.2610251500009,,,1388700
+rq2,Grover,appendix_grover_11,11,404,4,dirty,autoq-single-p,SAFE,completed,safe,True,0.19950589300424326,0.111572358,0.000243344,0
+rq2,Grover,appendix_grover_11,11,404,4,dirty,autoq-two,SAFE,completed,safe,True,0.20287106798787136,0.117783601,0.00103746,0
+rq2,Grover,appendix_grover_11,11,404,4,dirty,autoq-two-selector,SAFE,completed,safe,True,0.1369228160037892,0.059508697,0.001351317,0
+rq2,Grover,appendix_grover_11,11,404,4,dirty,autoq-2m,SAFE,completed,safe,True,0.27849315300409216,0.173005154,0.001771955,0
+rq2,Grover,appendix_grover_11,11,404,4,dirty,qcec,SAFE,completed,safe,True,7.821862429002067,,,78944
+rq2,Grover,appendix_grover_11,11,404,4,dirty,quokka,SAFE,timeout,,,600.2000369010057,,,609056
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,autoq-single-p,SAFE,completed,safe,True,12.742559288002667,12.63166596,0.000785605,51580
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,autoq-two,SAFE,completed,safe,True,0.7673055900086183,0.663217717,0.000788306,18732
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,autoq-two-selector,SAFE,completed,safe,True,0.6614986880013021,0.579835225,0.000635602,16620
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,autoq-2m,SAFE,completed,safe,True,6.253434601007029,5.999328805,0.006385673,19116
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,qcec,SAFE,completed,safe,True,156.2814651830122,,,97580
+rq2,Grover,appendix_grover_19,19,3062,8,dirty,quokka,SAFE,timeout,,,600.2284084379935,,,129096
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,autoq-single-p,SAFE,timeout,,,601.7583849399962,,,7031264
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,autoq-two,SAFE,completed,safe,True,21.332376373989973,21.07715556,0.0024517280000000002,22188
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,autoq-two-selector,SAFE,completed,safe,True,12.997727191002923,12.72836534,0.001555371,18840
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,autoq-2m,SAFE,completed,safe,True,272.81356260200846,271.348157721,0.030649656,22248
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,qcec,SAFE,timeout,,,600.2276003979932,,,141420
+rq2,Grover,appendix_grover_29,29,27281,13,dirty,quokka,SAFE,timeout,,,600.2284582559951,,,656348
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,autoq-single-p,SAFE,memory_limit,,,73.82814421899093,,,12764340
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,autoq-two,SAFE,completed,safe,True,261.0230310370098,259.9873648,0.008772683,33936
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,autoq-two-selector,SAFE,completed,safe,True,145.09551482800453,144.5984989,0.004996759,25372
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,autoq-2m,SAFE,timeout,,,600.1737965829961,532.2829967,0.019058494000000002,34872
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,qcec,SAFE,timeout,,,600.2709003619966,,,301704
+rq2,Grover,appendix_grover_35,35,94088,16,dirty,quokka,SAFE,memory_limit,,,97.99972456799878,,,12613016
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,autoq-single-p,SAFE,memory_limit,,,63.39393673700397,,,12654420
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,autoq-two,SAFE,timeout,,,600.1460440939991,,,43240
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,autoq-two-selector,SAFE,timeout,,,600.2796937410021,,,33416
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,autoq-2m,SAFE,timeout,,,600.1449599740008,,,42932
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,qcec,SAFE,timeout,,,600.3168123739888,,,571604
+rq2,Grover,appendix_grover_39,39,210670,18,dirty,quokka,SAFE,memory_limit,,,92.97204324199993,,,13113384
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,autoq-single-p,SAFE,memory_limit,,,93.03293021199352,,,12613736
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,autoq-two,SAFE,completed,safe,True,0.3129023289948236,0.226800259,0.003002879,0
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,autoq-two-selector,SAFE,completed,safe,True,0.29569017099856865,0.232773696,0.002614922,0
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,autoq-2m,SAFE,completed,safe,True,13.011905813007616,11.579014322,0.129497113,16896
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,qcec,SAFE,timeout,,,600.7360549000005,,,2009828
+rq2,Grover_r1,appendix_grover_r1_99,99,734,48,dirty,quokka,SAFE,completed,safe,True,375.0454736160027,,,147060
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,autoq-single-p,SAFE,memory_limit,,,92.42223058200034,,,12651148
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,autoq-two,SAFE,completed,safe,True,0.7735945530002937,0.658249438,0.005323345,18500
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,autoq-two-selector,SAFE,completed,safe,True,0.7862287220050348,0.687628155,0.004726013,18972
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,autoq-2m,SAFE,completed,safe,True,65.9518541740108,62.229215626,0.40881756,19744
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,qcec,SAFE,timeout,,,603.0875461730029,,,12293048
+rq2,Grover_r1,appendix_grover_r1_179,179,1334,88,dirty,quokka,SAFE,timeout,,,600.1317297990026,,,353404
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,autoq-single-p,SAFE,memory_limit,,,81.15686225600075,,,12641764
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,autoq-two,SAFE,completed,safe,True,1.4102730230079032,1.279349641,0.008003297999999999,19124
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,autoq-two-selector,SAFE,completed,safe,True,1.3435801239975262,1.215179612,0.006419686,18628
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,autoq-2m,SAFE,completed,safe,True,181.0152459259989,174.740078749,0.743044854,20044
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,qcec,SAFE,memory_limit,,,456.35224279400427,,,12595164
+rq2,Grover_r1,appendix_grover_r1_239,239,1784,118,dirty,quokka,SAFE,timeout,,,600.1201268410077,,,600160
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,autoq-single-p,SAFE,memory_limit,,,80.1054182480002,,,12623352
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,autoq-two,SAFE,completed,safe,True,2.4231428769999184,2.268068779,0.009707101,19020
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,autoq-two-selector,SAFE,completed,safe,True,2.477881935003097,2.331113951,0.00916566,22568
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,autoq-2m,SAFE,completed,safe,True,344.7606821119989,335.26129453,1.207586478,21228
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,qcec,SAFE,timeout,,,602.7665194099973,,,10581408
+rq2,Grover_r1,appendix_grover_r1_319,319,2384,158,dirty,quokka,SAFE,timeout,,,600.1063055879931,,,1104972
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,autoq-single-p,SAFE,memory_limit,,,64.92846399500559,,,12687824
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,autoq-two,SAFE,completed,safe,True,3.6139324300020235,3.4480968489999997,0.011934034999999999,20780
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,autoq-two-selector,SAFE,completed,safe,True,4.122216264004237,3.970136363,0.010822523,26456
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,autoq-2m,SAFE,timeout,,,600.0190806309984,587.500932193,1.7207480529999999,21588
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,qcec,SAFE,memory_limit,,,345.4148006839969,,,12602416
+rq2,Grover_r1,appendix_grover_r1_399,399,2984,198,dirty,quokka,SAFE,timeout,,,600.0843945749948,,,1744764
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,autoq-single-p,SAFE,memory_limit,,,93.68943530700926,,,12681756
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,autoq-two,SAFE,completed,safe,True,5.106063325001742,4.929256755,0.016474914,23568
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,autoq-two-selector,SAFE,completed,safe,True,5.738436579005793,5.573710395,0.014399163,31780
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,autoq-2m,SAFE,timeout,,,600.045638829004,589.353109006,1.443619267,24376
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,qcec,SAFE,timeout,,,602.9963050369988,,,12356208
+rq2,Grover_r1,appendix_grover_r1_479,479,3584,238,dirty,quokka,SAFE,timeout,,,600.0442876519955,,,2548900
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,autoq-single-p,SAFE,memory_limit,,,80.5840344169992,,,12621096
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,autoq-two,SAFE,completed,safe,True,7.0966924700042,6.892896556,0.016852593,24724
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,autoq-two-selector,SAFE,completed,safe,True,7.37851129900082,7.205411908,0.016068746,33820
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,autoq-2m,SAFE,timeout,,,600.2042166320025,588.975030672,1.250289807,26820
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,qcec,SAFE,memory_limit,,,491.2086264200043,,,12612432
+rq2,Grover_r1,appendix_grover_r1_559,559,4184,278,dirty,quokka,SAFE,timeout,,,600.5036998970027,,,3613592
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,autoq-single-p,SAFE,memory_limit,,,93.95338617599919,,,12634988
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,autoq-two,SAFE,completed,safe,True,11.42769008000323,11.215946989999999,0.020410842999999998,31360
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,autoq-two-selector,SAFE,completed,safe,True,12.765020849008579,12.55688628,0.0192797,43696
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,autoq-2m,SAFE,timeout,,,600.4619699039904,591.59261152,0.975882249,32160
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,qcec,SAFE,memory_limit,,,340.72158125499845,,,12584820
+rq2,Grover_r1,appendix_grover_r1_699,699,5234,348,dirty,quokka,SAFE,timeout,,,600.4811475989991,,,5699460
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,autoq-single-p,SAFE,memory_limit,,,92.88092234900978,,,12609264
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,autoq-two,SAFE,completed,safe,True,0.2107967439951608,0.10658082099999999,0.005642941,0
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,autoq-two-selector,SAFE,completed,safe,True,0.24226731099770404,0.125817948,0.004112321,0
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,autoq-2m,SAFE,completed,safe,True,11.213240119002876,7.143134412,0.344492403,14900
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,qcec,SAFE,completed,safe,True,330.8784929669928,,,110948
+rq2,MCX,appendix_mcx_199,199,392,98,dirty,quokka,SAFE,completed,safe,True,42.99511291200179,,,52320
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,autoq-single-p,SAFE,memory_limit,,,81.42627746998915,,,12601644
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,autoq-two,SAFE,completed,safe,True,0.9085203449940309,0.747648705,0.012821962,15852
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,autoq-two-selector,SAFE,completed,safe,True,0.9337088899919763,0.783219843,0.010747411,17176
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,autoq-2m,SAFE,completed,safe,True,214.32669377699494,189.884466519,2.89554173,16796
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,qcec,SAFE,timeout,,,600.4597412340081,,,106756
+rq2,MCX,appendix_mcx_599,599,1192,298,dirty,quokka,SAFE,timeout,,,600.0636820310028,,,116760
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,autoq-single-p,SAFE,memory_limit,,,81.811550532002,,,12652436
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,autoq-two,SAFE,completed,safe,True,2.3869500770088052,2.154206244,0.021654026,17812
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,autoq-two-selector,SAFE,completed,safe,True,2.5925862599979155,2.37233713,0.022007003,20540
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,autoq-2m,SAFE,timeout,,,600.0434929080075,556.931491053,4.957606233,18540
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,qcec,SAFE,timeout,,,600.4669595739979,,,100624
+rq2,MCX,appendix_mcx_999,999,1992,498,dirty,quokka,SAFE,timeout,,,600.4336351320089,,,278888
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,autoq-single-p,SAFE,memory_limit,,,82.15720125498774,,,12614468
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,autoq-two,SAFE,completed,safe,True,4.475441995993606,4.206876673,0.033461727999999996,19936
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,autoq-two-selector,SAFE,completed,safe,True,4.85725786400144,4.523997793,0.031290056,23568
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,autoq-2m,SAFE,timeout,,,600.377134127004,569.493293254,3.611148936,20196
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,qcec,SAFE,timeout,,,600.4323907229991,,,105916
+rq2,MCX,appendix_mcx_1399,1399,2792,698,dirty,quokka,SAFE,timeout,,,600.4168894620088,,,497348
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,autoq-single-p,SAFE,memory_limit,,,64.70018287199491,,,12630684
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,autoq-two,SAFE,completed,safe,True,5.4835499780019745,5.164685447,0.039892966,21292
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,autoq-two-selector,SAFE,completed,safe,True,6.363867869004025,6.065777823,0.032742175,25460
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,autoq-2m,SAFE,timeout,,,600.3353892759915,572.603648501,3.179169661,21524
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,qcec,SAFE,timeout,,,600.3887589730002,,,106552
+rq2,MCX,appendix_mcx_1599,1599,3192,798,dirty,quokka,SAFE,timeout,,,600.3887488440087,,,639296
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,autoq-single-p,SAFE,memory_limit,,,65.5098755670042,,,12655492
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,autoq-two,SAFE,completed,safe,True,6.834500766010024,6.4924676550000004,0.04057545,21976
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,autoq-two-selector,SAFE,completed,safe,True,8.071893846004969,7.74352865,0.036295514,27548
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,autoq-2m,SAFE,timeout,,,600.298010568993,576.545284277,2.884502112,22044
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,qcec,SAFE,timeout,,,600.3656402920024,,,116524
+rq2,MCX,appendix_mcx_1799,1799,3592,898,dirty,quokka,SAFE,timeout,,,600.3710814260121,,,794192
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,autoq-single-p,SAFE,memory_limit,,,65.84707329999947,,,12680596
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,autoq-two,SAFE,completed,safe,True,8.937578483994002,8.576160050999999,0.043856755,22668
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,autoq-two-selector,SAFE,completed,safe,True,9.716084751999006,9.36408891,0.039508108,29904
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,autoq-2m,SAFE,timeout,,,600.2592537710007,576.39765675,2.496816472,22948
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,qcec,SAFE,timeout,,,600.2834097929881,,,117376
+rq2,MCX,appendix_mcx_1999,1999,3992,998,dirty,quokka,SAFE,timeout,,,600.3006023519993,,,998416
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,autoq-single-p,SAFE,memory_limit,,,66.06470158501179,,,12622056
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,autoq-two,SAFE,completed,safe,True,37.08907616000215,36.36343461,0.10939452699999999,36744
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,autoq-two-selector,SAFE,completed,safe,True,45.83995832399523,45.19274813,0.087583285,53572
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,autoq-2m,SAFE,timeout,,,600.2202625530044,589.60404532,1.16915724,36796
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,qcec,SAFE,timeout,,,600.2203197640047,,,120104
+rq2,MCX,appendix_mcx_3999,3999,7992,1998,dirty,quokka,SAFE,timeout,,,600.2414877069968,,,4070464
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,autoq-single-p,SAFE,memory_limit,,,85.74514799899771,,,12598272
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,autoq-two,SAFE,completed,safe,True,87.87340211599076,86.91923254,0.134726352,52980
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,autoq-two-selector,SAFE,completed,safe,True,103.95284395100316,103.0186394,0.122138425,77904
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,autoq-2m,SAFE,timeout,,,600.2820690920053,563.8187759,0.667091521,51244
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,qcec,SAFE,timeout,,,600.354542843008,,,135008
+rq2,MCX,appendix_mcx_5999,5999,11992,2998,dirty,quokka,SAFE,timeout,,,600.3071914660104,,,7524764
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,autoq-single-p,SAFE,memory_limit,,,98.97865988899139,,,12680444
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,autoq-two,SAFE,completed,safe,True,161.68767600100546,160.44572188,0.179324925,68048
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,autoq-two-selector,SAFE,completed,safe,True,205.98110402999737,204.764974,0.138250846,101520
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,autoq-2m,SAFE,timeout,,,600.2327633249952,561.72600069,0.48246927100000003,65872
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,qcec,SAFE,timeout,,,600.1575849920046,,,136432
+rq2,MCX,appendix_mcx_7999,7999,15992,3998,dirty,quokka,SAFE,memory_limit,,,64.94800589499937,,,12938668
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,autoq-single-p,SAFE,memory_limit,,,72.1837349189882,,,12596960
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,autoq-two,SAFE,completed,safe,True,247.09137795899005,245.54639939999998,0.214187835,84024
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,autoq-two-selector,SAFE,completed,safe,True,287.256582875998,285.7092178,0.175374432,125868
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,autoq-2m,SAFE,timeout,,,600.2223718980094,582.2048427999999,0.42984652,81112
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,qcec,SAFE,timeout,,,600.2562045590021,,,149732
+rq2,MCX,appendix_mcx_9999,9999,19992,4998,dirty,quokka,SAFE,memory_limit,,,70.39493486500578,,,12629156
+rq2,Adder,appendix_adder_13,13,45,6,dirty,autoq-single-p,SAFE,completed,safe,True,0.1718057590042008,0.065587466,0.001148583,0
+rq2,Adder,appendix_adder_13,13,45,6,dirty,autoq-two,SAFE,completed,safe,True,0.12847954999597277,0.001443609,0.000430358,0
+rq2,Adder,appendix_adder_13,13,45,6,dirty,autoq-two-selector,SAFE,completed,safe,True,0.08959584700642154,0.00152555,0.001127411,0
+rq2,Adder,appendix_adder_13,13,45,6,dirty,autoq-2m,SAFE,completed,safe,True,0.20698492899828125,0.024357029,0.008211952,0
+rq2,Adder,appendix_adder_13,13,45,6,dirty,qcec,SAFE,completed,safe,True,3.6795663249940844,,,72592
+rq2,Adder,appendix_adder_13,13,45,6,dirty,quokka,SAFE,completed,safe,True,1.0085074429953238,,,22784
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,autoq-single-p,SAFE,memory_limit,,,68.11048103800567,,,12670896
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,autoq-two,SAFE,completed,safe,True,1.526751035999041,1.339777492,0.013672729,16140
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,autoq-two-selector,SAFE,completed,safe,True,1.6516631960112136,1.483656185,0.010467826,17528
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,autoq-2m,SAFE,completed,safe,True,366.51327600899094,340.414773157,2.873780108,16768
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,qcec,SAFE,timeout,,,600.3951808079873,,,114552
+rq2,Adder,appendix_adder_599,599,2389,299,dirty,quokka,SAFE,timeout,,,600.0698231599963,,,163072
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,autoq-single-p,SAFE,memory_limit,,,72.30439726599434,,,12625952
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,autoq-two,SAFE,completed,safe,True,4.044102438987466,3.788632503,0.026358879,17964
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,autoq-two-selector,SAFE,completed,safe,True,4.64600845699897,4.412440589,0.018985964,20700
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,autoq-2m,SAFE,timeout,,,600.0529262419877,576.566798329,2.688448692,18580
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,qcec,SAFE,timeout,,,600.2870675970044,,,107536
+rq2,Adder,appendix_adder_999,999,3989,499,dirty,quokka,SAFE,timeout,,,600.0623458449991,,,294964
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,autoq-single-p,SAFE,memory_limit,,,79.29342878400348,,,12597296
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,autoq-two,SAFE,completed,safe,True,8.683559794997564,8.370770571,0.035126133,21112
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,autoq-two-selector,SAFE,completed,safe,True,9.810414105988457,9.517815917,0.029195765,24588
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,autoq-2m,SAFE,timeout,,,600.1971810569958,580.280084928,1.885634391,20840
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,qcec,SAFE,timeout,,,600.1283506759937,,,104128
+rq2,Adder,appendix_adder_1499,1499,5989,749,dirty,quokka,SAFE,timeout,,,600.0791058120085,,,506908
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,autoq-single-p,SAFE,memory_limit,,,73.36013582001033,,,12646604
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,autoq-two,SAFE,completed,safe,True,16.188579896988813,15.797439182,0.044809775999999996,23428
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,autoq-two-selector,SAFE,completed,safe,True,18.130926640995312,17.75720091,0.039594683,29904
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,autoq-2m,SAFE,timeout,,,600.4057963230007,586.201022043,1.377205974,23084
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,qcec,SAFE,timeout,,,600.0345831909945,,,100136
+rq2,Adder,appendix_adder_1999,1999,7989,999,dirty,quokka,SAFE,timeout,,,600.0994230379874,,,803988
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,autoq-single-p,SAFE,memory_limit,,,82.15037477800797,,,12652608
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,autoq-two,SAFE,completed,safe,True,36.53839403200254,35.995562320000005,0.067936941,29512
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,autoq-two-selector,SAFE,completed,safe,True,46.54128736299754,45.93775239,0.05708423,41888
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,autoq-2m,SAFE,timeout,,,600.3538380709942,591.62619945,0.869023647,29948
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,qcec,SAFE,timeout,,,600.3311071330099,,,121544
+rq2,Adder,appendix_adder_2999,2999,11989,1499,dirty,quokka,SAFE,timeout,,,600.3446382089896,,,1666316
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,autoq-single-p,SAFE,memory_limit,,,91.15737123601139,,,12626868
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,autoq-two,SAFE,completed,safe,True,65.5319163039967,64.8246328,0.094502139,37028
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,autoq-two-selector,SAFE,completed,safe,True,91.0482929909922,89.81816474,0.076726705,53992
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,autoq-2m,SAFE,timeout,,,600.3732003150071,591.28054338,0.624215154,37108
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,qcec,SAFE,timeout,,,600.1250281469984,,,127200
+rq2,Adder,appendix_adder_3999,3999,15989,1999,dirty,quokka,SAFE,timeout,,,600.4009289530077,,,2921116
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,autoq-single-p,SAFE,memory_limit,,,68.56175266799983,,,12619716
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,autoq-two,SAFE,completed,safe,True,123.46289673699357,122.59474700000001,0.115906536,45552
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,autoq-two-selector,SAFE,completed,safe,True,143.58103423200373,142.7437475,0.099394431,65792
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,autoq-2m,SAFE,timeout,,,600.191518423002,556.6992708500001,0.466873257,44604
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,qcec,SAFE,timeout,,,600.2562220749969,,,141176
+rq2,Adder,appendix_adder_4999,4999,19989,2499,dirty,quokka,SAFE,timeout,,,600.2654099100037,,,4523156
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,autoq-single-p,SAFE,memory_limit,,,103.2626091990096,,,12611776
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,autoq-two,SAFE,completed,safe,True,167.9882166180032,166.98679307,0.138913398,52792
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,autoq-two-selector,SAFE,completed,safe,True,218.62851743500505,217.659272,0.103474519,77840
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,autoq-2m,SAFE,timeout,,,600.1959990799951,524.1042000699999,0.359662812,51792
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,qcec,SAFE,timeout,,,600.1146275619976,,,151848
+rq2,Adder,appendix_adder_5999,5999,23989,2999,dirty,quokka,SAFE,timeout,,,600.0633350999997,,,6537552
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,autoq-single-p,SAFE,memory_limit,,,81.45339388599677,,,12637696
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,autoq-two,SAFE,completed,safe,True,5.536688497988507,5.243182568,0.035412146,19492
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,autoq-two-selector,SAFE,completed,safe,True,6.340334045002237,6.076187643,0.028676224,23788
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,autoq-2m,SAFE,timeout,,,600.3965503910003,575.057949207,3.148366798,20292
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,qcec,SAFE,timeout,,,600.0998278629995,,,108836
+rq2,Bridge GHZ,appendix_bridge_1399,1399,2797,699,dirty,quokka,SAFE,timeout,,,600.3168569510017,,,188696
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,autoq-single-p,SAFE,memory_limit,,,64.33891299300012,,,12639768
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,autoq-two,SAFE,completed,safe,True,8.552671618992463,8.175055967999999,0.044132359999999995,21832
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,autoq-two-selector,SAFE,completed,safe,True,10.840638125009718,10.4533717,0.03808982,26688
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,autoq-2m,SAFE,timeout,,,600.0766582669894,578.119755057,2.618103743,21976
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,qcec,SAFE,timeout,,,600.2842464069981,,,107324
+rq2,Bridge GHZ,appendix_bridge_1799,1799,3597,899,dirty,quokka,SAFE,timeout,,,600.4072214390035,,,278836
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,autoq-single-p,SAFE,memory_limit,,,65.24077953198866,,,12588372
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,autoq-two,SAFE,completed,safe,True,11.98311080998974,11.604612646,0.048663718999999994,22648
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,autoq-two-selector,SAFE,completed,safe,True,13.133143396000378,12.78744128,0.040956697,29040
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,autoq-2m,SAFE,timeout,,,600.3084544949961,580.213383026,2.395175619,22816
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,qcec,SAFE,timeout,,,600.2487225020013,,,108592
+rq2,Bridge GHZ,appendix_bridge_1999,1999,3997,999,dirty,quokka,SAFE,timeout,,,600.0472380989959,,,292480
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,autoq-single-p,SAFE,memory_limit,,,58.70696447500086,,,12614564
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,autoq-two,SAFE,completed,safe,True,16.243259660011972,15.817604388,0.055963584999999996,24200
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,autoq-two-selector,SAFE,completed,safe,True,20.070789829987916,19.65654649,0.050956185,32864
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,autoq-2m,SAFE,timeout,,,600.0828236899979,584.168833306,1.969178527,24536
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,qcec,SAFE,timeout,,,600.1223501510103,,,117892
+rq2,Bridge GHZ,appendix_bridge_2399,2399,4797,1199,dirty,quokka,SAFE,timeout,,,600.2664450059965,,,324512
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,autoq-single-p,SAFE,memory_limit,,,65.89235761199961,,,12603960
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,autoq-two,SAFE,completed,safe,True,39.66937679699913,39.05226487,0.084094788,29888
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,autoq-two-selector,SAFE,completed,safe,True,54.72839676999138,54.15326954,0.072167314,46440
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,autoq-2m,SAFE,timeout,,,600.0679044480057,587.03184094,1.299603685,29596
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,qcec,SAFE,timeout,,,600.1987785469973,,,119200
+rq2,Bridge GHZ,appendix_bridge_3599,3599,7197,1799,dirty,quokka,SAFE,timeout,,,600.1124396749947,,,416868
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,autoq-single-p,SAFE,memory_limit,,,63.07159203400079,,,12626900
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,autoq-two,SAFE,completed,safe,True,59.84210810401419,59.06768889999999,0.104312555,34712
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,autoq-two-selector,SAFE,completed,safe,True,84.33258669299539,83.66852716,0.086020934,54836
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,autoq-2m,SAFE,timeout,,,600.0195218719891,576.59100765,0.881834584,33920
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,qcec,SAFE,timeout,,,600.1361751880031,,,126356
+rq2,Bridge GHZ,appendix_bridge_4399,4399,8797,2199,dirty,quokka,SAFE,timeout,,,600.0608763579949,,,404556
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,autoq-single-p,SAFE,memory_limit,,,95.55894457100658,,,12621404
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,autoq-two,SAFE,completed,safe,True,68.10002931700728,67.24013868,0.11513715000000001,39260
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,autoq-two-selector,SAFE,completed,safe,True,104.00120074799634,103.2513956,0.097665212,58920
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,autoq-2m,SAFE,timeout,,,600.130564156003,591.61591625,0.862401196,37656
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,qcec,SAFE,timeout,,,600.2566542630084,,,127900
+rq2,Bridge GHZ,appendix_bridge_4799,4799,9597,2399,dirty,quokka,SAFE,timeout,,,600.312792110999,,,504664
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.06374697599676438,0.002672739,0.000239175,0
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.05371017300058156,0.0006678249999999999,0.00034630800000000003,0
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.05520167599024717,0.001075044,0.000333478,0
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.0805666999949608,0.002843333,0.001078094,0
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,qcec,UNSAFE,completed,unsafe,True,2.0517817819927586,,,87832
+rq2,Bridge Phase Error,bridge_phase_11_supported,11,22,5,dirty,quokka,UNSAFE,completed,unsafe,True,0.8205609750002623,,,29776
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.060289668006589636,0.003812364,0.000223635,0
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.05336673400597647,0.001142935,0.00032755800000000004,0
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.05449306899390649,0.001058134,0.000310937,0
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.08663394200266339,0.003747066,0.001521721,0
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,qcec,UNSAFE,completed,unsafe,True,2.3161088400083827,,,91236
+rq2,Bridge Phase Error,bridge_phase_13_supported,13,26,6,dirty,quokka,UNSAFE,completed,unsafe,True,0.9218959499994526,,,27764
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.06425892299739644,0.006494894,0.000244665,0
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.06138047900458332,0.001483954,0.000509132,0
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.06302712600154337,0.001463302,0.00046821,0
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.10663048099377193,0.006254718,0.002532947,0
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,qcec,UNSAFE,completed,unsafe,True,3.5957820290059317,,,89040
+rq2,Bridge Phase Error,bridge_phase_15_supported,15,30,7,dirty,quokka,UNSAFE,completed,unsafe,True,1.0287302830111003,,,30272
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.056865867009037174,0.002506296,0.000329268,0
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.05294930000673048,0.000955801,0.000321267,0
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.050422793996403925,0.000960492,0.000400979,0
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.07856257499952335,0.003014068,0.001120046,0
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,qcec,UNSAFE,completed,unsafe,True,2.0647945200034883,,,89660
+rq2,Bridge Logic Error,bridge_logic_11_supported,11,24,5,dirty,quokka,UNSAFE,completed,unsafe,True,0.8549052129965276,,,29892
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.05711928999517113,0.003829024,0.000249106,0
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.05615392900654115,0.001089713,0.00037005800000000004,0
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.0516034780011978,0.001141405,0.000303967,0
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.08661726099671796,0.004305525,0.001543413,0
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,qcec,UNSAFE,completed,unsafe,True,2.2474530570034403,,,81176
+rq2,Bridge Logic Error,bridge_logic_13_supported,13,29,6,dirty,quokka,UNSAFE,completed,unsafe,True,0.8964946850028355,,,30028
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.05706967799051199,0.006670907,0.000282906,0
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.05444652900041547,0.001186866,0.000394529,0
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.051433013009955175,0.00137571,0.000304857,0
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.10427877699839883,0.00777441,0.002761752,0
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,qcec,UNSAFE,completed,unsafe,True,2.4260507480066735,,,93832
+rq2,Bridge Logic Error,bridge_logic_15_supported,15,32,7,dirty,quokka,UNSAFE,completed,unsafe,True,0.9449304640002083,,,29820
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.08341810599085875,0.004109171,0.000302476,0
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.11242770499666221,0.000795966,0.000319656,0
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.08030137399327941,0.000327136,0.000200374,0
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.1802845259953756,0.023594635,0.007410275,0
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,qcec,UNSAFE,completed,unsafe,True,3.4810461750021204,,,66880
+rq2,Reqomp-MCX,appendix_reqomp_11,11,9,4,dirty,quokka,UNSAFE,completed,unsafe,True,0.946933644998353,,,24788
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.11611676799657289,0.009419855,0.000305306,0
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.11303710700303782,0.000941508,0.00038624700000000004,0
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.09053100500022992,0.000761365,0.000287045,0
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.17302117400686257,0.03158495,0.009505567999999999,0
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,qcec,UNSAFE,completed,unsafe,True,3.1660437069949694,,,69764
+rq2,Reqomp-MCX,appendix_reqomp_13,13,11,5,dirty,quokka,UNSAFE,completed,unsafe,True,0.968333145006909,,,24772
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,autoq-single-p,UNSAFE,completed,unsafe,True,0.14178428098966833,0.02550416,0.000679794,0
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,autoq-two,UNSAFE,completed,unsafe,True,0.12752717100374866,0.0009687690000000001,0.00048506,0
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,autoq-two-selector,UNSAFE,completed,unsafe,True,0.08844954500091262,0.000477809,0.000272205,0
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,autoq-2m,UNSAFE,completed,unsafe,True,0.19050654700549785,0.031295355000000004,0.002421346,0
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,qcec,UNSAFE,completed,unsafe,True,3.451476118003484,,,71172
+rq2,Reqomp-MCX,appendix_reqomp_15,15,13,6,dirty,quokka,UNSAFE,completed,unsafe,True,1.0725754499871982,,,23352
