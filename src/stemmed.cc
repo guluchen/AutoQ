@@ -434,7 +434,7 @@ typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::empty_quant
 }
 
 template <typename Symbol>
-typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::inclusion_graph() const {
+typename StemmedAutomaton<Symbol>::Quantum StemmedAutomaton<Symbol>::to_automaton() const {
     auto graph = empty_quantum_graph();
     std::vector<typename Quantum::State> layer_offsets;
     for (const auto& layer : stem_) {
@@ -496,14 +496,14 @@ template <typename Symbol>
 bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report) const {
     if (qubits_ != post.qubits_ || stem_.size() != post.stem_.size())
         THROW_AUTOQ_ERROR("sLSTA inclusion requires the same classical and quantum dimensions.");
-    auto graph = inclusion_graph();
+    auto graph = to_automaton();
     // After forget, all tails form one quantum forest. Reduce across roots so
     // copies of the same colored suffix use the same states in the search.
     if (stem_.empty() && graph.finalStates.size() > 1)
         graph.bottom_up_reduce();
     if (report)
         report("before_inclusion", {static_cast<size_t>(graph.stateNum), static_cast<size_t>(graph.count_transitions())});
-    return graph.scaled_inclusion(post.inclusion_graph(), InclusionMode::SameColorSequence);
+    return graph.scaled_inclusion(post.to_automaton(), InclusionMode::SameColorSequence);
 }
 
 template class StemmedAutomaton<Symbol::Concrete>;

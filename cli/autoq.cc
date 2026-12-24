@@ -237,19 +237,36 @@ static void run_verification_impl(const std::string& pre, const std::string& pos
 }
 
 static void run_verification(const std::string& pre, const std::string& post, const std::string& circuit,
-                             const ParameterMap& params, bool latex, bool slsta_sizes,
+                             const ParameterMap& params, bool latex, bool slsta_sizes, bool slsta_times,
                              const chrono::steady_clock::time_point& start) {
     if (pre.ends_with(".slsta") || post.ends_with(".slsta")) {
         if (!pre.ends_with(".slsta") || !post.ends_with(".slsta"))
             THROW_AUTOQ_ERROR("sLSTA verification requires both a .slsta precondition and a .slsta postcondition.");
         AUTOQ::StemmedSizeReporter report;
-        if (slsta_sizes) {
-            report = [](std::string_view phase, AUTOQ::StemmedSize size) {
-                std::clog << "SLSTA_SIZE " << phase << " states=" << size.states
-                          << " transitions=" << size.transitions << '\n';
+        chrono::steady_clock::time_point execution_start, execution_end, inclusion_start;
+        if (slsta_sizes || slsta_times) {
+            report = [&](std::string_view phase, AUTOQ::StemmedSize size) {
+                if (phase == "after_execution")
+                    execution_end = chrono::steady_clock::now();
+                if (slsta_sizes)
+                    std::clog << "SLSTA_SIZE " << phase << " states=" << size.states
+                              << " transitions=" << size.transitions << '\n';
+                if (phase == "post")
+                    execution_start = chrono::steady_clock::now();
+                if (phase == "before_inclusion")
+                    inclusion_start = chrono::steady_clock::now();
             };
         }
         const auto result = AUTOQ::verify_stemmed_program(pre, circuit, post, report);
+        if (slsta_times) {
+            const auto end = chrono::steady_clock::now();
+            const auto ns = [](auto duration) { return chrono::duration_cast<chrono::nanoseconds>(duration).count(); };
+            std::clog << "SLSTA_TIME execution_ns=" << ns(execution_end - execution_start)
+                      << " preparation_ns=" << ns(inclusion_start - execution_end)
+                      << " inclusion_ns=" << ns(end - inclusion_start)
+                      << " gates_ns=" << result.gate_time.count()
+                      << " measurement_ns=" << result.measurement_time.count() << '\n';
+        }
         if (latex)
             std::cout << result.qubits << " & " << result.quantum_statements << " & "
                       << (result.included ? "OK" : "failed") << '\n';
@@ -259,6 +276,8 @@ static void run_verification(const std::string& pre, const std::string& post, co
     }
     if (slsta_sizes)
         THROW_AUTOQ_ERROR("--slsta-sizes requires .slsta specifications.");
+    if (slsta_times)
+        THROW_AUTOQ_ERROR("--slsta-times requires .slsta specifications.");
     auto spec1 = ReadAutomaton(post);
     auto pre1 = ReadAutomaton(pre);
     if (std::holds_alternative<AUTOQ::SymbolicAutomata>(spec1) || std::holds_alternative<AUTOQ::SymbolicAutomata>(pre1) || AUTOQ::SymbolicAutomata::check_the_invariants_types(circuit) == "Symbolic") {
@@ -299,6 +318,7 @@ try {
 
     bool latex = false;
     bool slsta_sizes = false;
+    bool slsta_times = false;
     CLI::App* verification = app.add_subcommand("ver", "Verify the execution result against a given postcondition.");
     verification->add_option(kOptPreHsl, pre, kPreFileOpt)->required()->type_name("");
     verification->add_option(kOptCircuitQasm, circuit, kCircuitFileOpt)->required()->type_name("");
@@ -306,6 +326,7 @@ try {
     verification->add_flag("--loopsum", summarize_loops, kLoopsumOpt);
     verification->add_flag("-l,--latex", latex, kLatexOpt);
     verification->add_flag("--slsta-sizes", slsta_sizes, "Report state and transition counts for .slsta verification.");
+    verification->add_flag("--slsta-times", slsta_times, "Report execution, graph preparation and inclusion times in ns.");
     verification->callback([&]() {
         adjust_N_in_nTuple(circuit);
     });
@@ -345,7 +366,7 @@ try {
     if (execution->parsed()) {
         run_execution(pre, circuit, params);
     } else if (verification->parsed()) {
-        run_verification(pre, post, circuit, params, latex, slsta_sizes, start);
+        run_verification(pre, post, circuit, params, latex, slsta_sizes, slsta_times, start);
     } else if (equivalence_checking->parsed()) {
         run_equivalence(circuit1, circuit2, params, latex, start);
     } else if (print->parsed()) {

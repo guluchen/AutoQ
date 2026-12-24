@@ -1,0 +1,19 @@
+(executable
+ (name teleportation)
+ (modules teleportation)
+ (libraries hqbricks))
+
+(executable
+ (name autoq_hqbricks_worlds)
+ (modules autoq_hqbricks_worlds)
+ (libraries hqbricks yojson zarith))
+
+(executable
+ (name autoq_hqbricks_prepost)
+ (modules autoq_hqbricks_prepost)
+ (libraries hqbricks unix))
+
+(executable
+ (name native_hq)
+ (modules native_hq cq_input)
+ (libraries hqbricks algo_verif yojson zarith unix))

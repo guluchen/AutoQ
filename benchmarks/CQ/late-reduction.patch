@@ -1,0 +1,40 @@
+diff --git a/include/autoq/stemmed.hh b/include/autoq/stemmed.hh
+--- a/include/autoq/stemmed.hh
++++ b/include/autoq/stemmed.hh
+@@ -37,7 +37,7 @@
+     void apply_gate(const std::string& gate, const QasmRegexes& regexes,
+                     const std::vector<int>& qubit_permutation);
+     StemmedSize size() const;
+-    bool included_in(const StemmedAutomaton& post) const;
++    bool included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report) const;
+
+ private:
+     struct Edge {
+diff --git a/src/execute.cc b/src/execute.cc
+--- a/src/execute.cc
++++ b/src/execute.cc
+@@ -742,5 +742,5 @@
+     program.execute(aut);
+     if (report)
+-        report("before_inclusion", aut.size());
+-    return aut.included_in(spec);
++        report("after_execution", aut.size());
++    return aut.included_in(spec, report);
+ }
+diff --git a/src/stemmed.cc b/src/stemmed.cc
+--- a/src/stemmed.cc
++++ b/src/stemmed.cc
+@@ -341,6 +341,11 @@
+ template <typename Symbol>
+-bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post) const {
++bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report) const {
+     if (qubits_ != post.qubits_ || stem_.size() != post.stem_.size())
+         THROW_AUTOQ_ERROR("sLSTA inclusion requires the same classical and quantum dimensions.");
+-    return inclusion_graph().scaled_inclusion(post.inclusion_graph(), InclusionMode::SameColorSequence);
++    auto graph = inclusion_graph();
++    if (stem_.empty() && graph.finalStates.size() > 1)
++        graph.bottom_up_reduce();
++    if (report)
++        report("before_inclusion", {static_cast<size_t>(graph.stateNum), static_cast<size_t>(graph.count_transitions())});
++    return graph.scaled_inclusion(post.inclusion_graph(), InclusionMode::SameColorSequence);
+ }

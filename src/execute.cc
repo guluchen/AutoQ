@@ -562,6 +562,9 @@ struct StemmedProgram {
     std::map<std::string, BitRegister> registers;
     size_t bits = 0;
     int quantum_statements = 0;
+    bool profile = false;
+    std::chrono::nanoseconds gate_time{};
+    std::chrono::nanoseconds measurement_time{};
     std::vector<int> qubit_permutation;
     AUTOQ::QasmRegexes gate_regexes;
 
@@ -684,7 +687,10 @@ struct StemmedProgram {
                 yes.join(std::move(no));
                 aut = std::move(yes);
             } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, measure)) {
+                const auto start = profile ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
                 aut.measure_into(stored_bit(match[1].str()), qubit_index(match[2].str()) + 1);
+                if (profile)
+                    measurement_time += std::chrono::steady_clock::now() - start;
                 ++quantum_statements;
             } else if (token.kind == QasmTokKind::Stmt && std::regex_match(token.text, match, set_assignment)) {
                 aut.set_bit(stored_bit(match[1].str()), match[2].str() == "1");
@@ -706,7 +712,10 @@ struct StemmedProgram {
                 std::stringstream operands(match[2].str());
                 for (std::string operand; std::getline(operands, operand, ',');)
                     command += " " + quantum_register + "[" + std::to_string(qubit_index(operand)) + "]";
+                const auto start = profile ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
                 aut.apply_gate(command + ";", gate_regexes, qubit_permutation);
+                if (profile)
+                    gate_time += std::chrono::steady_clock::now() - start;
                 ++quantum_statements;
             } else {
                 THROW_AUTOQ_ERROR("Unsupported sLSTA program statement: " + token.text + ".");
@@ -750,6 +759,7 @@ bool execute_stemmed(StemmedProgram& program, AUTOQ::Automata<Symbol> pre, AUTOQ
 AUTOQ::StemmedVerification AUTOQ::verify_stemmed_program(const std::string& pre, const std::string& circuit,
                                                         const std::string& post, const StemmedSizeReporter& report) {
     StemmedProgram program(circuit);
+    program.profile = static_cast<bool>(report);
     using ConcreteParser = Parsing::TimbukParser<Symbol::Concrete>;
     using SymbolicParser = Parsing::TimbukParser<Symbol::Symbolic>;
     bool symbolic_pre = false;
@@ -760,5 +770,15 @@ AUTOQ::StemmedVerification AUTOQ::verify_stemmed_program(const std::string& pre,
         ? execute_stemmed(program, SymbolicParser::ReadAutomaton(pre, true, nullptr, true),
                           SymbolicParser::ReadAutomaton(post, true, nullptr, true), report)
         : execute_stemmed(program, std::move(concrete_pre), std::move(concrete_post), report);
-    return {program.qubits, program.quantum_statements, included};
+    return {program.qubits, program.quantum_statements, included, program.gate_time, program.measurement_time};
+}
+
+AUTOQ::ConcreteAutomata AUTOQ::execute_concrete_stemmed_program(const std::string& pre, const std::string& circuit) {
+    StemmedProgram program(circuit);
+    auto input = Parsing::TimbukParser<Symbol::Concrete>::ReadAutomaton(pre, true, nullptr, true);
+    if (input.finalStates.size() != 1)
+        THROW_AUTOQ_ERROR("The .slsta precondition must have exactly one root state.");
+    StemmedAutomaton<Symbol::Concrete> aut(std::move(input), program.bits, program.qubits);
+    program.execute(aut);
+    return aut.to_automaton();
 }

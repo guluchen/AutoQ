@@ -2,6 +2,7 @@
 #define AUTOQ_STEMMED_HH
 
 #include <functional>
+#include <chrono>
 #include <memory>
 #include <string_view>
 #include "autoq/aut_description.hh"
@@ -38,6 +39,7 @@ public:
     void apply_gate(const std::string& gate, const QasmRegexes& regexes,
                     const std::vector<int>& qubit_permutation);
     StemmedSize size() const;
+    Quantum to_automaton() const;
     bool included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report = {}) const;
 
 private:
@@ -65,17 +67,20 @@ private:
     size_t stem_state_count() const;
     void reduce_stem();
     Quantum empty_quantum_graph() const;
-    Quantum inclusion_graph() const;
 };
 
 struct StemmedVerification {
     int qubits;
     int quantum_statements;
     bool included;
+    std::chrono::nanoseconds gate_time{};
+    std::chrono::nanoseconds measurement_time{};
 };
 
 StemmedVerification verify_stemmed_program(const std::string& pre, const std::string& circuit,
                                            const std::string& post, const StemmedSizeReporter& report = {});
+
+ConcreteAutomata execute_concrete_stemmed_program(const std::string& pre, const std::string& circuit);
 
 } // namespace AUTOQ
 

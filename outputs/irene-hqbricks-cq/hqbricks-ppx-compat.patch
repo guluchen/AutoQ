@@ -1,0 +1,33 @@
+diff --git a/lib/hps/scalar.ml b/lib/hps/scalar.ml
+index 06cfe60..ad7ee76 100644
+--- a/lib/hps/scalar.ml
++++ b/lib/hps/scalar.ml
+@@ -38,10 +38,7 @@ type t =
+   | Sin of angle
+   | SAdd of t * t
+   | SMul of t * t
+-  | SPowB of t * Hket.t
+-      [@printer
+-        fun fmt (s, ket) ->
+-          fprintf fmt "(SPowB (%s, %s))" (show s) (Hket.to_string ket)]
++  | SPowB of t * (Hket.t [@printer fun fmt ket -> fprintf fmt "%s" (Hket.to_string ket)])
+   | SNeg of t
+   | SInv of t
+ [@@deriving show { with_path = false }]
+@@ -58,14 +55,8 @@ and angle =
+           fprintf fmt "(SFloat(%s))" Mlmpfr.(get_formatted_str ~size:11 f)]
+   | ArcCos of t
+   | ArcSin of t
+-  | AMulB of Hket.t * angle
+-      [@printer
+-        fun fmt (ket, a) ->
+-          fprintf fmt "(AMulB (%s, %s))" (Hket.to_string ket) (show_angle a)]
+-  | AMulI of Z.t * angle
+-      [@printer
+-        fun fmt (i, a) ->
+-          fprintf fmt "(AMulI (Z.(~$%s), %s))" (Z.to_string i) (show_angle a)]
++  | AMulB of (Hket.t [@printer fun fmt ket -> fprintf fmt "%s" (Hket.to_string ket)]) * angle
++  | AMulI of (Z.t [@printer fun fmt i -> fprintf fmt "Z.(~$%s)" (Z.to_string i)]) * angle
+   | AAdd of angle * angle
+   | ANeg of angle
+ [@@deriving show { with_path = false }]

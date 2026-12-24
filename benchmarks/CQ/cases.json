@@ -1,0 +1,302 @@
+{
+  "CTRL-READOUT/flip-before-readout": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "CTRL-READOUT/original": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "CTRL-UNITARY/good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "CTRL-UNITARY/relative-Z": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "Examples/classical-instructions": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "Examples/feedback-missing-outcome": {
+    "expected": "failed",
+    "group": "examples"
+  },
+  "Examples/forget": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "Examples/forget-wrong-color": {
+    "expected": "failed",
+    "group": "examples"
+  },
+  "Examples/if-else": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "Examples/read-after-forget": {
+    "expected": "error",
+    "group": "examples"
+  },
+  "Examples/xor": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "LF-BOOL/k1-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-BOOL/k1-omit-term": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-BOOL/k2-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-BOOL/k2-omit-term": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-FLAG/after-b-IZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-b-XZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-b-YZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-b-ZZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-c-IZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-c-XZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-c-YZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/after-c-ZZ": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/no-fault": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-FLAG/omit-hook-recovery": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-GHZ/n4-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-GHZ/n4-omit-X": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-GHZ/n6-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-GHZ/n6-omit-X": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-GHZ/n8-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-GHZ/n8-omit-X": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-GHZ/n8-xor-forget": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "LF-GHZ/scale-n12": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n16": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n20": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n24": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n26": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n28": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-GHZ/scale-n8": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-INJECT/good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-INJECT/omit-S": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-LRCX/good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-LRCX/omit-phase-parity": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-MBQC/constant-angle-sign": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-MBQC/good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-QFT/n2-omit-feedback": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-QFT/n2-support": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-QFT/n3-omit-Tdg-feedback": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-QFT/n3-support": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-REP/factored-n11-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n13-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n13-threshold-plus-one": {
+    "expected": "failed",
+    "group": "factored"
+  },
+  "LF-REP/factored-n3-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n3-threshold-plus-one": {
+    "expected": "failed",
+    "group": "factored"
+  },
+  "LF-REP/factored-n5-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n5-threshold-plus-one": {
+    "expected": "failed",
+    "group": "factored"
+  },
+  "LF-REP/factored-n7-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n7-threshold-plus-one": {
+    "expected": "failed",
+    "group": "factored"
+  },
+  "LF-REP/factored-n9-good": {
+    "expected": "OK",
+    "group": "factored"
+  },
+  "LF-REP/factored-n9-threshold-plus-one": {
+    "expected": "failed",
+    "group": "factored"
+  },
+  "LF-REP/n3-classical-decoder": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "LF-REP/n3-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-REP/n3-nested-feedback": {
+    "expected": "OK",
+    "group": "examples"
+  },
+  "LF-REP/n3-threshold-plus-one": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-REP/n5-good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-REP/n5-threshold-plus-one": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-REP/scale-n5": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-REP/scale-n7": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-REP/scale-n9": {
+    "expected": "OK",
+    "group": "scaling"
+  },
+  "LF-SWAP/forget-first-X-byproduct": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-SWAP/good": {
+    "expected": "OK",
+    "group": "suite"
+  },
+  "LF-W/native-rotation-probe": {
+    "expected": "error",
+    "group": "suite"
+  },
+  "LF-W/omit-CZ": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-W/replace-odd-state-with-W": {
+    "expected": "failed",
+    "group": "suite"
+  },
+  "LF-W/seeded-parity": {
+    "expected": "OK",
+    "group": "suite"
+  }
+}

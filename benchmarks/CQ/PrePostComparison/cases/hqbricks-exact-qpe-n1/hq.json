@@ -1,0 +1,1 @@
+{"qubits": 3, "bits": 1, "operations": [["h", 1], ["cz", 1, 0], ["h", 1], ["measure", 1, 0]], "probes": [{"name": "0", "prep": [], "undo": [], "allowed": ["0"]}, {"name": "1", "prep": [["x", 0]], "undo": [], "allowed": ["1"]}], "qout": [], "cout": [0]}

@@ -77,6 +77,12 @@ precondition and postcondition, the output after execution
 (`after_execution`), and the graph passed to inclusion
 (`before_inclusion`). Each line reports states and transitions.
 
+Use `--slsta-times` to report phase times in nanoseconds. Execution includes
+quantum gates, measurements, classical control and reductions. The gate and
+measurement times are subsets of execution. Graph preparation and inclusion
+are reported separately. See the [native comparison](benchmarks/CQ/PrePostComparison/README.md)
+for per-case results.
+
 Run LF-REP with 13 data qubits, one reference qubit, and 12 syndrome ancillas
 using the compact, single-root precondition and postcondition.
 
@@ -88,6 +94,22 @@ rep=benchmarks/CQ/LF-REP/factored-n13-good
 
 Browse [benchmarks/CQ](benchmarks/CQ/README.md) for all CQ cases, their
 expected verdicts, and the benchmark measurements.
+
+## Reproducing the experiments
+
+The [reproduction guide](benchmarks/CQ/README.md#reproducing-the-experiments)
+includes pinned IRENE and HQbricks builds, a smoke test, the full comparison,
+the LF-REP reduction experiment, and the scripts for the paper's plots and tables.
+The [native results](benchmarks/CQ/PrePostComparison/RESULTS.md) cover 75 local
+and 35 adapted cases. The [channel comparison](outputs/irene-hqbricks-cq/README.md)
+uses a separate observable-channel equality check on 37 loop-free pairs.
+
+For an AutoQ-only run, use the Release build above and Python 3.11 or later.
+Choose a fresh output directory for each run.
+
+```sh
+python3 benchmarks/CQ/reproduce.py build/cq-autoq --suite autoq
+```
 
 ## References and license
 

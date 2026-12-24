@@ -26,6 +26,12 @@ foreach(file ${main_files})
     target_link_libraries(${binary} lsta)
 endforeach()
 
+if (NOT EMSCRIPTEN)
+  add_executable(autoq-worlds EXCLUDE_FROM_ALL
+    ../outputs/irene-hqbricks-cq/autoq_worlds.cc)
+  target_link_libraries(autoq-worlds PRIVATE lsta)
+endif()
+
 if (MAKE_STATIC_AUTOQ)
   SET(CMAKE_CXX_LINK_EXECUTABLE "${CMAKE_CXX_LINK_EXECUTABLE} -static")
 endif()

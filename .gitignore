@@ -18,6 +18,9 @@ doc/*
 # results produced by the benchmark scripts
 benchmark*/**/tables/**
 benchmark*/**/*.json
+!benchmarks/CQ/cases.json
+!benchmarks/CQ/PrePostComparison/cases/*/hq.json
+__pycache__/
 POPL24/TABLES/Algorithms/*.pdf
 POPL24/TABLES/Algorithms/*.tex
 POPL24/TABLES/Algorithms/*.log
