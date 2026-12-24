@@ -751,7 +751,12 @@ bool execute_stemmed(StemmedProgram& program, AUTOQ::Automata<Symbol> pre, AUTOQ
     program.execute(aut);
     if (report)
         report("after_execution", aut.size());
-    return aut.included_in(spec, report);
+    // A zero-probability measurement outcome is not a physical CQ output.
+    // Keep literal same-color inclusion and symbolic verification unchanged.
+    if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>)
+        return aut.included_in(spec, report, AUTOQ::InclusionMode::SameColorNonzero);
+    else
+        return aut.included_in(spec, report);
 }
 
 } // namespace

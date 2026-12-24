@@ -1065,3 +1065,24 @@ BOOST_AUTO_TEST_CASE(missing_while_invariant_is_an_error)
     BOOST_CHECK(program.execute(dir + "a.qasm", qp, autVec));
     BOOST_CHECK(program <<= spec);
 }
+
+// Physical-inclusion mode preserves literal same-color inclusion.
+// The only skipped runs are whole zero vectors, including when B has no roots.
+BOOST_AUTO_TEST_CASE(physical_inclusion_ignores_only_whole_zero_runs) {
+    using AUTOQ::InclusionMode;
+    const auto zero = AUTOQ::ConcreteAutomata::zero_amplitude(1);
+    const auto basis = AUTOQ::ConcreteAutomata::basis(1);
+    auto empty = zero;
+    empty.finalStates.clear();
+    BOOST_CHECK(!zero.scaled_inclusion(basis, InclusionMode::SameColorSequence));
+    BOOST_CHECK(zero.scaled_inclusion(basis, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!zero.scaled_inclusion(empty, InclusionMode::SameColorSequence));
+    BOOST_CHECK(zero.scaled_inclusion(empty, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!basis.scaled_inclusion(empty, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!basis.scaled_inclusion(zero, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(empty.scaled_inclusion(zero, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(empty.scaled_inclusion(empty, InclusionMode::SameColorNonzero));
+    const auto mixed = zero || basis;
+    BOOST_CHECK(!mixed.scaled_inclusion(zero, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!mixed.scaled_inclusion(empty, InclusionMode::SameColorNonzero));
+}

@@ -1,0 +1,6 @@
+Root States p
+Transitions
+[0,1] -> z
+[1,1] -> v
+[1,1](v,z) -> q
+[0,1](q) -> p

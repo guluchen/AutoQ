@@ -493,7 +493,8 @@ StemmedSize StemmedAutomaton<Symbol>::size() const {
 }
 
 template <typename Symbol>
-bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report) const {
+bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report,
+                                           InclusionMode mode) const {
     if (qubits_ != post.qubits_ || stem_.size() != post.stem_.size())
         THROW_AUTOQ_ERROR("sLSTA inclusion requires the same classical and quantum dimensions.");
     auto graph = to_automaton();
@@ -503,7 +504,9 @@ bool StemmedAutomaton<Symbol>::included_in(const StemmedAutomaton& post, const S
         graph.bottom_up_reduce();
     if (report)
         report("before_inclusion", {static_cast<size_t>(graph.stateNum), static_cast<size_t>(graph.count_transitions())});
-    return graph.scaled_inclusion(post.to_automaton(), InclusionMode::SameColorSequence);
+    if (mode == InclusionMode::IndependentColors)
+        THROW_AUTOQ_ERROR("sLSTA inclusion requires a same-color mode.");
+    return graph.scaled_inclusion(post.to_automaton(), mode);
 }
 
 template class StemmedAutomaton<Symbol::Concrete>;

@@ -2,7 +2,13 @@
 
 Each case in this directory has `pre.slsta`, `program.qasm`, and
 `post.slsta`. Both sLSTAs declare exactly one root. The programs are loop-free
-and run through AutoQ's same-color inclusion mode.
+and run through AutoQ's same-color inclusion mode. For concrete CQ Hoare
+verification, a synchronized execution run whose entire quantum vector is zero
+is ignored: it represents an impossible measurement outcome, even if its
+classical store or choice word has no matching postcondition run. Nonzero
+vectors must still match the store, choice sequence and a common nonzero
+amplitude scale. Literal same-color automata inclusion and symbolic verification
+retain their existing semantics.
 
 [Case index](cases.json) lists the directory and expected verifier verdict for
 each variant. `OK` means the output satisfies the postcondition, `failed`

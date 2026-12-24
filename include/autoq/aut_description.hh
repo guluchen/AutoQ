@@ -42,7 +42,9 @@ namespace AUTOQ
     typedef Automata<Symbol::Predicate> PredicateAutomata;
     typedef Automata<Symbol::Index> IndexAutomata;
     typedef Automata<Symbol::Constrained> ConstrainedAutomata;
-    enum class InclusionMode { IndependentColors, SameColorSequence };
+    // SameColorNonzero is the concrete physical Hoare relation: a complete
+    // all-zero output run carries no proof obligation.
+    enum class InclusionMode { IndependentColors, SameColorSequence, SameColorNonzero };
 
     /// Per-automaton execution and inclusion stats. Copies share one object.
     /// Assignment keeps the destination's object, so replacing the transition

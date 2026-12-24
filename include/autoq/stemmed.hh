@@ -40,7 +40,8 @@ public:
                     const std::vector<int>& qubit_permutation);
     StemmedSize size() const;
     Quantum to_automaton() const;
-    bool included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report = {}) const;
+    bool included_in(const StemmedAutomaton& post, const StemmedSizeReporter& report = {},
+                     InclusionMode mode = InclusionMode::SameColorSequence) const;
 
 private:
     struct Edge {
