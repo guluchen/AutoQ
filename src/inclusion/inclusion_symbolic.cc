@@ -209,6 +209,8 @@ bool scaled_inclusion_with_or_without_renaming(AUTOQ::SymbolicAutomata autA, AUT
 }
 template <>
 bool AUTOQ::SymbolicAutomata::scaled_inclusion(AUTOQ::SymbolicAutomata autB, InclusionMode mode) const {
+    if (mode == InclusionMode::SameColorNonzero)
+        THROW_AUTOQ_ERROR("SameColorNonzero is supported only by concrete inclusion.");
     return scaled_inclusion_with_or_without_renaming(*this, std::move(autB), false, mode);
 }
 template <>

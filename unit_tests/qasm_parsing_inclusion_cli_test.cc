@@ -909,3 +909,46 @@ BOOST_AUTO_TEST_CASE(eq_rejects_while_loops)
     BOOST_CHECK_MESSAGE(if_code == 0, if_out);
     BOOST_CHECK_MESSAGE(if_out.find("not supported by eq") == std::string::npos, if_out);
 }
+
+// Physical Hoare verification ignores zero-probability outcomes, not errors
+// in a real outcome. Keep or forget the classical measurement bit.
+BOOST_AUTO_TEST_CASE(concrete_stemmed_verification_ignores_zero_measurement_outcomes) {
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/StemmedNonzero/");
+    const auto f = [&](const std::string& name) { return "\"" + dir + name + "\""; };
+    struct Test { std::string pre, program, post, verdict; };
+    const std::vector<Test> tests{
+        {"pre.slsta", "measure.qasm", "post_keep.slsta", "[OK]"},
+        {"pre.slsta", "measure_forget.qasm", "post_forget.slsta", "[OK]"},
+        {"pre.slsta", "real_branch_mutant.qasm", "post_forget.slsta", "[failed]"},
+        {"pre.slsta", "wrong_flag_mutant.qasm", "post_keep.slsta", "[failed]"},
+        {"pre.slsta", "measure_forget.qasm", "post_wrong_color.slsta", "[failed]"},
+        {"pre_plus.slsta", "phase_mutant.qasm", "post_plus.slsta", "[failed]"},
+    };
+    for (const auto& test : tests) {
+        const auto [code, output] = run_cli("ver " + f(test.pre) + " " + f(test.program) + " " + f(test.post));
+        BOOST_REQUIRE_MESSAGE(code == 0, output);
+        BOOST_CHECK_MESSAGE(output.find("The verification process " + test.verdict) != std::string::npos, output);
+    }
+}
+
+// A zero run sharing a root with a nonzero run must not license matching the
+// latter under another color or with different support.
+BOOST_AUTO_TEST_CASE(physical_same_color_inclusion_preserves_nonzero_choice_words) {
+    const std::string dir = test_dir_from_file(__FILE__, "testcase/StemmedNonzero/");
+    using AUTOQ::InclusionMode;
+    using Parser = AUTOQ::Parsing::TimbukParser<Concrete>;
+    const auto read = [&](const std::string& name) { return Parser::ReadAutomaton(dir + name, true, nullptr, true); };
+    const auto a = read("mixed_colors.slsta");
+    const auto b = read("post_wrong_color.slsta"); // |0> with color 2.
+    const auto wrong_color = read("post_forget.slsta"); // |0> with color 1.
+    const auto wrong_support = read("post_flip_color2.slsta"); // |1> with color 2.
+    auto empty = b;
+    empty.finalStates.clear();
+    BOOST_CHECK(!a.scaled_inclusion(b, InclusionMode::SameColorSequence));
+    BOOST_CHECK(a.scaled_inclusion(b, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!a.scaled_inclusion(wrong_color, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!a.scaled_inclusion(wrong_support, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(!a.scaled_inclusion(empty, InclusionMode::SameColorNonzero));
+    BOOST_CHECK(AUTOQ::ConcreteAutomata::zero_amplitude(1).scaled_inclusion(
+        empty, InclusionMode::SameColorNonzero));
+}

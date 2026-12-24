@@ -22,6 +22,7 @@
 #include <queue>
 #include <set>
 #include <vector>
+#include <type_traits>
 #include "autoq/inclusion_common.hh"
 #include "autoq/aut_description.hh"
 
@@ -37,10 +38,12 @@ bool inclusion_bfs_holds(
     InclusionMode mode)
 {
     using Aut = AUTOQ::Automata<Symbol>;
-    const bool same_color_sequence = mode == InclusionMode::SameColorSequence;
+    const bool ignore_zero_runs = mode == InclusionMode::SameColorNonzero;
+    const bool same_color_sequence = mode != InclusionMode::IndependentColors;
     constexpr auto any_color = std::numeric_limits<typename Aut::Tag>::max();
     // With no roots B accepts nothing. A symbolic A may still have no feasible inputs.
-    if (autB.finalStates.empty()) {
+    // Physical inclusion instead checks whether A has any nonzero run.
+    if (autB.finalStates.empty() && !ignore_zero_runs) {
         if (autA.empty()) return true;
         return same_color_sequence && !policy.leaf_vertex_fails(autA, autB, false);
     }
@@ -53,6 +56,8 @@ bool inclusion_bfs_holds(
     // Construct source vertices.
     for (const auto &qA : autA.finalStates) {
         vertex = Vertex();
+        if (ignore_zero_runs && autB.finalStates.empty())
+            vertex.insert(Cell({{qA, {}}}));
         for (const auto &qB : autB.finalStates) {
             vertex.insert(Cell({{qA, {qB}}}));
         }
@@ -80,6 +85,21 @@ bool inclusion_bfs_holds(
                 if (!choice.second->second.empty()) {
                     is_leaf_vertex = false;
                     break;
+                }
+            }
+            // The selected A transitions cover the active states of this
+            // synchronized run. At a leaf, skip only a whole zero vector.
+            // In particular, a zero run need not match B's store or colors.
+            if constexpr (std::is_same_v<Symbol, AUTOQ::Symbol::Concrete>) {
+                if (ignore_zero_runs && is_leaf_vertex) {
+                    bool all_zero = true;
+                    for (const auto& choice : A_transition_combinations) {
+                        if (!choice.second->first.symbol().complex.isZero()) {
+                            all_zero = false;
+                            break;
+                        }
+                    }
+                    if (all_zero) return true; // This combination, not the entire search.
                 }
             }
             auto remaining_colors = colors;
