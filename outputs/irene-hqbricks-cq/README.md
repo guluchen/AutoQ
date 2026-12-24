@@ -66,6 +66,11 @@ also contains individual worker logs and CSV files. The runner reads
 for all tools. The archived IRENE results retain the two original parser
 diagnostics. The loop-free comparison covers 37 pairs in both versions.
 
+The full rerun of [the reproduction scripts](https://github.com/guluchen/AutoQ/commit/ad8cde5575056b2964c67cfb6bf6b8aa536597a9)
+matched every archived EQ and NEQ verdict. AutoQ reached the 60 s timeout
+on Qubit Reuse variants 0006, 0008, 0009 and 0010. The archived run reached
+the 6 GiB worker cap on those four pairs. Both runs decided the same cases.
+
 To inspect a single pair, run the same worker wrappers with a case filter.
 The commands below check the missing phase correction and retain the
 per-side inputs, logs and witness details.
